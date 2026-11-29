@@ -148,8 +148,7 @@
           "org": "Free open-source Chrome extension",
           "dates": "Jun 2026",
           "bullets": [
-            "Improved an existing Chrome extension that links each UWorld question to its matching AnKing-tagged Anki cards through AnkiConnect, with an \"Open in Anki\" button and a count of matching cards.",
-            "Added a hover preview that shows the associated Anki cards right on the question page, without switching to Anki."
+            "Improved an existing Chrome extension that links each UWorld question to its matching AnKing-tagged Anki cards through AnkiConnect, adding hover previews of the associated cards, including their Sketchy images, while reviewing questions."
           ]
         },
         {
