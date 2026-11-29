@@ -128,8 +128,8 @@
         },
         {
           "title": "AnkiMedRef, Co-Developer",
-          "org": "Anki add-on published on AnkiWeb",
-          "dates": "May 2026 – Present",
+          "org": "Anki add-on published on AnkiWeb (add-on code 122836299)",
+          "dates": "May 2026",
           "note": "Built with a classmate.",
           "bullets": [
             "Shows an instant reference card when hovering over a medical term during Anki reviews, using built-in dictionaries and a 1.2-million-term offline database."
