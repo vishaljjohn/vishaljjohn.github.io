@@ -1,0 +1,84 @@
+import worker from '../../cloudflare-worker.js';
+const store = new Map();
+const env = { ASK_LOG_KEY: 'secret123', VISITS: { get: async k => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } } };
+const ctx = { waitUntil() {} };
+const O = 'https://www.vishaljohn.com';
+let ip = 1;
+async function call(method, path, body, origin = O, newIp = true) {
+  const h = { 'Content-Type': 'application/json', Origin: origin, 'CF-Connecting-IP': '1.1.1.' + (newIp ? ++ip : ip) };
+  const r = await worker.fetch(new Request('https://w.dev' + path, { method, headers: h, body: body ? JSON.stringify(body) : undefined }), env, ctx);
+  return [r.status, await r.json()];
+}
+const out = [];
+const t = (name, cond, extra) => out.push((cond ? 'PASS ' : 'FAIL ') + name + (extra ? '  ' + JSON.stringify(extra) : ''));
+let [s, j] = await call('GET', '/guestbook'); t('empty wall', s === 200 && j.notes.length === 0);
+[s, j] = await call('POST', '/guestbook', { name: 'Priya', from: 'Ann Arbor', msg: 'Hi from a fellow Wolverine!', color: 2 });
+t('post note -> pending', s === 200 && j.pending && j.note.c === 2, j); const id = j.note && j.note.id;
+[s, j] = await call('GET', '/guestbook'); t('pending not public', j.notes.length === 0);
+[s, j] = await call('POST', '/guestbook', { name: 'Bob', msg: 'visit www.spam.com now' }); t('link rejected', s === 400 && j.field === 'msg', j);
+[s, j] = await call('POST', '/guestbook', { name: 'Bob', msg: 'you are a b1tch' }); t('profanity rejected', s === 400, j);
+[s, j] = await call('POST', '/guestbook', { name: 'Ann', msg: 'Great class today, kill it on rotations!' }); t('normal words allowed (class/kill)', s === 200, j);
+[s, j] = await call('POST', '/guestbook', { name: '', msg: 'hello there' }); t('name required', s === 400 && j.field === 'name');
+[s, j] = await call('POST', '/guestbook', { name: 'X', msg: 'a'.repeat(241) }); t('too long rejected', s === 400 && j.field === 'msg');
+[s, j] = await call('POST', '/guestbook', { name: 'Bot', msg: 'hello friend', website: 'http://x' }); t('honeypot silently dropped', s === 200 && !j.note);
+await call('POST', '/guestbook', { name: 'Rate', msg: 'first note here' }, O, true);
+[s, j] = await call('POST', '/guestbook', { name: 'Rate', msg: 'second note here' }, O, false); t('rate limited same IP', s === 429, j);
+[s, j] = await call('POST', '/guestbook', { name: 'Evil', msg: 'hello there' }, 'https://evil.com'); t('other sites blocked', s === 403);
+[s, j] = await call('GET', '/guestbook?pending=1&key=wrong'); t('pending list needs key', s === 401);
+[s, j] = await call('GET', '/guestbook?pending=1&key=secret123'); t('admin sees pending', s === 200 && j.pending.length === 3, { n: j.pending && j.pending.length });
+[s, j] = await call('POST', '/guestbook/moderate', { key: 'nope', id, action: 'approve' }); t('moderate needs key', s === 401);
+[s, j] = await call('POST', '/guestbook/moderate', { key: 'secret123', id, action: 'approve' }); t('approve works', s === 200 && j.notes[0].id === id && j.pending.length === 2);
+[s, j] = await call('GET', '/guestbook'); t('approved note is public', j.notes.length === 1 && j.notes[0].m === 'Hi from a fellow Wolverine!');
+const rej = JSON.parse(store.get('gb_pending'))[0].id;
+[s, j] = await call('POST', '/guestbook/moderate', { key: 'secret123', id: rej, action: 'reject' }); t('reject works', s === 200 && j.pending.length === 1);
+[s, j] = await call('POST', '/guestbook/moderate', { key: 'secret123', id, action: 'delete' }); t('delete works', s === 200 && j.notes.length === 0);
+[s, j] = await call('POST', '/guestbook', { name: '<script>alert(1)</script>', msg: 'hi <b>there</b>' }); t('HTML kept as plain text (escaped by page)', s === 200 && j.note.n.includes('<script>'));
+[s, j] = await call('GET', '/count'); t('existing visitor counter still works', s === 200 && j.count === 1);
+
+
+// ---- owner-only delete ----
+let A, B;
+[s, j] = await call('POST', '/guestbook', { name: 'Owner', msg: 'my own note here' }); A = j;
+t('create returns a delete code', s === 200 && typeof j.token === 'string' && j.token.length >= 32);
+[s, j] = await call('POST', '/guestbook', { name: 'Other', msg: 'someone elses note' }); B = j;
+let raw = store.get('gb_pending');
+[s, j] = await call('GET', '/guestbook?pending=1&key=secret123');
+t('delete code never sent out (admin view has no hash)', !JSON.stringify(j).includes('"k"') && !JSON.stringify(j).includes(A.token));
+t('only a hash is stored, not the code', !raw.includes(A.token) && raw.includes('"k"'));
+[s, j] = await call('POST', '/guestbook/delete', { id: B.note.id, token: A.token }); t("can't delete someone else's note with your code", s === 403, j);
+[s, j] = await call('POST', '/guestbook/delete', { id: B.note.id, token: 'x'.repeat(36) }); t("can't delete with a made-up code", s === 403);
+[s, j] = await call('POST', '/guestbook/delete', { id: A.note.id, token: A.token }); t('owner deletes own pending note', s === 200 && !store.get('gb_pending').includes(A.note.id));
+[s, j] = await call('POST', '/guestbook/moderate', { key: 'secret123', id: B.note.id, action: 'approve' });
+[s, j] = await call('GET', '/guestbook'); t('approved note public, no hash exposed', j.notes.some(n => n.id === B.note.id) && !JSON.stringify(j).includes('"k"'));
+[s, j] = await call('POST', '/guestbook/delete', { id: B.note.id, token: B.token }); t('owner deletes own approved note', s === 200 && !j.notes.some(n => n.id === B.note.id));
+[s, j] = await call('POST', '/guestbook/delete', { id: 'x', token: 'y'.repeat(36) }, 'https://evil.com'); t('delete blocked from other sites', s === 403);
+
+// ---- approve all, ghost-note check, key lockout ----
+const p1 = (await call('POST', '/guestbook', { name: 'A1', msg: 'first waiting note' }))[1].note;
+const p2 = (await call('POST', '/guestbook', { name: 'A2', msg: 'second waiting note' }))[1].note;
+[s, j] = await call('GET', '/guestbook?mine=' + p1.id + ',ghost123'); t('mine check: lists only notes that still exist', s === 200 && j.alive.length === 1 && j.alive[0] === p1.id && j.api === 3, j.alive);
+[s, j] = await call('POST', '/guestbook/moderate', { key: 'secret123', action: 'approve_all' });
+t('approve all publishes every waiting note', s === 200 && j.pending.length === 0 && j.notes.some(n => n.id === p1.id) && j.notes.some(n => n.id === p2.id));
+t('approve all keeps newest first', j.notes.findIndex(n => n.id === p2.id) < j.notes.findIndex(n => n.id === p1.id));
+const p3 = (await call('POST', '/guestbook', { name: 'A3', msg: 'third waiting note' }))[1].note;
+[s, j] = await call('POST', '/guestbook/moderate', { key: 'secret123', id: p3.id, action: 'delete' }); t('admin can delete a waiting note too', s === 200 && !store.get('gb_pending').includes(p3.id));
+[s, j] = await call('GET', '/guestbook?mine=' + p3.id); t('deleted note reported gone to its writer', j.alive.length === 0);
+let lastStatus;
+for (let i = 0; i < 10; i++) { [lastStatus] = await call('GET', '/guestbook?pending=1&key=guess' + i, null, O, false); }
+t('wrong keys rejected', lastStatus === 401);
+[s, j] = await call('GET', '/guestbook?pending=1&key=secret123', null, O, false); t('locked out after 10 wrong keys (even with right key)', s === 429, j);
+[s, j] = await call('GET', '/guestbook?pending=1&key=secret123'); t('other visitors unaffected by the lockout', s === 200);
+
+// ---- contact inbox ----
+[s, j] = await call('POST', '/contact', { name: 'Dr. Smith', email: 'smith@example.edu', subject: 'Research', message: 'Loved your liquid biopsy work!' });
+t('contact message saved', s === 200 && JSON.parse(store.get('contact_inbox'))[0].name === 'Dr. Smith');
+[s, j] = await call('POST', '/contact', { name: 'Bot', email: 'b@x.co', message: 'spam', _gotcha: 'filled' }); t('contact bot trap', s === 200 && JSON.parse(store.get('contact_inbox')).length === 1);
+[s, j] = await call('POST', '/contact', { name: 'X', email: 'not-an-email', message: 'hi' }); t('contact needs valid email', s === 400);
+for (let i = 0; i < 3; i++) await call('POST', '/contact', { name: 'R', email: 'r@x.co', message: 'm' + i }, O, i === 0);
+[s, j] = await call('POST', '/contact', { name: 'R', email: 'r@x.co', message: 'too many' }, O, false); t('contact rate limited', s === 429);
+[s, j] = await call('GET', '/contact?key=nope'); t('inbox needs key', s === 401);
+[s, j] = await call('GET', '/contact?key=secret123'); t('inbox lists newest first', s === 200 && j.messages.length === 4 && j.messages[3].name === 'Dr. Smith');
+const mid = j.messages[0].id;
+[s, j] = await call('POST', '/contact/delete', { key: 'secret123', id: mid }); t('inbox delete', s === 200 && j.messages.length === 3);
+[s, j] = await call('POST', '/contact', { name: 'E', email: 'e@x.co', message: 'hi' }, 'https://evil.com'); t('contact blocked from other sites', s === 403);
+console.log(out.join('\n'));

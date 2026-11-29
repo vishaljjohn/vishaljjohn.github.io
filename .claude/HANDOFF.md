@@ -1,0 +1,92 @@
+# Handoff: vishaljohn.com and Vishal's projects
+
+Last updated Nov 29, 2026. Read this and `.claude/CLAUDE.md` before doing anything. This repo is public, so this file holds no secrets or private contact details.
+
+## 1. Who you're working for
+
+- **Vishal John**, third-year (M3) medical student at the University of Louisville School of Medicine (M.D. expected May 2028). University of Michigan undergrad.
+- **How he likes answers:** direct, with a **TLDR at the top and bottom**. Tailor explanations to a med student.
+- **He wants to be hands-off.** Do the GitHub and Cloudflare work yourself; only ask him for things only he can do (logging into an account, confirming facts).
+- **Standing request:** "find and fix any and all bugs, then push and commit." When a change is done and checked, **commit and push to `main` AND the working branch** (Vishal wants to see it live right away; it can be reverted).
+- **Every change must work on phones (320px and 375px: no sideways scroll, readable, tappable) and on desktop**, with the desktop look unchanged. Put phone-only fixes in `@media (max-width: …)`.
+- Never put model names in commits or code. Commit messages end with the Co-Authored-By / Claude-Session lines the harness gives you.
+
+## 2. Repositories
+
+| Repo | Local path | Notes |
+|---|---|---|
+| `vishaljjohn/vishaljjohn.github.io` | `/home/user/vishaljjohn.github.io` | The website (GitHub Pages; push to `main` deploys in ~1 min). Working branch so far: `claude/gallant-ptolemy-6wzm13`. |
+| `vishaljjohn/block-sim` | `/home/user/block-sim` | "Test Simulator" (board-style practice exams from PDFs). **Has its own strict CLAUDE.md**: no real question content, never commit `/private-test` or PDFs, no NBME/USMLE names, ship to `beta` branch first, run lint+test+build+e2e before every commit. |
+| `vishaljjohn/ankimedref` | `/home/user/ankimedref` | AnkiMedRef Anki add-on (AnkiWeb code 122836299), co-built with classmate Agboade Sobowale. Commit as `Claude <noreply@anthropic.com>`. Two older commits show "Unverified" on GitHub: Vishal said **leave them**; never rewrite or force-push. |
+| `vishaljjohn/Uworld2Anki-Chrome-Extension` | (public, read-only clone possible) | His improved version of an existing extension. The public copy does NOT yet have the hover card preview / Sketchy image preview he described; he needs to push it. |
+
+## 3. The website at a glance
+
+`.claude/CLAUDE.md` is the map of where everything lives (CV, publications, shared CSS/JS, partials + `tools/build.py`, share images, White Flag page, daily jobs). Key systems:
+
+### Chat bot (two front ends, one backend)
+- **Backend:** `cloudflare-worker.js` → Cloudflare Worker `vishal-chat` (`https://vishal-chat.vishaljjohn.workers.dev`), config `wrangler.toml` (KV `VISITS`, AI binding, secret `ASK_LOG_KEY`). Model `@cf/meta/llama-3.3-70b-instruct-fp8-fast`, temperature 0.5.
+  - `SYSTEM_PROMPT` = voice rules + core facts. `FEWSHOT` = example answers that teach tone (funny, short, lowercase, no emojis) and honesty (dodge favorites/specialty/scores; don't pad thin facts).
+  - **Site knowledge (retrieval):** for each question the Worker downloads `https://www.vishaljohn.com/assets/chat-knowledge.json` (cached 30 min), keyword-scores passages (with a small synonym map), and appends the top ~7 to the prompt. Rebuild that file with `python3 tools/build-chat-knowledge.py` (also run by `tools/build.py` and the daily refresh job). Sources: CV, papers + citation counts, presentations, Medium posts (longer excerpts once the daily job runs `fetch-medium.py`), and every page's text.
+  - **Safety replies never depend on the AI:** crisis words → fixed 988 message; emergency symptoms → fixed 911 message (`CRISIS_RE` / `EMERGENCY_RE`, duplicated in `assets/chat-fun.js`).
+  - Answer cache (1 day) is keyed by prompt version + knowledge version, so prompt or knowledge changes take effect immediately.
+  - Other endpoints: `/guestbook` (+ moderate/delete), `/contact` (backup inbox for the contact form; read at `pages/contact.html?admin`), `/count` (visitor counter), `/scores` (immune game), `/questions` (log of asked questions; needs the admin key).
+- **Deploying the Worker (do it yourself):** the cloud environment holds an "Edit Cloudflare Workers" API token for api.cloudflare.com, injected by the proxy:
+  ```bash
+  CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=a161b61106c4004546ce870d02fcd1b9 npx -y wrangler@3 deploy
+  ```
+  Then verify: `/guestbook` returns `"api":3`, and a POST of `{"message":"hi","history":[]}` (Origin `https://www.vishaljohn.com`) gets a real reply. The GitHub Action `deploy-worker.yml` only works if a `CLOUDFLARE_API_TOKEN` repo secret is added (it isn't; it skips).
+- **Front ends:**
+  - `assets/chat-widget.js`: site-wide bubble on every page. Streams replies, suggestion chips that follow the topic then the page, page-specific greetings, conversation saved in sessionStorage across pages, "new chat" button, dark mode, `role=log`, Escape closes and returns focus.
+  - `index.html`: homepage "video call" chat (ringing screen → intro → chat; goodbye screen with jokes/riddles).
+  - `assets/chat-fun.js`: instant offline replies shared by both (jokes, balloon animals, fun facts, coffee, hibachi, surprise me, safety replies) + chip and greeting helpers.
+
+### CV
+- Data: `assets/cv.json` (+ `publications.json`, `presentations.json`). Rendered on `pages/about.html`.
+- PDF: `./tools/build-cv-pdf.sh` prints `tools/cv-print.html`, a traditional letter-size CV (bundled Source Serif 4 fonts in `tools/cv-fonts/`, page footer "Vishal John · Curriculum Vitae / Page X of Y", PDF metadata via optional `pypdf`). Works on macOS or Linux (finds Chrome/Chromium). Rebuild after ANY CV, paper or presentation change and commit `assets/VishalJohnCV.pdf` + `assets/cv.json` (the script stamps the "updated" date).
+- Citations sort newest-first by real date (month/day), on the CV, About page and Publications page. CV presentations use "Last FI" author style like the papers.
+
+### White Flag page (Owensboro, KY)
+- `owensborowhiteflag.html` is GENERATED by `tools/build-whiteflag.py` + `tools/whiteflag-template.html`. Never rename or move it (a printed QR code points to it; `/whiteflag` is a short link). Never add or change phone numbers/addresses/hours without a source from Vishal. English + Spanish, WCAG 2.2 AA + AAA contrast/tap size, offline service worker.
+
+### Daily/yearly automation
+- `refresh-data.yml` (daily): Medium posts, OpenAlex citation counts, chat knowledge rebuild; commits if changed.
+- `find-new-papers.yml` (Dec 15 yearly): opens an issue if OpenAlex lists a paper not in the JSON files.
+
+## 4. Testing (scripts live in `tools/tests/`, see its README)
+
+Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLEAN), `axe.js` (silent), `worker-test.mjs` (45 PASS), plus eslint, and a visual screenshot check at 320 / 375 / 1280. For chat changes also run `chat-widget-test.js`, `axe-chat.js`, and `ask-live-bot.sh` against the live bot after deploying.
+
+## 5. Recent work (Nov 2026, newest first)
+
+- Chat bot can answer from the whole site + newsletter + citation counts (knowledge retrieval); stricter honesty rules; honors list fixed to match the CV; sitemap dates refreshed.
+- CV edits from Vishal: Malayalam "(fluent comprehension, conversational speaking)", Spanish conversational; Center for Japanese Studies Scholarship = Jun 2018; BLS Provider (AHA, Jun 2026 – Jun 2028); AnkiMedRef dated May 2026 with add-on code; AnkiMedRef note says "Built with a classmate" (name removed from CV only, still named on Coding Projects page and in the chat facts); UWorld2Anki = one bullet: improved an existing extension, hover previews of matching cards including Sketchy images.
+- New Software & Tools section on the CV (dates from GitHub repo creation).
+- CV PDF redesigned as a real CV (was a printout of the web page).
+- Chat: safety replies, no made-up preferences/specialty/numbers, topic-aware chips, page greetings, funnier copy, saved conversations, dark mode, accessibility fixes.
+- Fixed: project prev/next links overflowing at 320px; chat greeting race; contact-form backup inbox is now live.
+- White Flag page: accessibility upgrade, St. Benedict's day shelter hours/phone updated, header bar removed, QR code made for slides.
+- Homepage goodbye screen: bigger "tap/click anywhere to skip" pill and joke text. About photo auto-flips on desktop too.
+
+## 6. Open items
+
+Waiting on Vishal:
+- Push the UWorld2Anki hover / Sketchy preview code to GitHub (the CV mentions it; the Coding Projects page doesn't yet, on purpose).
+- Confirm the St. Benedict's Men's Shelter number (still 270-541-1003 on the White Flag page).
+- Native-speaker review of the White Flag page's Spanish.
+- Decide whether the contact form (Formspree form `mbjvgonb`) should email his Gmail instead.
+- Decide whether to name Agboade on the Coding Projects page / chat (currently named; CV says "a classmate").
+
+Older to-dos to verify before acting:
+- Make the `UWorld-Copy-Text-and-Image-Unlocker-Chrome-Extension` repo private (it's still public; Vishal must do this in GitHub settings or grant push access).
+- Rename "Block Sim" to "Test Simulator" on GitHub (the site already says Test Simulator; the repo is still `block-sim`, and `/block-sim` URLs must keep working).
+
+Ideas Vishal asked about (Nov 29): improving site/CV content and getting a Google knowledge panel. The homepage already has Person schema with `sameAs` links (LinkedIn, GitHub, Scholar, ResearchGate, Medium). Possible next steps: add the Amazon book page, AnkiWeb and ORCID to `sameAs`, add Book schema for "The Brave Little Immune Team", verify the site in Google Search Console and submit the sitemap, and claim the panel if one appears.
+
+## 7. Gotchas
+
+- The sandbox can't reach Medium, cdnjs and some CDNs (proxy 403); that's expected. The daily GitHub job fetches Medium.
+- The homepage starts with a "ringing" screen; tests set `sessionStorage.vj_answered = '1'` to skip it.
+- Shared header/footer come from `tools/partials/` via `python3 tools/build.py` (also regenerates paper pages, short links, sitemap, chat knowledge). Don't hand-edit them per page.
+- The guestbook/contact admin key lives only in Vishal's browser (localStorage), never in the repo.
+- Llama sometimes still picks a "favorite" project when asked; facts stay accurate. Lower temperature or add few-shot examples if it drifts.

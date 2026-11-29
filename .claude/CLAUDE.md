@@ -2,6 +2,8 @@
 
 Static site on GitHub Pages; pushing to `main` deploys in about a minute.
 
+**New session? Read `.claude/HANDOFF.md` first** (who Vishal is, how he works, every system, recent work, open items). Tests live in `tools/tests/` (see its README).
+
 ## Always
 - Every change must work on phones (check 375px and 320px wide: no sideways scrolling, readable text, tappable buttons, nav works) **and leave the desktop look unchanged**. Put phone-only fixes inside `@media (max-width: …)` rules so desktop styles are untouched.
 - When a change is done and checked, commit and push it straight to `main` (Vishal wants to see it live; it can be reverted later). Also push the working branch.
@@ -11,6 +13,7 @@ Static site on GitHub Pages; pushing to `main` deploys in about a minute.
 - Publications: `assets/publications.json`. Presentations: `assets/presentations.json`. Both feed the Publications page and the CV.
 - Shared styles: `assets/site.css` (loaded after each page's inline styles). Shared scripts: `assets/site.js`, `assets/theme.js`, `assets/gallery.js`, `assets/chat-widget.js`.
 - Chat backend: `cloudflare-worker.js` runs on Cloudflare (Worker `vishal-chat`, config in `wrangler.toml`). After changing it, deploy it yourself (Vishal wants to be hands-off): the cloud environment holds an "Edit Cloudflare Workers" token for api.cloudflare.com (injected by the proxy), so run `CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=a161b61106c4004546ce870d02fcd1b9 npx -y wrangler@3 deploy`, then check `/guestbook` returns `"api":3` and a chat POST (`{"message":"hi","history":[]}`) gets a real reply. `.github/workflows/deploy-worker.yml` would also auto-deploy on push to `main` if a `CLOUDFLARE_API_TOKEN` repository secret were ever added (it isn't; it skips with a warning).
+- Chat knowledge: the Worker searches `assets/chat-knowledge.json` (passages from every page, the CV, papers with citation counts, presentations and Medium posts) for each question, downloading it from the live site, so content changes reach the bot without redeploying. It is rebuilt by `python3 tools/build-chat-knowledge.py` (also run by `tools/build.py` and the daily refresh-data job); run it after editing any page or data file. Core facts and voice rules stay in `SYSTEM_PROMPT` in `cloudflare-worker.js`.
 - Guestbook: `pages/guestbook.html`, stored by the Worker's `/guestbook` endpoints; moderate at `pages/guestbook.html?admin` (see `DEPLOY_CHAT_AI.md`).
 - Shared header/footer: edit `tools/partials/`, then run `python3 tools/build.py` (also regenerates paper pages, short links and the sitemap). Base layout CSS is `assets/base.css`.
 - Project tiles on both homepages use 600px copies in `images/thumbs/`; `tools/build.py` creates missing ones.

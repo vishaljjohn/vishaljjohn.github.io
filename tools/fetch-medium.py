@@ -34,6 +34,8 @@ for it in root.iter("item"):
         "preview": preview,
         "minutes": max(1, round(len(words) / 225)),
         "topics": [c.text for c in it.findall("category") if c.text],
+        # a longer excerpt so the chat bot can answer questions about the post
+        "text": " ".join(words[:700]),
     })
 
 if not items:

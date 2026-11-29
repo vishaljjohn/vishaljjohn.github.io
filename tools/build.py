@@ -222,6 +222,8 @@ def main():
             open(page, "w").write(new)
             print("updated", page)
     sitemap()
+    # refresh what the chat bot knows (page text, CV, papers, newsletter)
+    subprocess.run([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "build-chat-knowledge.py")], check=False)
 
 
 if __name__ == "__main__":

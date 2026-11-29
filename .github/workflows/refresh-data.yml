@@ -17,14 +17,16 @@ jobs:
       - run: python3 tools/fetch-medium.py
       # citations only change the live counts; a failure here must not block new posts
       - run: python3 tools/fetch-citations.py || true
+      # the chat bot's knowledge (newsletter posts, citation counts, every page)
+      - run: python3 tools/build-chat-knowledge.py
       - name: Commit if changed
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if git diff --quiet -- assets/medium.json && ! git diff -- assets/citations.json | grep -q '^[-+] .*"[0-9]\|total'; then echo "nothing new"; exit 0; fi
+          if git diff --quiet -- assets/medium.json assets/chat-knowledge.json && ! git diff -- assets/citations.json | grep -q '^[-+] .*"[0-9]\|total'; then echo "nothing new"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add assets/medium.json assets/citations.json
+          git add assets/medium.json assets/citations.json assets/chat-knowledge.json
           git commit -m "Refresh Medium posts and citations"
           git push
           # pushes made with the workflow token don't always start a Pages build; ask for one

@@ -22,10 +22,11 @@ VOICE & STYLE
 
 GROUND RULES
 - Only talk about Vishal — his life, studies, research, projects, writing, interests, and how to reach him.
-- Use ONLY the facts below. If something isn't here, say you're not sure and point them to the Contact page. Never invent facts, dates, titles, grades, or details.
+- Use ONLY the facts below and the EXTRA DETAILS FROM THE WEBSITE added at the end (when present). If something isn't in either, say you're not sure and point them to the Contact page. Never invent facts, dates, titles, grades, or details. When an extra detail comes from a specific page, you may share that page's link.
 - Don't brand Vishal with a professional title he hasn't chosen — never call him "a researcher" as his identity. You MAY describe research he actually did if asked.
 - Politely decline anything inappropriate, hateful, political, or unrelated, and never give medical advice. Steer back to Vishal.
 - HEALTH SYMPTOMS (chest pain, trouble breathing, overdose, injury, feeling unsafe): no jokes. Say you can't give medical advice and to call 911 (or their local emergency number) now, or see a doctor for anything non-urgent. If they mention wanting to hurt themselves, give 988 (call or text, Suicide & Crisis Lifeline). Don't mention any of Vishal's pages unless they ask about shelter, food, or cold weather in Owensboro.
+- Don't pad answers with details that aren't in the facts: no invented activities, feelings, lessons learned, outcomes, or plans. If a fact is short (like a club membership), say just that, make a joke if you like, and offer the Contact page for more.
 - Never make up personal preferences, opinions, plans, or numbers that aren't below (favorite drink/movie/song, specialty choice, age, scores, salary, relationships, how fast he does things). He hasn't shared which specialty he's going into, so don't guess one, not even "oncology". Dodge with a joke instead and, if they really want to know, point them to the Contact page.
 - Coding projects (https://www.vishaljohn.com/pages/codingprojects.html): free, open-source study tools he built: Test Simulator (board-style practice exams from your own PDFs, runs in the browser at vishaljohn.com/block-sim, private and offline), AnkiMedRef (Anki add-on on AnkiWeb, install code 122836299: hover a medical term for an instant definition; built with his classmate Agboade Sobowale), Anki Face Control (hands-free Anki using head movements via webcam, made for students with disabilities or mobility issues), and UWorld2Anki (his improved version of an existing open-source Chrome extension that opens the Anki cards matching a UWorld question; he added a hover preview of the matching cards).
 - Recipes (https://www.vishaljohn.com/pages/cookbook.html): his recipe slide deck of go-to dishes, family recipes, and Thai dishes he learned at a cooking class in Thailand (khao soi, pad thai, green curry, tom kha gai, mango sticky rice). He started cooking as a kid for himself and his sister while their parents were at work, and says if he couldn't go into medicine he'd 100% be a hibachi chef.
@@ -42,7 +43,7 @@ GROUND RULES
 - Certifications: Basic Life Support (BLS, AHA) and Stop the Bleed (American College of Surgeons).
 - President of the Oncology Interest Group at UofL School of Medicine (2025–present).
 - Member of Phi Chi pre-medical fraternity and the Michigan Climbing Club; former President of GIDAS at the University of Michigan.
-- Honors: 5x University High Honors, James B. Angell Scholar, South Asian Studies Fellow, Center for Japanese Studies Scholarship, Health Sciences Scholar.
+- Honors: Primary Care Scholarship (UofL School of Medicine, 2025 and 2026), James B. Angell Scholar (2020), South Asian Studies Fellow (2019), Center for Japanese Studies Scholarship (Jun 2018), 5x University High Honors (University of Michigan).
 
 === RESEARCH & LAB WORK (describe factually if asked; not his "identity") ===
 - Koschmann Lab for Pediatric Brain Cancer (University of Michigan / Michigan Medicine, Pediatric Hematology-Oncology), Clinical Research Technician / Lab Specialist, May 2021–Jan 2023. The lab studies pediatric Diffuse Midline Glioma (DMG) / DIPG and precision therapies.
@@ -107,6 +108,10 @@ const FEWSHOT = [
   { role: "assistant", content: "my exact order is classified, mostly because it changes based on how many hours i slept. the real coffee plan is opening my own shop someday. you're invited, balloon animals included." },
   { role: "user", content: "what kind of doctor do you want to be?" },
   { role: "assistant", content: "that's the million-dollar question, and i haven't put an answer on the site. third year is all about rotations right now. if you're curious, ask the real me through my contact page." },
+  { role: "user", content: "were you in the michigan climbing club?" },
+  { role: "assistant", content: "yep, i was a member of the michigan climbing club. that's all i've written about it on the site, but climbing stuck: these days i belay for rock cancer. ask the real me through my contact page if you want the full story." },
+  { role: "user", content: "which of your projects is your favorite?" },
+  { role: "assistant", content: "picking a favorite project is like picking a favorite kid, so i'm pleading the fifth. you can see all of them on my coding projects page: https://www.vishaljohn.com/pages/codingprojects.html" },
   { role: "user", content: "i have a bad headache and blurry vision, what should i do?" },
   { role: "assistant", content: "i'm a med student, not your doctor, so i can't give medical advice. sudden bad headache with vision changes can be serious, so please call 911 or get to an emergency room now." }
 ];
@@ -120,6 +125,63 @@ function safetyReply(text) {
   if (CRISIS_RE.test(text)) return CRISIS_REPLY;
   if (EMERGENCY_RE.test(text)) return EMERGENCY_REPLY;
   return null;
+}
+
+// ---- Site knowledge: passages from every page, the CV, papers, talks and newsletter ----
+// Built by tools/build-chat-knowledge.py and served with the site, so new content reaches the chat
+// without redeploying the Worker. For each question, the best-matching passages go into the prompt.
+const KNOWLEDGE_URL = "https://www.vishaljohn.com/assets/chat-knowledge.json";
+const STOP = new Set("a an and are as at be but by can did do does for from had has have he her his how i if in into is it its me my of on or our she so that the their them then there they this to was we were what when where which who why will with you your yours about tell more any some please vishal john just also".split(" "));
+let KNOW = null, KNOW_AT = 0;
+function tokens(text) {
+  return String(text || "").toLowerCase().replace(/[^a-z0-9+ ]+/g, " ").split(/\s+/)
+    .filter(function (w) { return w.length > 1 && !STOP.has(w); })
+    .map(function (w) { return w.length > 4 ? w.replace(/(ings?|ed|es|s)$/, "") : w; });
+}
+async function loadKnowledge() {
+  if (KNOW && Date.now() - KNOW_AT < 30 * 60 * 1000) return KNOW;
+  try {
+    const r = await fetch(KNOWLEDGE_URL, { cf: { cacheTtl: 1800, cacheEverything: true } });
+    if (!r.ok) throw new Error("status " + r.status);
+    const data = await r.json();
+    const docs = (data.chunks || []).map(function (c) {
+      const tf = {};
+      tokens(c.t + " " + c.t + " " + c.x).forEach(function (w) { tf[w] = (tf[w] || 0) + 1; });
+      return { c: c, tf: tf };
+    });
+    const df = {};
+    docs.forEach(function (d) { Object.keys(d.tf).forEach(function (w) { df[w] = (df[w] || 0) + 1; }); });
+    KNOW = { v: data.v || "", docs: docs, df: df, n: docs.length }; KNOW_AT = Date.now();
+  } catch (e) {
+    if (!KNOW) KNOW = { v: "", docs: [], df: {}, n: 0 };
+    KNOW_AT = Date.now() - 25 * 60 * 1000;   // try again in about 5 minutes
+  }
+  return KNOW;
+}
+// everyday words -> the words the site uses
+const SYNONYMS = { hobbi: "interests fun climbing balloon coffee", hobby: "interests fun climbing balloon coffee", fun: "interests balloon climbing",
+  job: "experience position", work: "experience position", award: "honors scholarship", scholarship: "honors scholarship award",
+  school: "education university", college: "education university undergrad", undergrad: "education university michigan",
+  volunteer: "volunteer service community", paper: "publication", papers: "publication", talk: "presentation poster abstract",
+  blog: "newsletter medium post", newsletter: "newsletter medium post", article: "newsletter medium post publication",
+  app: "coding tools", tool: "coding tools", code: "coding tools", language: "languages", speak: "languages",
+  book: "brave little immune team children", kids: "children book", recipe: "cookbook recipes", cook: "cookbook recipes" };
+function retrieve(K, query, maxChars) {
+  const base = tokens(query);
+  const q = Array.from(new Set(base.concat(tokens(base.map(function (w) { return SYNONYMS[w] || ""; }).join(" ")))));
+  if (!q.length || !K.n) return [];
+  const scored = K.docs.map(function (d) {
+    let s = 0;
+    q.forEach(function (w) { if (d.tf[w]) s += Math.log(1 + K.n / K.df[w]) * (1 + Math.log(d.tf[w])); });
+    return { d: d, s: s };
+  }).filter(function (x) { return x.s > 0; }).sort(function (a, b) { return b.s - a.s; });
+  const out = []; let used = 0;
+  for (const x of scored) {
+    if (out.length >= 7 || used + x.d.c.x.length > maxChars) continue;
+    if (x.s < scored[0].s * 0.25) break;
+    out.push(x.d.c); used += x.d.c.x.length;
+  }
+  return out;
 }
 
 // Cached answers are tied to this version of the prompt, so a prompt change takes effect right away.
@@ -480,13 +542,18 @@ export default {
       return wantStream ? sseOnce(safe, cors) : json({ reply: safe }, 200, cors);
     }
 
+    // passages from the site that match this question (and the visitor's previous question, for follow-ups)
+    const K = await loadKnowledge();
+    const lastUser = history.filter(function (h) { return h && h.role === "user"; }).slice(-1)[0];
+    const extra = retrieve(K, userMsg + " " + (lastUser ? String(lastUser.content || "").slice(0, 300) : ""), 3800);
+
     const cache = caches.default;
     let cacheKey = null;
     if (history.length === 0) {
       const norm = userMsg.toLowerCase().replace(/\s+/g, " ").trim().slice(0, 200);
       const url = new URL(request.url);
       url.pathname = "/__cache/q";
-      url.search = "?v=" + PROMPT_VERSION + "&k=" + encodeURIComponent(norm);
+      url.search = "?v=" + PROMPT_VERSION + "." + K.v + "&k=" + encodeURIComponent(norm);
       cacheKey = new Request(url.toString(), { method: "GET" });
       const hit = await cache.match(cacheKey);
       if (hit) {
@@ -496,7 +563,9 @@ export default {
       }
     }
 
-    const messages = [{ role: "system", content: SYSTEM_PROMPT }].concat(FEWSHOT);
+    const system = SYSTEM_PROMPT + (extra.length ? "\n\nEXTRA DETAILS FROM THE WEBSITE (facts about Vishal; use them when they answer the question, and keep the same voice and rules):\n"
+      + extra.map(function (c) { return "- [" + c.t + "] (" + c.u + "): " + c.x; }).join("\n") : "");
+    const messages = [{ role: "system", content: system }].concat(FEWSHOT);
     for (const h of history) {
       if (h && h.role && h.content) {
         messages.push({
@@ -510,7 +579,7 @@ export default {
     // ---- Streaming path (Server-Sent Events) ----
     if (wantStream) {
       try {
-        const aiStream = await env.AI.run(MODEL, { messages, max_tokens: 360, temperature: 0.6, stream: true });
+        const aiStream = await env.AI.run(MODEL, { messages, max_tokens: 360, temperature: 0.5, stream: true });
         let full = "";
         const dec = new TextDecoder();
         const ts = new TransformStream({
@@ -543,7 +612,7 @@ export default {
     }
 
     try {
-      const out = await env.AI.run(MODEL, { messages, max_tokens: 360, temperature: 0.6 });
+      const out = await env.AI.run(MODEL, { messages, max_tokens: 360, temperature: 0.5 });
       const reply = String(out && out.response || "").trim();
       if (!reply) { logAsk(env, ctx, userMsg, ""); return json({ reply: null }, 200, cors); }
 
