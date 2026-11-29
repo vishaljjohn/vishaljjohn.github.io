@@ -40,7 +40,12 @@
   @media screen {
     html { background: #e9ebee; }
     body { max-width: 8.5in; margin: 24px auto; padding: 0.55in 0.7in; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.15); }
-    @media (max-width: 640px) { body { margin: 0; padding: 20px 16px; box-shadow: none; } }
+    @media (max-width: 640px) {
+      body { margin: 0; padding: 20px 16px; box-shadow: none; }
+      .contact { display: flex; flex-wrap: wrap; justify-content: center; row-gap: 2pt; }
+      .row { flex-wrap: wrap; column-gap: 8pt; }
+      ol.cites { overflow-wrap: anywhere; }
+    }
   }
 
   header { text-align: center; padding-bottom: 8pt; border-bottom: 1.6pt solid var(--rule); margin-bottom: 4pt; }
