@@ -152,7 +152,10 @@ def paper_pages():
         e = lambda k: html.escape(str(p.get(k, "")), quote=True)
         names = [a.strip() for a in re.sub(r"\s*\(\d+ authors\)|\.$|†|\*\*", "", p["authors"]).split(",") if a.strip() not in ("…", "et al", "")]
         authors = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(p["authors"]))
-        desc = html.escape(p.get("plain") or p.get("abstract", ""), quote=True)
+        desc = p.get("plain") or p.get("abstract", "")
+        if len(desc) > 158:   # search results show about 160 characters; end on a whole word
+            desc = desc[:157].rsplit(" ", 1)[0].rstrip(",;:—-") + "…"
+        desc = html.escape(desc, quote=True)
         out = PAPER.format(title=e("title"), desc=desc, slug=p["slug"], journal=e("journal"), year=p["year"], doi=e("doi"),
                            detail=e("year_detail"), authors=authors, plain=e("plain"), abstract=e("abstract"), url=e("url"),
                            citation_authors="\n    ".join(f'<meta name="citation_author" content="{html.escape(n, quote=True)}">' for n in names))

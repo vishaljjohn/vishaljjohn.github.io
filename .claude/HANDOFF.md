@@ -30,6 +30,9 @@ Last updated Nov 29, 2026. Read this and `.claude/CLAUDE.md` before doing anythi
   - **Site knowledge (retrieval):** for each question the Worker downloads `https://www.vishaljohn.com/assets/chat-knowledge.json` (cached 30 min), keyword-scores passages (with a small synonym map), and appends the top ~7 to the prompt. Rebuild that file with `python3 tools/build-chat-knowledge.py` (also run by `tools/build.py` and the daily refresh job). Sources: CV, papers + citation counts, presentations, Medium posts (longer excerpts once the daily job runs `fetch-medium.py`), and every page's text.
   - **Safety replies never depend on the AI:** crisis words → fixed 988 message; emergency symptoms → fixed 911 message (`CRISIS_RE` / `EMERGENCY_RE`, duplicated in `assets/chat-fun.js`).
   - Answer cache (1 day) is keyed by prompt version + knowledge version, so prompt or knowledge changes take effect immediately.
+  - Abuse protection: chat POSTs need an allowed Origin (no Origin = 403); 20 messages/minute per IP (in-memory, no KV cost); prompt-extraction attempts (`INJECTION_RE`, case-sensitive `JAILBREAK_NAME_RE`) and keyboard-mash spam get canned replies without calling the AI; replies that echo the instructions are swapped out (`leaksPrompt`, also checked on the first ~80 streamed characters); history only accepts `user`/`assistant` turns.
+  - Example answers (`FEWSHOT`) are folded into the system prompt as labeled samples (`EXAMPLES`), not chat turns, so the model never treats them as this visitor's messages.
+  - Budget: each AI answer is ~4,700 input tokens (~125 neurons); the Workers AI free plan (10,000 neurons/day) covers roughly 70-75 uncached answers a day, after which the chat falls back to its offline answers until the daily reset.
   - Other endpoints: `/guestbook` (+ moderate/delete), `/contact` (backup inbox for the contact form; read at `pages/contact.html?admin`), `/count` (visitor counter), `/scores` (immune game), `/questions` (log of asked questions; needs the admin key).
 - **Deploying the Worker (do it yourself):** the cloud environment holds an "Edit Cloudflare Workers" API token for api.cloudflare.com, injected by the proxy:
   ```bash
@@ -84,6 +87,8 @@ Older to-dos to verify before acting:
 Ideas Vishal asked about (Nov 29): improving site/CV content and getting a Google knowledge panel. The homepage already has Person schema with `sameAs` links (LinkedIn, GitHub, Scholar, ResearchGate, Medium). Possible next steps: add the Amazon book page, AnkiWeb and ORCID to `sameAs`, add Book schema for "The Brave Little Immune Team", verify the site in Google Search Console and submit the sitemap, and claim the panel if one appears.
 
 ## 7. Gotchas
+
+- Validate HTML with html-validate (`npm install --prefix /tmp/hv html-validate@8`). Its `tel-non-breaking` hits on the White Flag page are false alarms: those numbers have `white-space: nowrap` in CSS.
 
 - The sandbox can't reach Medium, cdnjs and some CDNs (proxy 403); that's expected. The daily GitHub job fetches Medium.
 - The homepage starts with a "ringing" screen; tests set `sessionStorage.vj_answered = '1'` to skip it.
