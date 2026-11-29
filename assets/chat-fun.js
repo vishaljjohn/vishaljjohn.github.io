@@ -56,7 +56,7 @@
 
   var FACTS = [
     "i co-wrote a kids' book called \"The Brave Little Immune Team,\" where your immune cells are tiny heroes. ages 4-8, but i won't tell if you read it.",
-    "i speak English, plus conversational Malayalam and Spanish.",
+    "i understand Malayalam fluently (speaking it is more conversational), and i speak conversational Spanish too.",
     "in 2018 i built wooden furniture in Ishinomaki, Japan, to help a community rebuild after the 2011 tsunami.",
     "the climbing program i help with, Rock Cancer, has been featured on NBC Nightly News.",
     "i've grown tiny brain organoids in a lab to study how brain cancer spreads. normal hobby.",
