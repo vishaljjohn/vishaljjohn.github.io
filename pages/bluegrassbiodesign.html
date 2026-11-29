@@ -34,24 +34,10 @@
         .main-content h2 { border-bottom: 2px solid #333; padding-bottom: 10px; margin: 36px 0 20px; }
         .main-content h2:first-of-type { margin-top: 0; }
         .main-content p { margin: 16px 0; line-height: 1.7; }
-        .program-header { display: flex; gap: 28px; align-items: flex-start; margin-bottom: 36px; }
-        .program-logo { flex-shrink: 0; width: 110px; height: 110px; background: linear-gradient(135deg, #AD0000, #c41230); border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 11px; text-align: center; padding: 10px; line-height: 1.4; }
-        .program-logo .logo-icon { font-size: 26px; margin-bottom: 6px; }
-        .program-meta h3 { font-size: 22px; margin: 0 0 4px; }
-        .program-meta .subtitle { color: #888; font-size: 13px; margin: 0 0 14px; }
+
         .tag-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
         .tag { font-size: 11px; padding: 3px 10px; border-radius: 20px; background: #f0f4ff; color: #0a6db0; font-weight: bold; }
-        .tag-red { background: #fff0f0; color: #AD0000; }
-        @media (max-width: 768px) {
-            .news-link { display: inline-flex; padding: 8px 0; }
-        }
-        .news-link { display: inline-flex; align-items: center; gap: 6px; color: #0a6db0; font-size: 13px; text-decoration: none; }
-        .news-link:hover { text-decoration: underline; }
-        .photo-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin: 20px 0; }
-        .photo-grid img { width: 100%; height: 240px; object-fit: cover; object-position: center; border-radius: 6px; box-shadow: 0 3px 10px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.2s; display: block; }
-        .photo-grid img:hover { transform: scale(1.02); }
-        .photo-grid .full-width { grid-column: 1 / -1; }
-        .photo-grid .full-width img { height: 320px; }
+
         figcaption { font-size: 12px; color: #888; text-align: center; margin-top: 6px; }
         .process-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
         @media (max-width: 600px) { .process-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } }
@@ -61,18 +47,10 @@
         .step-desc { font-size: 12px; color: #888; line-height: 1.5; }
         .lightbox { display: none; position: fixed; z-index: 9999; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); padding-top: 40px; }
         .lightbox img { display: block; max-width: 85%; max-height: 82vh; margin: auto; border-radius: 4px; object-fit: contain; }
-        .lightbox-close { position: absolute; top: 14px; right: 24px; color: #fff; font-size: 40px; cursor: pointer; font-weight: bold; }
-        .lightbox-close:hover { color: #ccc; }
+
         .btn-red { display: inline-block; padding: 10px 22px; background-color: #AD0000; color: #fff; border-radius: 4px; text-decoration: none; font-size: 14px; font-weight: bold; transition: background-color 0.2s; }
         .btn-red:hover { background-color: #8a0000; }
-        .btn-dark { display: inline-block; padding: 10px 22px; background-color: #333; color: #fff; border-radius: 4px; text-decoration: none; font-size: 14px; font-weight: bold; margin-left: 12px; transition: background-color 0.2s; }
-        .btn-dark:hover { background-color: #111; }
-        @media screen and (max-width: 768px) {
-            .program-header { flex-direction: column; }
-            .photo-grid { grid-template-columns: 1fr; }
-            .photo-grid .full-width { grid-column: 1; }
-            .btn-dark { margin-left: 0; margin-top: 10px; display: inline-block; }
-        }
+
         /* ATriFlow section */
         .af-lede { font-size: 15.5px; line-height: 1.7; }
         .af-concept { display: grid; grid-template-columns: 190px 1fr; gap: 28px; align-items: center; background: #fbf6f6; border: 1px solid #f0e2e2; border-radius: 12px; padding: 20px 24px; margin: 22px 0; }

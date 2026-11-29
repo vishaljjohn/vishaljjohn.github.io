@@ -35,8 +35,6 @@
         .cp-hero-icon { width: 120px; height: 120px; border-radius: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
             background: linear-gradient(135deg, #0a6db0, #3a8fd6 55%, #6fb6ee); color: #fff; font: 700 40px/1 ui-monospace, SFMono-Regular, Menlo, monospace; box-shadow: var(--shadow, 0 6px 18px rgba(0,0,0,.12)); }
         .cp-count { color: #6b6b6b; font-size: 14px; margin: 4px 0 2px !important; }
-        .cp-gh { display: inline-flex; align-items: center; gap: 7px; color: #0a6db0; text-decoration: none; font-size: 14px; }
-        .cp-gh:hover { text-decoration: underline; }
 
         /* search toolbar, shared look with Publications */
         .pub-toolbar { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; justify-content: space-between; margin: 22px 0 18px; }
@@ -142,31 +140,24 @@
         .mock-uw .uw-arrow { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 10px; background: #f1f7f2; border-radius: 8px; color: #1e5b23; font-weight: 600; }
         .mock-uw .uw-arrow span { font-size: 18px; }
 
-        /* "why I build these" strip */
-        .cp-why { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 8px 0 26px; }
-        .cp-why div { background: var(--accent-soft, #eaf3fa); border-radius: 10px; padding: 14px 16px; }
-        .cp-why b { display: block; color: var(--accent, #0a6db0); font-size: 14px; margin-bottom: 4px; }
-        .cp-why span { font-size: 13.5px; color: #4a4f55; line-height: 1.5; }
-
         /* dark mode */
         html.dark .tool-card { background: #1b2028; border-color: #2a313c; border-left-color: var(--tc); }
-        html.dark .cp-why b { color: #7cc0f2; }
+
         html.dark .tool-shot { border-color: #2a313c; }
-        html.dark .tool-desc, html.dark .tool-feats li, html.dark .tool-how ol, html.dark .cp-why span { color: #cdd4de; }
+        html.dark .tool-desc, html.dark .tool-feats li, html.dark .tool-how ol { color: #cdd4de; }
         html.dark .tool-title, html.dark .tool-how summary { color: #f0f3f7; }
         html.dark .tool-how { background: #161a20; border-color: #2a313c; }
         html.dark .amr-shots a { border-color: #2a313c; } html.dark .amr-cap { color: #9aa4b2; }
         html.dark .tool-how code, html.dark .tool-stack span { background: #232a35; color: #cdd4de; }
         html.dark .tool-credit { background: #2a2414; color: #f1dfa8; }
         html.dark .gh-link, html.dark .pub-search input { background: #1b2028; border-color: #2a313c; color: #cdd4de; }
-        html.dark .cp-why div { background: #1d2430; }
+
         html.dark .cp-count, html.dark .tool-note { color: #9aa4b2 !important; }
         html.dark .gest small { color: #666 !important; }
         html.dark .b-type { background: #16314a; color: #9ccfff; } html.dark .b-free { background: #17251d; color: #8fdca4; }
         html.dark .b-access { background: #2a2040; color: #cdb3f5; } html.dark .b-team { background: #3a3014; color: #f1d27a; }
         html.dark .b-lang { background: #232a35; color: #cdd4de; border-color: #2a313c; }
         html.dark .tool-tag { filter: brightness(1.45); }
-        html.dark .cp-gh { color: #6cb6ff; }
 
         /* phones */
         @media (max-width: 860px) {
