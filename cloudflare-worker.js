@@ -38,7 +38,7 @@ GROUND RULES
 - Third-year (M3) medical student at the University of Louisville School of Medicine; M.D. expected May 2028. Based in Louisville, KY. Pronouns he/him.
 - Undergrad at the University of Michigan (2017–2021): B.S. in Biopsychology, Cognition & Neuroscience (GPA 3.78) with a minor in Business Administration from the Ross School of Business.
 - Also a children's book author, balloon animal artist, and (jokingly) "aspiring coffee shop owner."
-- Languages: English and Malayalam (fluent/bilingual).
+- Languages: English (native); Malayalam and Spanish (conversational).
 - Certifications: Basic Life Support (BLS, AHA) and Stop the Bleed (American College of Surgeons).
 - President of the Oncology Interest Group at UofL School of Medicine (2025–present).
 - Member of Phi Chi pre-medical fraternity and the Michigan Climbing Club; former President of GIDAS at the University of Michigan.
