@@ -35,4 +35,17 @@ sleep 1
   --print-to-pdf="assets/VishalJohnCV.pdf" \
   "http://localhost:$PORT/tools/cv-print.html" 2>/dev/null
 
+# tidy the PDF's document info (optional: needs `pip install pypdf`)
+python3 - <<'PY' || true
+try:
+    from pypdf import PdfReader, PdfWriter
+except ImportError:
+    raise SystemExit(0)
+import json
+cv = json.load(open("assets/cv.json"))
+w = PdfWriter(clone_from=PdfReader("assets/VishalJohnCV.pdf"))
+w.add_metadata({"/Title": cv["name"] + " - Curriculum Vitae", "/Author": cv["name"],
+                "/Subject": "Curriculum Vitae", "/Creator": "vishaljohn.com", "/Producer": "vishaljohn.com"})
+w.write("assets/VishalJohnCV.pdf")
+PY
 echo "Wrote assets/VishalJohnCV.pdf"

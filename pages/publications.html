@@ -363,8 +363,14 @@
         fetch('../assets/citations.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))
     ]).then(([pubs, pres, cites]) => {
         CITES = cites.counts || {}; TOTAL = cites.total || 0;
-        PUBS = pubs.slice().sort((a, b) => b.year - a.year);
-        PRES = pres.slice().sort((a, b) => b.year - a.year);
+        // newest first by actual date, not just year
+        const dateKey = p => {
+            const m = String(p.date || p.year_detail || '').match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*(\d{1,2})?\b/i);
+            const mo = m ? 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(m[1].toLowerCase()) / 3 + 1 : 0;
+            return (+p.year || 0) * 10000 + mo * 100 + (m && m[2] ? +m[2] : 0);
+        };
+        PUBS = pubs.slice().sort((a, b) => dateKey(b) - dateKey(a));
+        PRES = pres.slice().sort((a, b) => dateKey(b) - dateKey(a));
         render();
     }).catch(() => {
         document.getElementById('pub-count').textContent = 'Could not load publications right now. Please refresh the page.';
