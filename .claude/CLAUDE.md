@@ -7,7 +7,7 @@ Static site on GitHub Pages; pushing to `main` deploys in about a minute.
 - When a change is done and checked, commit and push it straight to `main` (Vishal wants to see it live; it can be reverted later). Also push the working branch.
 
 ## Where things live
-- CV: `assets/cv.json` (rendered on `pages/about.html`). Rebuild the PDF with `./tools/build-cv-pdf.sh` after any CV, publication, or presentation change.
+- CV: `assets/cv.json` (rendered on `pages/about.html`). Rebuild the PDF with `./tools/build-cv-pdf.sh` after any CV, publication, or presentation change; it prints `tools/cv-print.html` (a traditional letter-size CV layout with bundled Source Serif 4 fonts in `tools/cv-fonts/`), not the web page.
 - Publications: `assets/publications.json`. Presentations: `assets/presentations.json`. Both feed the Publications page and the CV.
 - Shared styles: `assets/site.css` (loaded after each page's inline styles). Shared scripts: `assets/site.js`, `assets/theme.js`, `assets/gallery.js`, `assets/chat-widget.js`.
 - Chat backend: `cloudflare-worker.js` runs on Cloudflare (Worker `vishal-chat`, config in `wrangler.toml`). After changing it, deploy it yourself (Vishal wants to be hands-off): the cloud environment holds an "Edit Cloudflare Workers" token for api.cloudflare.com (injected by the proxy), so run `CLOUDFLARE_API_TOKEN=proxy-injected CLOUDFLARE_ACCOUNT_ID=a161b61106c4004546ce870d02fcd1b9 npx -y wrangler@3 deploy`, then check `/guestbook` returns `"api":3` and a chat POST (`{"message":"hi","history":[]}`) gets a real reply. `.github/workflows/deploy-worker.yml` would also auto-deploy on push to `main` if a `CLOUDFLARE_API_TOKEN` repository secret were ever added (it isn't; it skips with a warning).

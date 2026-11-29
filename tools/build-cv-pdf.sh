@@ -1,6 +1,7 @@
 #!/bin/bash
-# Rebuilds assets/VishalJohnCV.pdf from the CV on the About page (assets/cv.json).
-# Usage: ./tools/build-cv-pdf.sh   (needs Google Chrome and python3)
+# Rebuilds assets/VishalJohnCV.pdf from assets/cv.json (+ publications/presentations),
+# using the print layout in tools/cv-print.html (a real CV, not a copy of the web page).
+# Usage: ./tools/build-cv-pdf.sh   (needs Chrome/Chromium and python3)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -14,16 +15,24 @@ open(f, "w").write(json.dumps(cv, indent=2, ensure_ascii=False) + "\n")
 PY
 
 PORT=8799
-CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME="${CHROME:-}"
+if [ -z "$CHROME" ]; then
+  for c in "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+           /opt/pw-browsers/chromium-*/chrome-linux*/chrome \
+           "$(command -v google-chrome || true)" "$(command -v chromium || true)" "$(command -v chromium-browser || true)"; do
+    if [ -n "$c" ] && [ -x "$c" ]; then CHROME="$c"; break; fi
+  done
+fi
+[ -n "$CHROME" ] || { echo "Chrome/Chromium not found (set CHROME=/path/to/chrome)"; exit 1; }
 
 python3 -m http.server "$PORT" >/dev/null 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 sleep 1
 
-"$CHROME" --headless=new --disable-gpu --no-pdf-header-footer \
+"$CHROME" --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --run-all-compositor-stages-before-draw \
   --virtual-time-budget=8000 \
   --print-to-pdf="assets/VishalJohnCV.pdf" \
-  "http://localhost:$PORT/pages/about.html" 2>/dev/null
+  "http://localhost:$PORT/tools/cv-print.html" 2>/dev/null
 
 echo "Wrote assets/VishalJohnCV.pdf"

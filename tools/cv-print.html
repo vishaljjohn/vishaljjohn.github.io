@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vishal John · Curriculum Vitae</title>
+<!--
+  Print layout for the downloadable CV (assets/VishalJohnCV.pdf).
+  It renders the same data as the About page (assets/cv.json + publications.json + presentations.json),
+  styled as a traditional letter-size CV. Rebuild the PDF with ./tools/build-cv-pdf.sh.
+-->
+<style>
+  @font-face { font-family: "CV Serif"; src: url("cv-fonts/source-serif-4-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; }
+  @font-face { font-family: "CV Serif"; src: url("cv-fonts/source-serif-4-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+  @font-face { font-family: "CV Serif"; src: url("cv-fonts/source-serif-4-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; }
+  @font-face { font-family: "CV Serif"; src: url("cv-fonts/source-serif-4-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; }
+  @font-face { font-family: "CV Serif"; src: url("cv-fonts/source-serif-4-latin-ext-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; unicode-range: U+2020-2021, U+0100-02AF, U+1E00-1EFF; }
+  @font-face { font-family: "CV Serif"; src: url("cv-fonts/source-serif-4-latin-ext-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; unicode-range: U+2020-2021, U+0100-02AF, U+1E00-1EFF; }
+  @font-face { font-family: "CV Serif"; src: url("cv-fonts/source-serif-4-latin-ext-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; unicode-range: U+2020-2021, U+0100-02AF, U+1E00-1EFF; }
+  @font-face { font-family: "CV Serif"; src: url("cv-fonts/source-serif-4-latin-ext-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; unicode-range: U+2020-2021, U+0100-02AF, U+1E00-1EFF; }
+
+  :root { --ink: #1a1a1a; --soft: #4a4a4a; --rule: #1f3a5f; --accent: #1f3a5f; }
+  @page {
+    size: Letter; margin: 0.55in 0.7in 0.65in;
+    @bottom-left { content: "Vishal John · Curriculum Vitae"; font-family: "CV Serif", Georgia, serif; font-size: 8pt; color: #888; }
+    @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: "CV Serif", Georgia, serif; font-size: 8pt; color: #888; }
+  }
+  * { box-sizing: border-box; }
+  html { background: #fff; }
+  body {
+    margin: 0; color: var(--ink);
+    font-family: "CV Serif", Georgia, "Times New Roman", serif;
+    font-size: 10.5pt; line-height: 1.32;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* on screen: show it as a sheet of paper */
+  @media screen {
+    html { background: #e9ebee; }
+    body { max-width: 8.5in; margin: 24px auto; padding: 0.55in 0.7in; background: #fff; box-shadow: 0 2px 14px rgba(0,0,0,.15); }
+    @media (max-width: 640px) { body { margin: 0; padding: 20px 16px; box-shadow: none; } }
+  }
+
+  header { text-align: center; padding-bottom: 8pt; border-bottom: 1.6pt solid var(--rule); margin-bottom: 4pt; }
+  h1 { font-size: 23pt; font-weight: 600; letter-spacing: .5pt; margin: 0 0 3pt; }
+  .headline { margin: 0 0 4pt; font-size: 10.5pt; color: var(--soft); }
+  .contact { margin: 0; font-size: 9.5pt; color: var(--soft); }
+  .contact span + span::before { content: "·"; margin: 0 6pt; color: #999; }
+
+  section { margin-top: 11pt; }
+  h2 {
+    font-size: 10.5pt; font-weight: 700; color: var(--accent);
+    text-transform: uppercase; letter-spacing: 1.4pt;
+    margin: 0 0 5pt; padding-bottom: 2pt; border-bottom: .6pt solid #b8c2cf;
+    break-after: avoid; page-break-after: avoid;
+  }
+
+  .item { margin-bottom: 6.5pt; break-inside: avoid; page-break-inside: avoid; }
+  .row { display: flex; justify-content: space-between; gap: 12pt; align-items: baseline; }
+  .title { font-weight: 700; }
+  .dates { white-space: nowrap; font-size: 9.5pt; color: var(--soft); flex-shrink: 0; }
+  .org { font-style: italic; }
+  .loc { white-space: nowrap; font-size: 9.5pt; color: var(--soft); flex-shrink: 0; }
+  .note { font-size: 9.5pt; color: var(--soft); }
+  ul.b { margin: 2pt 0 0; padding-left: 13pt; }
+  ul.b li { margin: 1pt 0; padding-left: 1pt; }
+
+  ul.plain { list-style: none; margin: 0; padding: 0; }
+  ul.plain li { display: flex; justify-content: space-between; gap: 12pt; margin: 2pt 0; break-inside: avoid; }
+
+  ol.cites { margin: 0; padding-left: 18pt; }
+  ol.cites li { margin: 0 0 4pt; padding-left: 2pt; break-inside: avoid; page-break-inside: avoid; }
+  ol.cites .doi { font-size: 9pt; color: var(--soft); }
+
+  dl.skills { display: grid; grid-template-columns: max-content 1fr; gap: 2pt 12pt; margin: 0; }
+  dl.skills dt { font-weight: 700; }
+  dl.skills dd { margin: 0; }
+
+  .updated { margin-top: 14pt; text-align: center; font-size: 8.5pt; color: #777; }
+  .loading { text-align: center; color: var(--soft); }
+</style>
+</head>
+<body>
+<main id="cv"><p class="loading">Loading CV…</p></main>
+<script>
+(function () {
+  var root = document.getElementById('cv');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function fmt(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>'); }
+  function getJSON(u) { return fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+
+  // Long author lists: keep the first three, my name, and the senior author (same rule as the About page).
+  function shortAuthors(raw) {
+    var list = raw.replace(/\.\s*$/, '').split(/,\s*/).filter(function (a) { return a && a !== 'et al'; });
+    if (list.length <= 8) return list.join(', ');
+    var me = -1; list.forEach(function (a, i) { if (a.indexOf('**') !== -1) me = i; });
+    var keep = [0, 1, 2, me, list.length - 1].filter(function (i, k, arr) { return i >= 0 && arr.indexOf(i) === k; }).sort(function (a, b) { return a - b; });
+    var out = [], prev = -1;
+    keep.forEach(function (i) { if (i - prev > 1) out.push('…'); out.push(list[i]); prev = i; });
+    return out.join(', ');
+  }
+  function entries(items) {
+    return items.map(function (it) {
+      return '<div class="item">'
+        + '<div class="row"><span class="title">' + fmt(it.title) + '</span><span class="dates">' + esc(it.dates) + '</span></div>'
+        + ((it.org || it.location) ? '<div class="row"><span class="org">' + fmt(it.org || '') + '</span>' + (it.location ? '<span class="loc">' + esc(it.location) + '</span>' : '') + '</div>' : '')
+        + (it.note ? '<div class="note">' + fmt(it.note) + '</div>' : '')
+        + (it.bullets && it.bullets.length ? '<ul class="b">' + it.bullets.map(function (b) { return '<li>' + fmt(b) + '</li>'; }).join('') + '</ul>' : '')
+        + '</div>';
+    }).join('');
+  }
+  function list(items) {
+    return '<ul class="plain">' + items.map(function (it) {
+      return '<li><span>' + fmt(it.text) + '</span>' + (it.dates ? '<span class="dates">' + esc(it.dates) + '</span>' : '') + '</li>';
+    }).join('') + '</ul>';
+  }
+  function skills(items) {
+    return '<dl class="skills">' + items.map(function (it) { return '<dt>' + esc(it.label) + '</dt><dd>' + fmt(it.text) + '</dd>'; }).join('') + '</dl>';
+  }
+  function doi(d) { return d ? ' <span class="doi">doi:<a href="https://doi.org/' + esc(d) + '">' + esc(d) + '</a></span>' : ''; }
+  function pubs(data) {
+    return '<ol class="cites">' + data.map(function (p) {
+      return '<li>' + fmt(shortAuthors(p.authors)) + '. ' + esc(p.title) + '. <em>' + esc(p.journal) + '</em>. ' + esc(p.year_detail || p.year) + '.' + doi(p.doi) + '</li>';
+    }).join('') + '</ol>';
+  }
+  function pres(data) {
+    var label = { poster: 'Poster', abstract: 'Abstract', talk: 'Oral presentation' };
+    return '<ol class="cites">' + data.map(function (p) {
+      return '<li>' + fmt(shortAuthors(p.authors)) + '. ' + esc(p.title) + '. ' + esc(label[p.type] || 'Presentation') + ', <em>' + esc(p.conference) + '</em>' + (p.location ? ', ' + esc(p.location) : '') + '. ' + esc(p.date) + '.' + doi(p.doi) + '</li>';
+    }).join('') + '</ol>';
+  }
+  function byYearDesc(a, b) { return (b.year || 0) - (a.year || 0); }
+  function fmtDate(iso) {
+    var p = String(iso).split('-'); var d = new Date(+p[0], (+p[1] || 1) - 1, +p[2] || 1);
+    return isNaN(d) ? iso : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  Promise.all([
+    getJSON('../assets/cv.json'),
+    getJSON('../assets/publications.json').catch(function () { return { data: [] }; }),
+    getJSON('../assets/presentations.json').catch(function () { return { data: [] }; })
+  ]).then(function (r) {
+    var cv = r[0], src = { publications: r[1].data.slice().sort(byYearDesc), presentations: r[2].data.slice().sort(byYearDesc) };
+    var html = '<header><h1>' + esc(cv.name) + '</h1>'
+      + '<p class="headline">' + esc(cv.headline) + (cv.location ? ' · ' + esc(cv.location) : '') + '</p>'
+      + '<p class="contact">' + (cv.contact || []).map(function (c) {
+          var label = /scholar\.google/.test(c.url) ? 'Google Scholar' : c.label;
+          return '<span><a href="' + esc(c.url) + '">' + esc(label) + '</a></span>';
+        }).join('') + '</p></header>';
+    (cv.sections || []).forEach(function (sec) {
+      if (sec.hidden) return;
+      var items = (sec.items || []).filter(function (it) { return !it.hidden; });
+      var body = sec.source === 'publications' ? pubs(src.publications)
+        : sec.source === 'presentations' ? pres(src.presentations)
+        : sec.type === 'list' ? list(items)
+        : sec.type === 'skills' ? skills(items)
+        : entries(items);
+      html += '<section><h2>' + esc(sec.title) + '</h2>' + body + '</section>';
+    });
+    if (cv.updated) html += '<p class="updated">Last updated ' + esc(fmtDate(cv.updated)) + '</p>';
+    root.innerHTML = html;
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { document.documentElement.setAttribute('data-cv-ready', '1'); });
+  }).catch(function () {
+    root.innerHTML = '<p class="loading">Couldn\'t load the CV.</p>';
+  });
+})();
+</script>
+</body>
+</html>
