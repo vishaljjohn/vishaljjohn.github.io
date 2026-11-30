@@ -13,7 +13,7 @@
     if (btn && list) {
       btn.addEventListener("click", function (e) { e.stopPropagation(); setMenu(!list.classList.contains("open")); });
       document.addEventListener("click", function (e) { if (list.classList.contains("open") && (!list.contains(e.target) || e.target.tagName === "A")) setMenu(false); });
-      document.addEventListener("keydown", function (e) { if (e.key === "Escape") setMenu(false); });
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && list.classList.contains("open")) { setMenu(false); btn.focus(); } });
     }
     Array.prototype.forEach.call(document.querySelectorAll(".cur-year"), function (e) { e.textContent = new Date().getFullYear(); });
   }

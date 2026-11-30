@@ -423,6 +423,7 @@ async function handleGuestbook(request, env, origin, cors, url) {
   if (request.method !== "POST" || !origin) return json({ error: "forbidden" }, 403, cors);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: "invalid json" }, 400, cors); }
+  if (!body || typeof body !== "object") return json({ error: "invalid json" }, 400, cors);
 
   // a visitor deletes their own note (published or still waiting), using its delete code
   if (url.pathname === "/guestbook/delete") {
@@ -496,6 +497,7 @@ async function handleContact(request, env, origin, cors, url) {
   if (request.method !== "POST" || !origin) return json({ error: "forbidden" }, 403, cors);
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: "invalid json" }, 400, cors); }
+  if (!body || typeof body !== "object") return json({ error: "invalid json" }, 400, cors);
   if (url.pathname === "/contact/delete") {
     const st = await gbAdminCheck(env, request, body.key);
     if (st !== "ok") return gbDenied(st, cors);
@@ -623,7 +625,7 @@ export default {
         const dec = new TextDecoder(), enc = new TextEncoder();
         // Hold the first ~80 characters until we know the reply isn't echoing the instructions,
         // then stream the rest straight through.
-        let held = [], decided = false, blocked = false;
+        let held = [], decided = false, blocked = false, tail = "";
         const replace = function (controller) {
           blocked = true; held = [];
           controller.enqueue(enc.encode("data: " + JSON.stringify({ response: INJECTION_REPLY }) + "\n\ndata: [DONE]\n\n"));
@@ -631,8 +633,10 @@ export default {
         const ts = new TransformStream({
           transform(chunk, controller) {
             if (blocked) return;
-            const txt = dec.decode(chunk, { stream: true });
-            txt.split("\n").forEach(function (line) {
+            // an SSE line can be split across chunks: keep the unfinished tail for the next chunk
+            const lines = (tail + dec.decode(chunk, { stream: true })).split("\n");
+            tail = lines.pop();
+            lines.forEach(function (line) {
               line = line.trim();
               if (line.indexOf("data:") !== 0) return;
               const d = line.slice(5).trim();
@@ -648,6 +652,8 @@ export default {
             }
           },
           flush(controller) {
+            const last = tail.trim();
+            if (last.indexOf("data:") === 0) { try { const ob = JSON.parse(last.slice(5).trim()); if (ob.response) full += ob.response; } catch (e) {} }
             if (!decided && !blocked) {
               if (leaksPrompt(full)) replace(controller);
               else held.forEach(function (c) { controller.enqueue(c); });
