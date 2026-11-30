@@ -169,11 +169,12 @@
     if (!noSave){ msgs.push({ h: html, me: !!me }); save(); }
     return b;
   }
+  function lastAsked(){ for (var i = msgs.length - 1; i >= 0; i--) if (msgs[i].me) return msgs[i].h; return ''; }
   function clearChips(){ var c = thread.querySelectorAll('.vjw-chips'); for (var i = 0; i < c.length; i++) c[i].remove(); }
   function showChips(){
     clearChips();
     var lastBot = msgs.length && !msgs[msgs.length - 1].me ? strip(msgs[msgs.length - 1].h) : '';
-    var list = window.VJFun ? window.VJFun.chips(usedChips, 3, lastBot, location.pathname) : [];
+    var list = window.VJFun ? window.VJFun.chips(usedChips, 3, lastBot, location.pathname, lastAsked()) : [];
     if (!list.length) return;
     var wrap = document.createElement('div'); wrap.className = 'vjw-chips';
     list.forEach(function(c){

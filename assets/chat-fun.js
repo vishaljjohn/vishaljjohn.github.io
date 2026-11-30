@@ -168,8 +168,19 @@
   }
   // reply: the last answer; page: the page path. Chips about the answer come first,
   // then chips about the page, then fun ones.
-  function chips(used, n, reply, page) {
-    used = used || []; n = n || 3;
+  // the topic words of a chip ("what's AnkiMedRef?" -> "ankimedref")
+  function core(label) {
+    return String(label).toLowerCase().replace(/[^a-z0-9' ]/g, " ")
+      .replace(/\b(what's|whats|what|is|the|your|you|a|an|me|about|how|do|i|tell|fun|fact|dream|have|built|can)\b/g, " ").replace(/\s+/g, " ").trim();
+  }
+  function chips(used, n, reply, page, asked) {
+    used = (used || []).slice(); n = n || 3;
+    // don't suggest what the visitor just asked about
+    var a = String(asked || "").toLowerCase();
+    if (a) CHIPS.concat.apply(CHIPS, TOPICS.map(function (t) { return t.chips; })).forEach(function (c) {
+      var k = core(c.label);
+      if (k && k.length > 2 && a.indexOf(k) !== -1) used.push(c.label);
+    });
     var out = [];
     pickN(related(reply), used, Math.min(2, n), out);
     if (!out.length) pickN(related(page), used, Math.min(2, n), out);
