@@ -1,6 +1,6 @@
 # Handoff: vishaljohn.com and Vishal's projects
 
-Last updated Nov 29, 2026. Read this and `.claude/CLAUDE.md` before doing anything. This repo is public, so this file holds no secrets or private contact details.
+Last updated Nov 30, 2026. Read this and `.claude/CLAUDE.md` before doing anything. This repo is public, so this file holds no secrets or private contact details.
 
 ## 1. Who you're working for
 
@@ -62,6 +62,7 @@ Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLE
 
 ## 5. Recent work (Nov 2026, newest first)
 
+- Nov 29–30: bug sweep (valid HTML on all pages, paper SEO descriptions, classic homepage title), dead CSS/unused files removed, chat abuse protection (prompt-extraction refusal, spam, Origin required, 20 msgs/min, forged history ignored, examples folded into the system prompt), suggestion chips skip the question just asked. Verified end to end on the live site.
 - Chat bot can answer from the whole site + newsletter + citation counts (knowledge retrieval); stricter honesty rules; honors list fixed to match the CV; sitemap dates refreshed.
 - CV edits from Vishal: Malayalam "(fluent comprehension, conversational speaking)", Spanish conversational; Center for Japanese Studies Scholarship = Jun 2018; BLS Provider (AHA, Jun 2026 – Jun 2028); AnkiMedRef dated May 2026 with add-on code; AnkiMedRef note says "Built with a classmate" (name removed from CV only, still named on Coding Projects page and in the chat facts); UWorld2Anki = one bullet: improved an existing extension, hover previews of matching cards including Sketchy images.
 - New Software & Tools section on the CV (dates from GitHub repo creation).
@@ -87,6 +88,9 @@ Older to-dos to verify before acting:
 Ideas Vishal asked about (Nov 29): improving site/CV content and getting a Google knowledge panel. The homepage already has Person schema with `sameAs` links (LinkedIn, GitHub, Scholar, ResearchGate, Medium). Possible next steps: add the Amazon book page, AnkiWeb and ORCID to `sameAs`, add Book schema for "The Brave Little Immune Team", verify the site in Google Search Console and submit the sitemap, and claim the panel if one appears.
 
 ## 7. Gotchas
+
+- GitHub access: the built-in GitHub MCP tools may be retired; use `gh api` REST calls (GraphQL-based `gh pr`/`gh issue` porcelain is refused). Workflow runs: `gh api repos/vishaljjohn/vishaljjohn.github.io/actions/runs`.
+- The Cloudflare deploy token is saved on the cloud ENVIRONMENT, not the repo. A new session must use the same environment or Worker deploys fail with 401/403; if so, ask Vishal for a new "Edit Cloudflare Workers" token via `request_credential` (never in chat).
 
 - Validate HTML with html-validate (`npm install --prefix /tmp/hv html-validate@8`). Its `tel-non-breaking` hits on the White Flag page are false alarms: those numbers have `white-space: nowrap` in CSS.
 
