@@ -81,4 +81,35 @@ for (let i = 0; i < 3; i++) await call('POST', '/contact', { name: 'R', email: '
 const mid = j.messages[0].id;
 [s, j] = await call('POST', '/contact/delete', { key: 'secret123', id: mid }); t('inbox delete', s === 200 && j.messages.length === 3);
 [s, j] = await call('POST', '/contact', { name: 'E', email: 'e@x.co', message: 'hi' }, 'https://evil.com'); t('contact blocked from other sites', s === 403);
+// bot checks: challenge + proof of work -> emailed through Formspree; failures are kept but held
+const sent = []; const realFetch = globalThis.fetch;
+globalThis.fetch = async (u, o) => { if (String(u).includes('formspree')) { sent.push(JSON.parse(o.body)); return new Response('{"ok":true}', { status: 200 }); } return realFetch(u, o); };
+async function solve(c, bits) {
+  for (let n = 0; ; n++) {
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(c + ':' + n)));
+    let z = 0; for (const b of h) { if (b === 0) { z += 8; continue; } z += Math.clz32(b) - 24; break; }
+    if (z >= bits) return n;
+  }
+}
+[s, j] = await call('GET', '/contact/challenge'); t('challenge issued', s === 200 && j.c.split('.').length === 3 && j.bits > 0);
+let ch = j; let nonce = await solve(ch.c, ch.bits);
+[s, j] = await call('POST', '/contact', { name: 'Fast', email: 'f@x.co', message: 'too quick', c: ch.c, n: nonce });
+t('instant submit held (time trap)', s === 200 && JSON.parse(store.get('contact_inbox'))[0].e === 'held' && sent.length === 0);
+const old = (Date.now() - 5000) + '.' + ch.c.split('.')[1] + 'aa';
+[s, j] = await call('POST', '/contact', { name: 'Forged', email: 'f@x.co', message: 'forged', c: old + '.0000', n: 1 });
+t('forged challenge held', s === 200 && JSON.parse(store.get('contact_inbox'))[0].v === 'bad' && sent.length === 0);
+[s, j] = await call('POST', '/contact', { name: 'Reuse', email: 'r@x.co', message: 'again', c: ch.c, n: nonce });
+t('challenge cannot be reused', JSON.parse(store.get('contact_inbox'))[0].v === 'bad' && sent.length === 0);
+const realNow = Date.now; [s, ch] = await call('GET', '/contact/challenge'); nonce = await solve(ch.c, ch.bits);
+Date.now = () => realNow() + 4000;
+[s, j] = await call('POST', '/contact', { name: 'Real Person', email: 'p@x.co', subject: 'Hello', message: 'Loved the book!', c: ch.c, n: nonce });
+t('real message emailed', s === 200 && sent.length === 1 && sent[0]._replyto === 'p@x.co' && JSON.parse(store.get('contact_inbox'))[0].e === 'sent', sent);
+[s, ch] = await call('GET', '/contact/challenge'); nonce = await solve(ch.c, ch.bits); Date.now = () => realNow() + 8000;
+[s, j] = await call('POST', '/contact', { name: 'Seo', email: 's@x.co', message: 'We can boost your SEO and backlinks', c: ch.c, n: nonce });
+t('spam words held', JSON.parse(store.get('contact_inbox'))[0].v === 'spam' && sent.length === 1);
+Date.now = realNow;
+{ const fd = new URLSearchParams({ name: 'NoJS', _replyto: 'n@x.co', message: 'no script here' });
+  const r = await worker.fetch(new Request('https://w.dev/contact', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: O, 'CF-Connecting-IP': '9.9.9.9' }, body: fd }), env, ctx);
+  t('no-JS form post saved + redirected', r.status === 303 && /thanks\.html/.test(r.headers.get('Location')) && JSON.parse(store.get('contact_inbox'))[0].name === 'NoJS'); }
+globalThis.fetch = realFetch;
 console.log(out.join('\n'));

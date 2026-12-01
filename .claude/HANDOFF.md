@@ -62,6 +62,7 @@ Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLE
 
 ## 5. Recent work (Nov 2026, newest first)
 
+- Dec 1: contact form rebuilt: the page posts only to the Worker (`/contact`), which saves every message to the inbox and forwards ones that pass bot checks (honeypot, signed one-time challenge >=3 s old, small proof-of-work, spam words/links, 3/min + 10/day per IP) to Formspree server-side. Held messages show a tag in `contact.html?admin`. FOUND: Formspree has reCAPTCHA on, so it rejects AJAX/server posts with 403 ("set a custom key or reCAPTCHA must be disabled"); emails won't arrive until Vishal turns reCAPTCHA off in Formspree and sets the target email. Read the inbox via the KV API (namespace in wrangler.toml) to check `e` (email status). Skip-to-content link + main landmark added on all classic pages (site.js).
 - Dec 1: site-wide translate button (`assets/translate.js`, 14 languages via Google Translate's translate.goog proxy; chat Worker allows that origin and replies in the visitor's language). Bug fixes: streamed-reply parsing in the Worker, bad JSON bodies, homepage 429 reply, menu Escape focus.
 - Nov 29–30: bug sweep (valid HTML on all pages, paper SEO descriptions, classic homepage title), dead CSS/unused files removed, chat abuse protection (prompt-extraction refusal, spam, Origin required, 20 msgs/min, forged history ignored, examples folded into the system prompt), suggestion chips skip the question just asked. Verified end to end on the live site.
 - Chat bot can answer from the whole site + newsletter + citation counts (knowledge retrieval); stricter honesty rules; honors list fixed to match the CV; sitemap dates refreshed.
@@ -79,7 +80,7 @@ Waiting on Vishal:
 - Push the UWorld2Anki hover / Sketchy preview code to GitHub (the CV mentions it; the Coding Projects page doesn't yet, on purpose).
 - Confirm the St. Benedict's Men's Shelter number (still 270-541-1003 on the White Flag page).
 - Native-speaker review of the White Flag page's Spanish.
-- Decide whether the contact form (Formspree form `mbjvgonb`) should email his Gmail instead.
+- Formspree form `mbjvgonb`: Vishal must turn OFF reCAPTCHA (Settings) and set the target email to his Gmail, then send a test message; until then messages only reach the site inbox.
 - Decide whether to name Agboade on the Coding Projects page / chat (currently named; CV says "a classmate").
 
 Older to-dos to verify before acting:

@@ -68,10 +68,11 @@
         .ct-item { background: #fff; border: 1px solid #eadfb8; border-radius: 8px; padding: 12px 14px; margin: 0 0 10px; }
         .ct-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 14px; }
         .ct-head span { color: #6b6b6b; font-size: 12.5px; margin-left: auto; }
+        .ct-head .ct-tag { flex-basis: 100%; margin-left: 0; color: #8a4b00; font-weight: 600; }
         .ct-sub { font-weight: 700; margin: 6px 0 4px !important; font-size: 14px; }
         .ct-body { white-space: pre-wrap; margin: 0 0 10px !important; font-size: 14px; line-height: 1.55; overflow-wrap: anywhere; }
         html.dark .ct-inbox { background: #2a2414; border-color: #4a3f20; } html.dark .ct-item { background: #1b2028; border-color: #2a313c; }
-        html.dark .ct-head span { color: #9aa4b2; }
+        html.dark .ct-head span { color: #9aa4b2; } html.dark .ct-head .ct-tag { color: #ffc46b; }
     </style>
     <link rel="stylesheet" href="../assets/site.css">
 </head>
@@ -103,7 +104,7 @@
 <div class="contact-form">
     <h2>Send Me A Message</h2>
     <p class="card-link">Meeting me in person? <a href="card.html">Here's my digital business card.</a></p>
-    <form id="contactForm" action="https://formspree.io/f/mbjvgonb" method="POST">
+    <form id="contactForm" action="https://vishal-chat.vishaljjohn.workers.dev/contact" method="POST">
         <div class="form-group">
             <label for="name">Name:</label>
             <input type="text" id="name" name="name" autocomplete="name" required>
@@ -142,37 +143,61 @@
 <!-- /site:footer -->
 
     <script>
-    /* Contact form: send in the background, clear it, then show our own thank-you page.
-       Without JavaScript the form still posts to Formspree normally. */
+    /* Contact form: the page posts to the site's Worker, which saves every message and emails
+       real ones to Vishal (through Formspree). Bot check without a CAPTCHA: when the page opens it
+       gets a one-time challenge and quietly solves a small puzzle in the background, then sends the
+       answer with the message. Without JavaScript the form still posts (saved, not emailed). */
     (function () {
         var form = document.getElementById('contactForm');
         var status = document.getElementById('formStatus');
         var btn = form.querySelector('button[type="submit"]');
         if (!window.fetch || !window.FormData) return;
         var INBOX = 'https://vishal-chat.vishaljjohn.workers.dev/contact';
+        var proof = null, proofAt = 0;
+        function zeroBits(h) { var n = 0; for (var i = 0; i < h.length; i++) { if (h[i] === 0) { n += 8; continue; } n += Math.clz32(h[i]) - 24; break; } return n; }
+        function solve(c, bits) {
+            var enc = new TextEncoder(), n = 0;
+            function batch() {
+                var tries = [];
+                for (var k = 0; k < 200; k++) tries.push(crypto.subtle.digest('SHA-256', enc.encode(c + ':' + (n + k))));
+                return Promise.all(tries).then(function (hs) {
+                    for (var k = 0; k < hs.length; k++) if (zeroBits(new Uint8Array(hs[k])) >= bits) return n + k;
+                    n += 200; return batch();
+                });
+            }
+            return batch();
+        }
+        function getProof() {
+            if (proof && Date.now() - proofAt < 5 * 3600 * 1000) return proof;
+            proofAt = Date.now();
+            proof = (window.crypto && crypto.subtle ? fetch(INBOX + '/challenge').then(function (r) { return r.json(); }) : Promise.reject())
+                .then(function (ch) { return solve(ch.c, ch.bits).then(function (n) { return { c: ch.c, n: n }; }); })
+                .catch(function () { return {}; });   // still sends; it's saved for Vishal, just not emailed
+            return proof;
+        }
+        getProof();
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             btn.disabled = true; btn.textContent = 'Sending…';
             status.textContent = ''; status.className = 'form-status';
-            // Send to Formspree (email) and save a copy in Vishal's inbox on the site at the same time;
-            // the message counts as sent if either one works, so a slow or failed email never loses it.
             var data = new FormData(form);
-            var copy = { name: data.get('name'), email: data.get('_replyto'), subject: data.get('subject'), message: data.get('message'), _gotcha: data.get('_gotcha') };
-            var saved = fetch(INBOX, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(copy), keepalive: true })
-                .then(function (r) { return r.ok; }).catch(function () { return false; });
-            var emailed = fetch(form.action, { method: 'POST', body: data, headers: { 'Accept': 'application/json' } })
-                .then(function (r) { return r.ok; }).catch(function () { return false; });
-            Promise.all([saved, emailed])
-                .then(function (res) {
-                    if (!res[0] && !res[1]) throw new Error('send failed');
+            getProof().then(function (p) {
+                var msg = { name: data.get('name'), email: data.get('_replyto'), subject: data.get('subject'), message: data.get('message'), _gotcha: data.get('_gotcha'), c: p.c, n: p.n };
+                return fetch(INBOX, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(msg) });
+            }).then(function (r) {
+                return r.json().catch(function () { return {}; }).then(function (d) {
+                    if (!r.ok) throw new Error(d.error || 'send failed');
+                    proof = null; getProof();   // a fresh one-time challenge for any next message
                     form.reset();
                     window.location.href = 'thanks.html';
-                })
-                .catch(function () {
-                    status.textContent = "Sorry, that didn't send. Please try again, or email me at vishal.john@louisville.edu.";
-                    status.className = 'form-status error';
-                    btn.disabled = false; btn.textContent = 'Send message';
                 });
+            }).catch(function (err) {
+                var known = err && err.message && err.message !== 'send failed' && !/fetch|network|load/i.test(err.message);
+                status.textContent = known ? err.message : "Sorry, that didn't send. Please try again, or email me at vishal.john@louisville.edu.";
+                status.className = 'form-status error';
+                btn.disabled = false; btn.textContent = 'Send message';
+                if (!known) { proof = null; getProof(); }   // it may have been used up
+            });
         });
         // ---- Vishal's inbox: contact.html?admin (same key as the guestbook) ----
         if (/[?&]admin\b/.test(location.search)) {
@@ -191,6 +216,8 @@
                     var mail = document.createElement('a'); mail.href = 'mailto:' + m.email + '?subject=' + encodeURIComponent('Re: ' + (m.subject || 'your message')); mail.textContent = m.email;
                     var when = document.createElement('span'); when.textContent = new Date(m.t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
                     h.appendChild(who); h.appendChild(mail); h.appendChild(when);
+                    // older messages have no flag; "held" = failed the bot/spam checks, so it wasn't emailed
+                    if (m.e && m.e !== 'sent') { var tag = document.createElement('span'); tag.className = 'ct-tag'; tag.textContent = m.e === 'held' ? 'held (not emailed: ' + (m.v === 'spam' ? 'looks like spam' : 'failed bot check') + ')' : 'email ' + m.e; h.appendChild(tag); }
                     var sub = document.createElement('p'); sub.className = 'ct-sub'; sub.textContent = m.subject || '(no subject)';
                     var body = document.createElement('p'); body.className = 'ct-body'; body.textContent = m.message;
                     var del = document.createElement('button'); del.type = 'button'; del.className = 'ct-del'; del.textContent = 'Delete';

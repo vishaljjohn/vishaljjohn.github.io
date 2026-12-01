@@ -15,6 +15,16 @@
       document.addEventListener("click", function (e) { if (list.classList.contains("open") && (!list.contains(e.target) || e.target.tagName === "A")) setMenu(false); });
       document.addEventListener("keydown", function (e) { if (e.key === "Escape" && list.classList.contains("open")) { setMenu(false); btn.focus(); } });
     }
+    // "Skip to content" link (first Tab stop) + a main landmark for screen readers
+    var header = document.querySelector("body > header"), main = document.querySelector("main") || (header && header.nextElementSibling);
+    if (main && !document.querySelector(".skip-link")) {
+      if (main.tagName !== "MAIN") main.setAttribute("role", "main");
+      if (!main.id) main.id = "main";
+      main.setAttribute("tabindex", "-1");
+      var skip = document.createElement("a");
+      skip.className = "skip-link"; skip.href = "#" + main.id; skip.textContent = "Skip to content";
+      document.body.insertBefore(skip, document.body.firstChild);
+    }
     Array.prototype.forEach.call(document.querySelectorAll(".cur-year"), function (e) { e.textContent = new Date().getFullYear(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", shell); else shell();

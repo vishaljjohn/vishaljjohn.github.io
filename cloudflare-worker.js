@@ -483,23 +483,79 @@ async function handleGuestbook(request, env, origin, cors, url) {
   return json({ ok: true, pending: true, note, token }, 200, cors);
 }
 
-// ---- Contact form backup inbox ----
-// Every contact-form message is also saved here (KV "contact_inbox", newest first), so it can be
-// read right away at vishaljohn.com/pages/contact.html?admin with the ASK_LOG_KEY, even if the
-// email from Formspree is slow. Formspree still sends the email as before.
-async function handleContact(request, env, origin, cors, url) {
+// ---- Contact form ----
+// The page posts here (never to Formspree directly, so bots scraping the page don't find the email
+// endpoint). Every message is saved to the inbox (KV "contact_inbox", newest first; read it at
+// vishaljohn.com/pages/contact.html?admin with the ASK_LOG_KEY). Messages that pass the bot checks are
+// also forwarded to Formspree, which emails them to Vishal.
+// Bot checks (no CAPTCHA, so nothing to solve for people using screen readers or switch controls):
+//   1. hidden honeypot field; 2. a signed "challenge" the page fetches when it loads, which must be
+//   at least 3 seconds old (bots submit instantly) and used once; 3. a small proof-of-work the page
+//   solves in the background (~0.1-1 s), which bulk spammers won't spend on every message;
+//   4. link/keyword spam filter; 5. 3 messages a minute and 10 a day per address.
+// Anything that fails 2-4 is still saved to the inbox (marked "held"), just not emailed.
+const FORMSPREE_URL = "https://formspree.io/f/mbjvgonb";
+const CT_POW_BITS = 14;
+const CT_SPAM_RE = /\b(seo|backlinks?|guest post|casino|crypto ?currency|bitcoin|forex|loan offer|viagra|cialis|web ?traffic|rank(ing)? your (site|website)|marketing services|lead generation)\b/i;
+
+async function ctHmac(env, text) {
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode("contact-challenge:" + (env.ASK_LOG_KEY || "dev")),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(sig)).slice(0, 16).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+}
+function ctZeroBits(bytes) {
+  let n = 0;
+  for (const b of bytes) { if (b === 0) { n += 8; continue; } n += Math.clz32(b) - 24; break; }
+  return n;
+}
+// "ok" | "bad" (forged, solved wrong, reused, too old) | "fast" (sent < 3 s after the page loaded)
+async function ctCheckChallenge(env, c, nonce) {
+  const parts = String(c || "").split(".");
+  if (parts.length !== 3 || !/^\d+$/.test(parts[0])) return "bad";
+  if ((await ctHmac(env, parts[0] + "." + parts[1])) !== parts[2]) return "bad";
+  const age = Date.now() - Number(parts[0]);
+  if (age > 6 * 3600 * 1000 || age < -60000) return "bad";
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(c + ":" + String(nonce))));
+  if (ctZeroBits(h) < CT_POW_BITS) return "bad";
+  const used = "ct_used:" + parts[1];
+  if (await env.VISITS.get(used)) return "bad";
+  await env.VISITS.put(used, "1", { expirationTtl: 6 * 3600 + 120 });
+  return age < 3000 ? "fast" : "ok";
+}
+async function ctEmail(env, msg) {
+  try {
+    const r = await fetch(env.FORMSPREE_URL || FORMSPREE_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json", "Origin": "https://www.vishaljohn.com", "Referer": "https://www.vishaljohn.com/pages/contact.html" },
+      body: JSON.stringify({ name: msg.name, email: msg.email, _replyto: msg.email, subject: msg.subject,
+        _subject: "Website message: " + (msg.subject || "(no subject)"), message: msg.message }),
+    });
+    if (r.ok) return "sent";
+    return "failed " + r.status + ": " + (await r.text()).replace(/\s+/g, " ").slice(0, 160);
+  } catch (e) { return "failed"; }
+}
+
+async function handleContact(request, env, origin, cors, url, ctx) {
   if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, cors);
   if (!env.VISITS) return json({ error: "no KV bound" }, 503, cors);
   const load = async function () { return JSON.parse((await env.VISITS.get("contact_inbox")) || "[]"); };
+  if (request.method === "GET" && url.pathname === "/contact/challenge") {
+    const head = Date.now() + "." + Array.from(crypto.getRandomValues(new Uint8Array(9))).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    return json({ c: head + "." + (await ctHmac(env, head)), bits: CT_POW_BITS }, 200, Object.assign({ "Cache-Control": "no-store" }, cors));
+  }
   if (request.method === "GET") {
     const st = await gbAdminCheck(env, request, url.searchParams.get("key"));
     if (st !== "ok") return gbDenied(st, cors);
     return json({ messages: await load() }, 200, cors);
   }
   if (request.method !== "POST" || !origin) return json({ error: "forbidden" }, 403, cors);
+  // the page sends JSON; without JavaScript the browser posts the form itself, and gets redirected back
+  const isForm = /application\/x-www-form-urlencoded|multipart\/form-data/.test(request.headers.get("Content-Type") || "");
   let body;
-  try { body = await request.json(); } catch (e) { return json({ error: "invalid json" }, 400, cors); }
+  try { body = isForm ? Object.fromEntries(await request.formData()) : await request.json(); } catch (e) { return json({ error: "invalid json" }, 400, cors); }
   if (!body || typeof body !== "object") return json({ error: "invalid json" }, 400, cors);
+  const thanks = function () { return Response.redirect("https://www.vishaljohn.com/pages/thanks.html", 303); };
   if (url.pathname === "/contact/delete") {
     const st = await gbAdminCheck(env, request, body.key);
     if (st !== "ok") return gbDenied(st, cors);
@@ -507,19 +563,31 @@ async function handleContact(request, env, origin, cors, url) {
     await env.VISITS.put("contact_inbox", JSON.stringify(msgs));
     return json({ messages: msgs }, 200, cors);
   }
-  if (body.website || body._gotcha) return json({ ok: true }, 200, cors);   // bot trap
+  if (body.website || body._gotcha) return isForm ? thanks() : json({ ok: true }, 200, cors);   // bot trap
   const clean = function (v, max) { return String(v || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, max); };
   const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: Date.now(),
-    name: clean(body.name, 100), email: clean(body.email, 200), subject: clean(body.subject, 200), message: clean(body.message, 5000) };
+    name: clean(body.name, 100), email: clean(body.email || body._replyto, 200), subject: clean(body.subject, 200), message: clean(body.message, 5000) };
   if (!msg.name || !msg.message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(msg.email)) return json({ error: "Please fill in your name, a valid email, and a message." }, 400, cors);
-  const ipKey = "ct_ip:" + (request.headers.get("CF-Connecting-IP") || "unknown");
-  const recent = parseInt((await env.VISITS.get(ipKey)) || "0", 10);
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const ipKey = "ct_ip:" + ip, dayKey = "ct_day:" + ip;
+  const recent = parseInt((await env.VISITS.get(ipKey)) || "0", 10), today = parseInt((await env.VISITS.get(dayKey)) || "0", 10);
   if (recent >= 3) return json({ error: "Please wait a minute before sending another message." }, 429, cors);
+  if (today >= 10) return json({ error: "You've sent a lot of messages today. Please try again tomorrow." }, 429, cors);
+
+  const check = body.c ? await ctCheckChallenge(env, body.c, body.n) : "none";
+  const links = (msg.message.match(/https?:\/\/|www\./gi) || []).length;
+  const spammy = links > 2 || CT_SPAM_RE.test(msg.subject + " " + msg.message);
+  msg.v = check;                                         // "ok" = passed the bot checks
+  if (spammy) msg.v = "spam";
+  msg.e = msg.v === "ok" ? await ctEmail(env, msg) : "held";
+  console.log("contact message:", msg.v, msg.e);   // visible with `wrangler tail`
+
   const msgs = await load();
   msgs.unshift(msg); msgs.length = Math.min(msgs.length, 300);
   await env.VISITS.put(ipKey, String(recent + 1), { expirationTtl: 60 });
+  await env.VISITS.put(dayKey, String(today + 1), { expirationTtl: 86400 });
   await env.VISITS.put("contact_inbox", JSON.stringify(msgs));
-  return json({ ok: true }, 200, cors);
+  return isForm ? thanks() : json({ ok: true }, 200, cors);
 }
 
 export default {
@@ -541,7 +609,7 @@ export default {
 
     if (_url.pathname === "/scores") return handleScores(request, env, origin, cors);
     if (_url.pathname === "/guestbook" || _url.pathname === "/guestbook/moderate" || _url.pathname === "/guestbook/delete") return handleGuestbook(request, env, origin, cors, _url);
-    if (_url.pathname === "/contact" || _url.pathname === "/contact/delete") return handleContact(request, env, origin, cors, _url);
+    if (_url.pathname === "/contact" || _url.pathname === "/contact/delete" || _url.pathname === "/contact/challenge") return handleContact(request, env, origin, cors, _url, ctx);
 
     // ---- View logged visitor questions (protected) ----
     if (request.method === "GET" && _url.pathname === "/questions") {

@@ -502,3 +502,8 @@ html.dark #pub-count, html.dark #pres-count, html.dark .photo-caption { color: #
 @media (max-width: 480px) {
   footer { padding-bottom: calc(140px + env(safe-area-inset-bottom)) !important; }
 }
+
+/* "Skip to content": hidden until a keyboard user tabs to it */
+.skip-link { position: absolute; left: 12px; top: -60px; z-index: 2147483647; background: #0b5cad; color: #fff; padding: 10px 16px; border-radius: 8px; font-weight: 600; text-decoration: none; }
+.skip-link:focus { top: 12px; outline: 3px solid #fff; outline-offset: 2px; }
+[role="main"]:focus, main:focus { outline: none; }
