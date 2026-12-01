@@ -97,11 +97,19 @@
   // same wording as the Worker; checked before anything else, never joked about
   var CRISIS_RE = /\b(kill(ing)? my ?self|suicid\w*|end (it all|my life)|hurt(ing)? my ?self|self[- ]?harm|cut(ting)? my ?self|want to die|wanna die|don'?t want to (live|be alive)|no reason to live|overdos\w*)\b/i;
   var EMERGENCY_RE = /\b(chest pain|heart attack|can'?t breathe|cannot breathe|trouble breathing|having a stroke|stroke symptoms|seizure|passed out|unconscious|bleeding (a lot|heavily|badly)|anaphyla\w*|choking)\b/i;
+  // Clearly educational questions ("what is a heart attack", "suicide prevention research") get a normal
+  // answer; anything personal ("i'm having chest pain", "my dad", "right now") still gets the safety reply.
+  var EDU_RE = /\b(what (is|are|causes?|happens)|explain|define|definition|research|stud(y|ies)|paper|lecture|exam|step [123]|usmle|shelf|pathophys\w*|mechanism|epidemiology|prevention|awareness|statistics|rates?|signs of|symptoms of|treatment (of|for)|case (study|report)|for a case)\b/i;
+  var PERSONAL_RE = /\b(i|i'?m|im|i'?ve|me|my|myself|mine|we|us|our|someone|somebody|he|she|they|his|her|their|friend|mom|dad|son|daughter|kid|baby|wife|husband|partner|now|tonight|today|help)\b/i;
+  function educationalOnly(text) {
+    var t = String(text).replace(/\b(tell|show|teach|give) me\b|\bcan you\b|\bdo you know\b/gi, " ");
+    return EDU_RE.test(t) && !PERSONAL_RE.test(t);
+  }
 
   function reply(text) {
-    var raw = String(text || "");
-    if (CRISIS_RE.test(raw)) return { parts: ["i'm really glad you said something, and i'm sorry you're going through this. please call or text 988 (the Suicide & Crisis Lifeline) right now; they're free, private, and there 24/7. if you're in immediate danger, call 911. you matter, and you don't have to handle this alone."], kind: "safety" };
-    if (EMERGENCY_RE.test(raw)) return { parts: ["i'm a med student, not your doctor, so i can't give medical advice, but that could be serious. please call 911 (or your local emergency number) right now."], kind: "safety" };
+    var raw = String(text || ""), edu = educationalOnly(raw);
+    if (!edu && CRISIS_RE.test(raw)) return { parts: ["i'm really glad you said something, and i'm sorry you're going through this. please call or text 988 (the Suicide & Crisis Lifeline) right now; they're free, private, and there 24/7. if you're in immediate danger, call 911. you matter, and you don't have to handle this alone."], kind: "safety" };
+    if (!edu && EMERGENCY_RE.test(raw)) return { parts: ["i'm a med student, not your doctor, so i can't give medical advice, but that could be serious. please call 911 (or your local emergency number) right now."], kind: "safety" };
     var t = " " + String(text || "").toLowerCase().replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ") + " ";
     var kind = null;
     if (/\b(joke|pun|make me laugh|something funny|be funny|knock knock|dad joke)\b/.test(t)) kind = "joke";

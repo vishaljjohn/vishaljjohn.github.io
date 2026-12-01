@@ -150,7 +150,16 @@ function rateLimited(ip) {
   return hits.length > max;
 }
 
+// Clearly educational questions ("what is a heart attack", "suicide prevention research") get a normal
+// answer; anything personal ("i'm having chest pain", "my dad", "right now") still gets the safety reply.
+const EDU_RE = /\b(what (is|are|causes?|happens)|explain|define|definition|research|stud(y|ies)|paper|lecture|exam|step [123]|usmle|shelf|pathophys\w*|mechanism|epidemiology|prevention|awareness|statistics|rates?|signs of|symptoms of|treatment (of|for)|case (study|report)|for a case)\b/i;
+const PERSONAL_RE = /\b(i|i'?m|im|i'?ve|me|my|myself|mine|we|us|our|someone|somebody|he|she|they|his|her|their|friend|mom|dad|son|daughter|kid|baby|wife|husband|partner|now|tonight|today|help)\b/i;
+function educationalOnly(text) {
+  const t = String(text).replace(/\b(tell|show|teach|give) me\b|\bcan you\b|\bdo you know\b/gi, " ");
+  return EDU_RE.test(t) && !PERSONAL_RE.test(t);
+}
 function safetyReply(text) {
+  if (educationalOnly(text)) return null;
   if (CRISIS_RE.test(text)) return CRISIS_REPLY;
   if (EMERGENCY_RE.test(text)) return EMERGENCY_REPLY;
   return null;

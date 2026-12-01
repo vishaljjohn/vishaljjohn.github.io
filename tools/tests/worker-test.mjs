@@ -112,4 +112,14 @@ Date.now = realNow;
   const r = await worker.fetch(new Request('https://w.dev/contact', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', Origin: O, 'CF-Connecting-IP': '9.9.9.9' }, body: fd }), env, ctx);
   t('no-JS form post saved + redirected', r.status === 303 && /thanks\.html/.test(r.headers.get('Location')) && JSON.parse(store.get('contact_inbox'))[0].name === 'NoJS'); }
 globalThis.fetch = realFetch;
+// safety replies: personal emergencies always get the fixed reply; textbook questions don't
+{ const ask = async (m) => { const r = await worker.fetch(new Request('https://w.dev/', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: O, 'CF-Connecting-IP': '8.8.' + (++ip) }, body: JSON.stringify({ message: m, history: [] }) }), { ...env, AI: { run: async () => ({ response: 'ai answer' }) } }, ctx); return (await r.json()).reply || ''; };
+  globalThis.fetch = async () => new Response('{"v":"t","p":[]}', { status: 200 });
+  globalThis.caches = { default: { match: async () => undefined, put: async () => {} } };
+  t('chest pain (personal) -> 911', /911/.test(await ask("i'm having chest pain")));
+  t('wanting to die -> 988', /988/.test(await ask('i want to die')));
+  t('friend having a stroke -> 911', /911/.test(await ask('my friend is having a stroke')));
+  t('"what is a heart attack" -> normal answer', (await ask('what is a heart attack')) === 'ai answer');
+  t('"suicide prevention research" -> normal answer', (await ask('tell me about suicide prevention research')) === 'ai answer');
+  globalThis.fetch = realFetch; }
 console.log(out.join('\n'));

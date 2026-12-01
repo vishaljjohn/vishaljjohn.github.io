@@ -70,6 +70,12 @@
     document.addEventListener('keydown', function (e) {
       if (!overlay.classList.contains('open')) return;
       if (e.key === 'Escape') close();
+      else if (e.key === 'Tab') {   // keep keyboard focus inside the open photo
+        var f = [closeBtn, prevB, nextB].filter(function (b) { return b.style.display !== 'none'; });
+        var at = f.indexOf(document.activeElement);
+        e.preventDefault();
+        f[(at + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+      }
       else if (e.key === 'ArrowLeft') go(-1);
       else if (e.key === 'ArrowRight') go(1);
     });
@@ -144,6 +150,20 @@
       loadAll();
     }
 
+    // keyboard users: the front photo is a button (Enter or Space enlarges it)
+    function makeKeyboard(card, i, front) {
+      card.setAttribute('role', 'button');
+      card.setAttribute('aria-label', 'Enlarge photo: ' + (captionOf(card) || 'photo ' + (i + 1)));
+      card.tabIndex = front ? 0 : -1;
+      if (front) card.removeAttribute('aria-hidden'); else card.setAttribute('aria-hidden', 'true');
+      if (!card._vjKeys) {
+        card._vjKeys = true;
+        card.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); enlarge(i); }
+        });
+      }
+    }
+
     // With a single image there is nothing to spin: show it flat but still clickable.
     if (n === 1) {
       cards[0].style.transform = 'none';
@@ -154,6 +174,7 @@
       if (hint1) hint1.textContent = (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches ? 'Tap' : 'Click') + ' the photo to enlarge';
       if (ctrls1) ctrls1.style.display = 'none';
       cards[0].addEventListener('click', function () { enlarge(0); });
+      makeKeyboard(cards[0], 0, true);
       return;
     }
 
@@ -175,6 +196,7 @@
       card.addEventListener('click', function () {
         if (moved) return;            // was a drag, not a click
         var fi = frontIndex();
+        userStopped = true;
         if (i === fi) enlarge(i);     // front card -> enlarge
         else { stopAuto(); ring.style.transition = 'transform 0.5s ease-out'; angle += (fi - i) * theta; update(); restartIdle(); } // side card -> bring to front
       });
@@ -188,18 +210,26 @@
     function update() {
       ring.style.transform = 'translateZ(-' + radius + 'px) rotateY(' + angle + 'deg)';
       var fi = frontIndex();
-      cards.forEach(function (c, i) { c.classList.toggle('dim', i !== fi); });
+      var hadFocus = cards.indexOf(document.activeElement) >= 0;
+      cards.forEach(function (c, i) { c.classList.toggle('dim', i !== fi); makeKeyboard(c, i, i === fi); });
+      if (hadFocus) cards[fi].focus({ preventScroll: true });
       if (captionEl) captionEl.textContent = captionOf(cards[fi]);
     }
     function snap() { angle = Math.round(angle / theta) * theta; ring.style.transition = 'transform 0.5s ease-out'; update(); }
-    function step(dir) { stopAuto(); ring.style.transition = 'transform 0.5s ease-out'; angle += -dir * theta; update(); restartIdle(); }
+    function step(dir) { userStopped = true; stopAuto(); ring.style.transition = 'transform 0.5s ease-out'; angle += -dir * theta; update(); restartIdle(); }
 
     // Auto-rotate only while the gallery is on screen (it used to start 4s after page load,
     // so visitors scrolling down arrived mid-spin), and pause while a photo is enlarged.
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var inView = false;
     function lightboxOpen() { var o = document.querySelector('.spin-lightbox'); return !!(o && o.classList.contains('open')); }
-    function canAuto() { return inView && !document.hidden && !reduceMotion && !dragging; }
+    // WCAG 2.2.2: once the visitor uses the gallery (arrows, swipe, click) it stops spinning for good,
+    // and it pauses while the pointer or keyboard focus is on it
+    var userStopped = false, hovering = false;
+    gallery.addEventListener('mouseenter', function () { hovering = true; stopAuto(); });
+    gallery.addEventListener('mouseleave', function () { hovering = false; restartIdle(); });
+    gallery.addEventListener('focusin', function () { userStopped = true; stopAuto(); });
+    function canAuto() { return inView && !document.hidden && !reduceMotion && !dragging && !userStopped && !hovering; }
     function startAuto() {
       if (autoTimer || !canAuto()) return;
       autoTimer = setInterval(function () {
@@ -239,6 +269,7 @@
       // A deliberate swipe always moves at least one photo. With only 2-3 photos each step is
       // 120-180 degrees, so a normal thumb swipe used to round back to the same photo.
       var dist = lastX - downX, target = Math.round(angle / theta) * theta;
+      userStopped = true;
       if (target === startAngle && Math.abs(dist) > 40) { angle = startAngle + (dist > 0 ? theta : -theta); ring.style.transition = 'transform 0.5s ease-out'; update(); }
       else snap();
       restartIdle();
