@@ -134,6 +134,7 @@ PAPER = """<!DOCTYPE html>
 <script src="../../assets/site.js"></script>
 <script src="../../assets/chat-widget.js" defer></script>
 <script src="../../assets/theme.js"></script>
+<script src="../../assets/translate.js" defer></script>
 </body>
 </html>
 """

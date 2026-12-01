@@ -62,6 +62,7 @@ Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLE
 
 ## 5. Recent work (Nov 2026, newest first)
 
+- Dec 1: site-wide translate button (`assets/translate.js`, 14 languages via Google Translate's translate.goog proxy; chat Worker allows that origin and replies in the visitor's language). Bug fixes: streamed-reply parsing in the Worker, bad JSON bodies, homepage 429 reply, menu Escape focus.
 - Nov 29–30: bug sweep (valid HTML on all pages, paper SEO descriptions, classic homepage title), dead CSS/unused files removed, chat abuse protection (prompt-extraction refusal, spam, Origin required, 20 msgs/min, forged history ignored, examples folded into the system prompt), suggestion chips skip the question just asked. Verified end to end on the live site.
 - Chat bot can answer from the whole site + newsletter + citation counts (knowledge retrieval); stricter honesty rules; honors list fixed to match the CV; sitemap dates refreshed.
 - CV edits from Vishal: Malayalam "(fluent comprehension, conversational speaking)", Spanish conversational; Center for Japanese Studies Scholarship = Jun 2018; BLS Provider (AHA, Jun 2026 – Jun 2028); AnkiMedRef dated May 2026 with add-on code; AnkiMedRef note says "Built with a classmate" (name removed from CV only, still named on Coding Projects page and in the chat facts); UWorld2Anki = one bullet: improved an existing extension, hover previews of matching cards including Sketchy images.

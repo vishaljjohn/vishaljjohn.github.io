@@ -4,6 +4,7 @@
    Light is the default; dark only applies when the visitor has toggled it.
    This file adds the floating toggle button and handles clicks. */
 (function () {
+  window.VJ_THEME_TOGGLE = true;   // translate.js stacks its button above this one
   var SUN = '☀︎';   // shown when in dark mode (click -> go light)
   var MOON = '☾';        // shown when in light mode (click -> go dark)
 
