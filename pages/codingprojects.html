@@ -154,17 +154,17 @@
         .mock-uw .qa-list { padding: 8px; display: grid; gap: 7px; }
         .mock-uw .qa-note { background: #fff; border: 1px solid #e3e7ef; border-left: 3px solid #3d7be0; border-radius: 9px; padding: 8px 10px; }
         .mock-uw .qa-note.sus { background: #fffdf6; border-left-color: #e3b23c; }
-        .mock-uw .qa-note p { margin: 0 0 5px; line-height: 1.45; }
+        .mock-uw .qa-note p, html.dark .mock-uw .qa-note p { margin: 0 0 5px; line-height: 1.45; color: #1f2733; }
         .mock-uw .qa-cz { background: #e8efff; color: #2346a8; font-weight: 700; border-radius: 4px; padding: 0 3px; }
         .mock-uw .qa-note.sus .qa-cz { background: #fbf1d4; color: #6b5313; }
-        .mock-uw .qa-x { color: #2d5bd7; font-weight: 600; margin-bottom: 6px; } .mock-uw .qa-x em { color: #8a93a1; font-weight: 400; }
+        .mock-uw .qa-x { color: #2d5bd7; font-weight: 600; margin-bottom: 6px; } .mock-uw .qa-x em { color: #646d7a; font-weight: 400; }
         .mock-uw .qa-f { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
         .mock-uw .qa-c { background: #e8efff; color: #2346a8; border-radius: 999px; padding: 2px 7px; font-weight: 600; }
         .mock-uw .qa-c.y { background: #fbf1d4; color: #6b5313; }
         .mock-uw .qa-b { border: 1px solid #d5dae3; border-radius: 999px; padding: 1px 7px; color: #4a5260; font-weight: 600; }
-        .mock-uw .qa-deck { margin-left: auto; color: #8a93a1; font-size: 10.5px; }
+        .mock-uw .qa-deck { margin-left: auto; color: #646d7a; font-size: 10.5px; }
         .mock-uw .qa-sec { color: #8a6d1d; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; font-size: 10px; padding: 2px 2px 0; }
-        .mock-uw .qa-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; background: #fff; border-top: 1px solid #e6e9f0; color: #8a93a1; }
+        .mock-uw .qa-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; background: #fff; border-top: 1px solid #e6e9f0; color: #646d7a; }
         .mock-uw .qa-open { background: #2d5bd7; color: #fff; border-radius: 8px; padding: 5px 10px; font-weight: 700; }
 
         /* dark mode */
@@ -391,17 +391,17 @@
                 <div class="tool-body">
                     <div class="pub-badges"><span class="badge b-type">Chrome extension</span><span class="badge b-free">Free</span><span class="badge b-lang">JavaScript</span></div>
                     <h3 class="tool-title">QBank2Anki</h3>
-                    <p class="tool-tag">See, and fix, the Anki cards for a question bank question without leaving it</p>
-                    <p class="tool-desc">When I miss a question, I want the Anki cards that cover it right away. QBank2Anki puts an "Open in Anki" link next to the question ID on UWorld and QBankly, with a count of your matching AnKing cards. Hover over it and a preview pops up: each card's text with the answer highlighted, its Extra section and Sketchy pictures, and whether it's new or suspended. Suspend or unsuspend one card or all of them, move a card to another deck, click a note to jump to it in Anki, or open them all in Anki's browser. It also adds copy buttons that turn an explanation, a table, or an image into clean text or a picture ready to paste into a card.</p>
+                    <p class="tool-tag">See your Anki cards and their Sketchy images for any question bank question, without leaving it</p>
+                    <p class="tool-desc">When I miss a question, I want the Anki cards that cover it right away. QBank2Anki puts an "Open in Anki" link next to the question ID on most question banks (UWorld, QBankly and others), with a count of your matching AnKing cards. Hover over it and a preview pops up: each card's text with the answer highlighted, its Extra section, the Sketchy images on that card, and whether it's new or suspended. Suspend or unsuspend one card or all of them, move a card to another deck, click a note to jump to it in Anki, or open them all in Anki's browser. It also adds copy buttons that turn an explanation, a table, or an image into clean text or a picture ready to paste into a card.</p>
                     <ul class="tool-feats">
-                        <li>Anki button with your matching card count next to every question ID (UWorld and QBankly)</li>
+                        <li>Anki button with your matching card count next to every question ID, on most question banks (UWorld, QBankly and others)</li>
                         <li>Hover preview of the matching cards: answer highlighted, expandable Extra section, and each card's status and deck</li>
-                        <li>Sketchy images from those cards shown right in the preview</li>
+                        <li>See the Sketchy images for each card right in the preview</li>
                         <li>Suspend or unsuspend one card or all of them, move a card to another deck, and filter by status or flag</li>
                         <li>Click a note to open just that note in Anki, or "Open all in Anki" for every match</li>
                         <li>Fast: one search for the cards, and the questions around the one you're on (or a whole report) load ahead of time</li>
                         <li>Copy buttons for the explanation, educational objective, each answer choice, tables (keep their grid when pasted into Anki), and images</li>
-                        <li>Works with AnKing UWorld tags for Step 1, 2, or 3; nothing is saved to disk</li>
+                        <li>Works with AnKing question bank tags for Step 1, 2, or 3; nothing is saved to disk</li>
                     </ul>
                     <details class="tool-how">
                         <summary>How it works</summary>

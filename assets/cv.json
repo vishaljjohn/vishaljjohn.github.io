@@ -148,7 +148,7 @@
           "org": "Free Chrome extension",
           "dates": "Jun 2026",
           "bullets": [
-            "Built a Chrome extension that links each UWorld or QBankly question to its matching AnKing-tagged Anki cards through AnkiConnect, with a hover preview of those cards and their Sketchy images, one-click suspend and deck changes, and copy tools for turning explanations, tables, and images into flashcards."
+            "Built a Chrome extension that links questions on most question banks (UWorld, QBankly and others) to their matching AnKing-tagged Anki cards through AnkiConnect, with a hover preview of those cards and their Sketchy images, one-click suspend and deck changes, and copy tools for turning explanations, tables, and images into flashcards."
           ]
         },
         {
