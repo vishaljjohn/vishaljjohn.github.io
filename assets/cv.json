@@ -16,7 +16,7 @@
   "name": "Vishal John",
   "headline": "M.D. Candidate, Class of 2028 · University of Louisville School of Medicine",
   "location": "Louisville, KY",
-  "updated": "2026-11-29",
+  "updated": "2026-12-03",
   "contact": [
     {
       "label": "vishal.john@louisville.edu",
@@ -144,11 +144,11 @@
           ]
         },
         {
-          "title": "UWorld2Anki, Developer",
-          "org": "Free open-source Chrome extension",
+          "title": "QBank2Anki, Developer",
+          "org": "Free Chrome extension",
           "dates": "Jun 2026",
           "bullets": [
-            "Improved an existing Chrome extension that links each UWorld question to its matching AnKing-tagged Anki cards through AnkiConnect, adding hover previews of the associated cards, including their Sketchy images, while reviewing questions."
+            "Built a Chrome extension that links each UWorld or QBankly question to its matching AnKing-tagged Anki cards through AnkiConnect, with a hover preview of those cards and their Sketchy images, one-click suspend and deck changes, and copy tools for turning explanations, tables, and images into flashcards."
           ]
         },
         {

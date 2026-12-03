@@ -10,13 +10,13 @@
     <meta name="theme-color" content="#ffffff">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Coding Projects &amp; Tools | Vishal John</title>
-    <meta name="description" content="Free study tools I built during med school: a board-style test simulator, AnkiMedRef, Anki Face Control, and UWorld2Anki. All open source on GitHub.">
+    <meta name="description" content="Free study tools I built during med school: a board-style test simulator, AnkiMedRef, Anki Face Control, and QBank2Anki. Most are open source on GitHub.">
     <meta name="author" content="Vishal John">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://www.vishaljohn.com/pages/codingprojects.html">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Coding Projects &amp; Tools | Vishal John">
-    <meta property="og:description" content="Free study tools I built during med school: a board-style test simulator, AnkiMedRef, Anki Face Control, and UWorld2Anki. All open source on GitHub.">
+    <meta property="og:description" content="Free study tools I built during med school: a board-style test simulator, AnkiMedRef, Anki Face Control, and QBank2Anki. Most are open source on GitHub.">
     <meta property="og:url" content="https://www.vishaljohn.com/pages/codingprojects.html">
     <meta property="og:image" content="https://www.vishaljohn.com/assets/og/codingprojects.jpg">
     <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
     <meta property="og:site_name" content="Vishal John">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Coding Projects &amp; Tools | Vishal John">
-    <meta name="twitter:description" content="Free study tools I built during med school: a board-style test simulator, AnkiMedRef, Anki Face Control, and UWorld2Anki. All open source on GitHub.">
+    <meta name="twitter:description" content="Free study tools I built during med school: a board-style test simulator, AnkiMedRef, Anki Face Control, and QBank2Anki. Most are open source on GitHub.">
     <meta name="twitter:image" content="https://www.vishaljohn.com/assets/og/codingprojects.jpg">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
@@ -118,7 +118,7 @@
         .gest small { display: block; color: #666; font-size: 11px; margin-top: 2px; }
         .face-cam { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 12px; color: #5b2a92; font-weight: 700; padding: 4px 0 2px; }
         .face-cam span { font-size: 26px; }
-        /* UWorld2Anki: the button it adds */
+        /* QBank2Anki: the button it adds */
         .mock-wf { background: #1f2328; padding: 12px; display: grid; gap: 10px; font-size: 12.5px; }
         .mock-wf .wf-lang { justify-self: end; display: flex; gap: 2px; background: rgba(255,255,255,.1); border-radius: 999px; padding: 3px; }
         .mock-wf .wf-lang span { color: #fff; padding: 3px 9px; border-radius: 999px; font-weight: 700; font-size: 11px; }
@@ -139,6 +139,33 @@
         .mock-uw .uw-body { padding: 12px; font-size: 12.5px; color: #444; line-height: 1.55; }
         .mock-uw .uw-arrow { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 10px; background: #f1f7f2; border-radius: 8px; color: #1e5b23; font-weight: 600; }
         .mock-uw .uw-arrow span { font-size: 18px; }
+        /* QBank2Anki: its hover preview */
+        .mock-uw .qa-pop { margin: 10px; border-radius: 14px; overflow: hidden; background: #f4f6fb; box-shadow: 0 10px 26px rgba(20,40,90,0.22); font-size: 11.5px; color: #1f2733; }
+        .mock-uw .qa-h { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; background: linear-gradient(90deg, #2d5bd7, #3a6fe8); color: #fff; padding: 9px 10px; }
+        .mock-uw .qa-h b { font-size: 13px; }
+        .mock-uw .qa-id { background: rgba(255,255,255,0.22); border-radius: 6px; padding: 1px 6px; font-weight: 700; }
+        .mock-uw .qa-sp { flex: 1; }
+        .mock-uw .qa-n { opacity: 0.9; }
+        .mock-uw .qa-hb { border: 1px solid rgba(255,255,255,0.5); border-radius: 7px; padding: 2px 6px; font-weight: 600; background: rgba(255,255,255,0.12); }
+        .mock-uw .qa-st { display: flex; gap: 14px; padding: 7px 10px; background: #fff; border-bottom: 1px solid #e6e9f0; color: #5b6472; }
+        .mock-uw .qa-st b { color: #1f2733; }
+        .mock-uw .d { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3d7be0; margin-right: 5px; vertical-align: 1px; }
+        .mock-uw .d.y { background: #e3b23c; } .mock-uw .d.p { background: #8a63e6; margin: 0 3px; }
+        .mock-uw .qa-list { padding: 8px; display: grid; gap: 7px; }
+        .mock-uw .qa-note { background: #fff; border: 1px solid #e3e7ef; border-left: 3px solid #3d7be0; border-radius: 9px; padding: 8px 10px; }
+        .mock-uw .qa-note.sus { background: #fffdf6; border-left-color: #e3b23c; }
+        .mock-uw .qa-note p { margin: 0 0 5px; line-height: 1.45; }
+        .mock-uw .qa-cz { background: #e8efff; color: #2346a8; font-weight: 700; border-radius: 4px; padding: 0 3px; }
+        .mock-uw .qa-note.sus .qa-cz { background: #fbf1d4; color: #6b5313; }
+        .mock-uw .qa-x { color: #2d5bd7; font-weight: 600; margin-bottom: 6px; } .mock-uw .qa-x em { color: #8a93a1; font-weight: 400; }
+        .mock-uw .qa-f { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+        .mock-uw .qa-c { background: #e8efff; color: #2346a8; border-radius: 999px; padding: 2px 7px; font-weight: 600; }
+        .mock-uw .qa-c.y { background: #fbf1d4; color: #6b5313; }
+        .mock-uw .qa-b { border: 1px solid #d5dae3; border-radius: 999px; padding: 1px 7px; color: #4a5260; font-weight: 600; }
+        .mock-uw .qa-deck { margin-left: auto; color: #8a93a1; font-size: 10.5px; }
+        .mock-uw .qa-sec { color: #8a6d1d; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; font-size: 10px; padding: 2px 2px 0; }
+        .mock-uw .qa-ft { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; padding: 8px 10px; background: #fff; border-top: 1px solid #e6e9f0; color: #8a93a1; }
+        .mock-uw .qa-open { background: #2d5bd7; color: #fff; border-radius: 8px; padding: 5px 10px; font-weight: 700; }
 
         /* dark mode */
         html.dark .tool-card { background: #1b2028; border-color: #2a313c; border-left-color: var(--tc); }
@@ -346,39 +373,49 @@
                 </div>
             </article>
 
-            <!-- 4. UWorld2Anki -->
-            <article class="tool-card" data-tags="chrome anki" style="--tc:#2e7d32" id="uworld2anki">
+            <!-- 4. QBank2Anki -->
+            <article class="tool-card" data-tags="chrome anki" style="--tc:#2e7d32" id="qbank2anki">
                 <div class="mock mock-uw" aria-hidden="true">
-                    <div class="uw-top"><span>Item 12 of 40</span><span class="uw-qid">Question Id: 104512 <span class="uw-btn">Open in Anki (6)</span></span></div>
-                    <div class="uw-body">A 58-year-old man comes to the emergency department with crushing chest pain…
-                        <div class="uw-arrow"><span>→</span> Opens the 6 matching cards in your Anki deck</div>
+                    <div class="uw-top"><span>Item 1 of 37</span><span class="uw-qid">Open in Anki: 104512 (3)</span></div>
+                    <div class="qa-pop">
+                        <div class="qa-h"><b>Anki cards</b><span class="qa-id">104512</span><span class="qa-sp"></span><span class="qa-n">3 cards</span><span class="qa-hb">Suspend all</span><span class="qa-hb">Unsuspend all</span></div>
+                        <div class="qa-st"><span><i class="d"></i><b>2</b> unsuspended</span><span><i class="d y"></i><b>1</b> suspended</span></div>
+                        <div class="qa-list">
+                            <div class="qa-note"><p>Crushing chest pain with ST elevation in leads II, III and aVF points to an <span class="qa-cz">inferior MI</span></p><div class="qa-x">&#9656; Extra <em>&middot; 2 images</em></div><div class="qa-f"><span class="qa-c">c1 <i class="d p"></i> New</span><span class="qa-b">Suspend</span><span class="qa-deck">Missed &#9662;</span></div></div>
+                            <div class="qa-sec">Suspended &middot; 1</div>
+                            <div class="qa-note sus"><p>Avoid nitrates in a <span class="qa-cz">right ventricular infarct</span></p><div class="qa-x">&#9656; Extra</div><div class="qa-f"><span class="qa-c y">c1 Suspended</span><span class="qa-b">Unsuspend</span><span class="qa-deck">Missed &#9662;</span></div></div>
+                        </div>
+                        <div class="qa-ft"><span>Click a note to open it in Anki</span><span class="qa-open">Open all in Anki</span></div>
                     </div>
                 </div>
                 <div class="tool-body">
                     <div class="pub-badges"><span class="badge b-type">Chrome extension</span><span class="badge b-free">Free</span><span class="badge b-lang">JavaScript</span></div>
-                    <h3 class="tool-title">UWorld2Anki</h3>
-                    <p class="tool-tag">Jump from a UWorld question straight to the Anki cards that cover it</p>
-                    <p class="tool-desc">When I miss a UWorld question, I want to pull up the Anki cards for it right away, so I took an existing open-source extension that does this and improved it. It adds an "Open in Anki" button next to the question ID, with a count of how many matching cards you have. Click it and those cards open in Anki's browser, using the AnKing deck's UWorld tags. No more copying question IDs and searching by hand.</p>
+                    <h3 class="tool-title">QBank2Anki</h3>
+                    <p class="tool-tag">See, and fix, the Anki cards for a question bank question without leaving it</p>
+                    <p class="tool-desc">When I miss a question, I want the Anki cards that cover it right away. QBank2Anki puts an "Open in Anki" link next to the question ID on UWorld and QBankly, with a count of your matching AnKing cards. Hover over it and a preview pops up: each card's text with the answer highlighted, its Extra section and Sketchy pictures, and whether it's new or suspended. Suspend or unsuspend one card or all of them, move a card to another deck, click a note to jump to it in Anki, or open them all in Anki's browser. It also adds copy buttons that turn an explanation, a table, or an image into clean text or a picture ready to paste into a card.</p>
                     <ul class="tool-feats">
-                        <li>"Open in Anki" button next to every question ID</li>
-                        <li>Shows the number of matching cards before you click</li>
-                        <li>Works with AnKing UWorld tags for Step 1, 2, or 3</li>
-                        <li>Pre-loads the next and previous questions for speed</li>
-                        <li>Retries automatically if Anki isn't open yet</li>
+                        <li>Anki button with your matching card count next to every question ID (UWorld and QBankly)</li>
+                        <li>Hover preview of the matching cards: answer highlighted, expandable Extra section, and each card's status and deck</li>
+                        <li>Sketchy images from those cards shown right in the preview</li>
+                        <li>Suspend or unsuspend one card or all of them, move a card to another deck, and filter by status or flag</li>
+                        <li>Click a note to open just that note in Anki, or "Open all in Anki" for every match</li>
+                        <li>Fast: one search for the cards, and the questions around the one you're on (or a whole report) load ahead of time</li>
+                        <li>Copy buttons for the explanation, educational objective, each answer choice, tables (keep their grid when pasted into Anki), and images</li>
+                        <li>Works with AnKing UWorld tags for Step 1, 2, or 3; nothing is saved to disk</li>
                     </ul>
                     <details class="tool-how">
-                        <summary>How to install</summary>
+                        <summary>How it works</summary>
                         <ol>
-                            <li>Install the <b>AnkiConnect</b> add-on in Anki (code <code>2055492159</code>) and allow UWorld in its settings.</li>
-                            <li>Download the repository, open <code>chrome://extensions</code>, turn on Developer mode, and choose <b>Load unpacked</b>.</li>
-                            <li>Pick your Step in the extension's settings, open a UWorld question, and click <b>Open in Anki</b>.</li>
+                            <li>Install the <b>AnkiConnect</b> add-on in Anki (code <code>2055492159</code>), keep Anki open, and pick your Step in the extension's settings.</li>
+                            <li>Open a question: the Anki button shows how many of your cards match its question ID.</li>
+                            <li>Hover to preview and tidy those cards, or click to open them in Anki's browser.</li>
                         </ol>
                     </details>
                     <div class="tool-stack"><span>JavaScript</span><span>Chrome Manifest V3</span><span>AnkiConnect</span></div>
                     <div class="pub-actions">
-                        <a class="gh-link" href="https://github.com/vishaljjohn/Uworld2Anki-Chrome-Extension" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> View UWorld2Anki on GitHub</a>
+                        <a class="gh-link" href="contact.html"><i class="fas fa-envelope" aria-hidden="true"></i> Ask me about QBank2Anki</a>
                     </div>
-                    <p class="tool-note">Not affiliated with UWorld, AnKing, or Anki.</p>
+                    <p class="tool-note">Not affiliated with UWorld, QBankly, AnKing, Sketchy, or Anki.</p>
                 </div>
             </article>
 

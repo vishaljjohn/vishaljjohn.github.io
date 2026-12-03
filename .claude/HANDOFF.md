@@ -18,7 +18,7 @@ Last updated Nov 30, 2026. Read this and `.claude/CLAUDE.md` before doing anythi
 | `vishaljjohn/vishaljjohn.github.io` | `/home/user/vishaljjohn.github.io` | The website (GitHub Pages; push to `main` deploys in ~1 min). Working branch so far: `claude/gallant-ptolemy-6wzm13`. |
 | `vishaljjohn/block-sim` | `/home/user/block-sim` | "Test Simulator" (board-style practice exams from PDFs). **Has its own strict CLAUDE.md**: no real question content, never commit `/private-test` or PDFs, no NBME/USMLE names, ship to `beta` branch first, run lint+test+build+e2e before every commit. |
 | `vishaljjohn/ankimedref` | `/home/user/ankimedref` | AnkiMedRef Anki add-on (AnkiWeb code 122836299), co-built with classmate Agboade Sobowale. Commit as `Claude <noreply@anthropic.com>`. Two older commits show "Unverified" on GitHub: Vishal said **leave them**; never rewrite or force-push. |
-| `vishaljjohn/Uworld2Anki-Chrome-Extension` | (public, read-only clone possible) | His improved version of an existing extension. The public copy does NOT yet have the hover card preview / Sketchy image preview he described; he needs to push it. |
+| (QBank2Anki, no repo yet) | — | Dec 3: replaced UWorld2Anki on the site, CV and chat. Chrome extension for UWorld + QBankly (Anki count button, hover preview with Sketchy images, suspend/unsuspend/move deck, copy buttons). Not on GitHub; the site links to the contact page. Its copy-protection unlock / anti-fingerprinting features are deliberately NOT described anywhere public. Vishal deleted the old `Uworld2Anki-Chrome-Extension` repo on Dec 3. |
 
 ## 3. The website at a glance
 
@@ -78,14 +78,13 @@ Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLE
 ## 6. Open items
 
 Waiting on Vishal:
-- Push the UWorld2Anki hover / Sketchy preview code to GitHub (the CV mentions it; the Coding Projects page doesn't yet, on purpose).
+- (Dec 3: neither the old UWorld2Anki repo nor the UWorld copy-unlocker repo shows up on GitHub any more.) If QBank2Anki goes on GitHub, keep it private or leave the copy-unlock code out, then add the link on the Coding Projects page.
 - Confirm the St. Benedict's Men's Shelter number (still 270-541-1003 on the White Flag page).
 - Native-speaker review of the White Flag page's Spanish.
 - Formspree form `mbjvgonb`: fixed Dec 3 (reCAPTCHA off, Gmail target); a test from the Worker returned "sent".
 - Decide whether to name Agboade on the Coding Projects page / chat (currently named; CV says "a classmate").
 
 Older to-dos to verify before acting:
-- Make the `UWorld-Copy-Text-and-Image-Unlocker-Chrome-Extension` repo private (it's still public; Vishal must do this in GitHub settings or grant push access).
 - Rename "Block Sim" to "Test Simulator" on GitHub (the site already says Test Simulator; the repo is still `block-sim`, and `/block-sim` URLs must keep working).
 
 Ideas Vishal asked about (Nov 29): improving site/CV content and getting a Google knowledge panel. The homepage already has Person schema with `sameAs` links (LinkedIn, GitHub, Scholar, ResearchGate, Medium). Possible next steps: add the Amazon book page, AnkiWeb and ORCID to `sameAs`, add Book schema for "The Brave Little Immune Team", verify the site in Google Search Console and submit the sitemap, and claim the panel if one appears.
