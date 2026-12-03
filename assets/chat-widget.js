@@ -124,7 +124,7 @@
 
   /* ---- DOM ---- */
   var launch = document.createElement('button');
-  launch.className = 'vjw-launch'; launch.setAttribute('aria-label', 'Chat with Vishal'); launch.setAttribute('aria-expanded', 'false');
+  launch.type = 'button'; launch.className = 'vjw-launch'; launch.setAttribute('aria-label', 'Chat with Vishal'); launch.setAttribute('aria-expanded', 'false');
   launch.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.5 8.5 0 0 1-.9-3.8A8.38 8.38 0 0 1 12.5 3 8.38 8.38 0 0 1 21 11.5z"/></svg>';
   document.body.appendChild(launch);
 
@@ -150,7 +150,7 @@
     + '  <button class="vjw-x" type="button" aria-label="Close chat">&times;</button>'
     + '</div>'
     + '<div class="vjw-thread" id="vjwThread" role="log" aria-live="polite" aria-relevant="additions"></div>'
-    + '<div class="vjw-input"><input class="vjw-field" id="vjwField" type="text" autocomplete="off" placeholder="Ask me anything…" aria-label="Message Vishal"><button class="vjw-send" id="vjwSend" aria-label="Send">&#8593;</button></div>';
+    + '<div class="vjw-input"><input class="vjw-field" id="vjwField" type="text" autocomplete="off" placeholder="Ask me anything…" aria-label="Message Vishal"><button type="button" class="vjw-send" id="vjwSend" aria-label="Send">&#8593;</button></div>';
   document.body.appendChild(panel);
 
   var thread = panel.querySelector('#vjwThread');

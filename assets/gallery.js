@@ -9,8 +9,8 @@
      <div class="spin-caption"></div>
      <p class="spin-hint">Drag to spin &middot; click a photo to enlarge</p>
      <div class="spin-controls">
-        <button class="spin-btn spin-prev" aria-label="Previous">&#8249;</button>
-        <button class="spin-btn spin-next" aria-label="Next">&#8250;</button>
+        <button type="button" class="spin-btn spin-prev" aria-label="Previous">&#8249;</button>
+        <button type="button" class="spin-btn spin-next" aria-label="Next">&#8250;</button>
      </div>
    </div>
 */
@@ -26,11 +26,11 @@
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.innerHTML =
-      '<button class="spin-lb-close" aria-label="Close">&times;</button>' +
+      '<button type="button" class="spin-lb-close" aria-label="Close">&times;</button>' +
       '<div class="spin-lb-counter" aria-live="polite"></div>' +
-      '<button class="spin-lb-nav spin-lb-prev" aria-label="Previous photo">&#8249;</button>' +
+      '<button type="button" class="spin-lb-nav spin-lb-prev" aria-label="Previous photo">&#8249;</button>' +
       '<img class="spin-lb-img" alt="">' +
-      '<button class="spin-lb-nav spin-lb-next" aria-label="Next photo">&#8250;</button>' +
+      '<button type="button" class="spin-lb-nav spin-lb-next" aria-label="Next photo">&#8250;</button>' +
       '<div class="spin-lb-caption"></div>';
     document.body.appendChild(overlay);
 

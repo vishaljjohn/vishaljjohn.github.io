@@ -13,7 +13,7 @@
   function build() {
     if (document.querySelector('.vj-theme-toggle')) return;
     var btn = document.createElement('button');
-    btn.className = 'vj-theme-toggle';
+    btn.type = 'button'; btn.className = 'vj-theme-toggle';
     btn.type = 'button';
     btn.setAttribute('aria-label', 'Toggle dark mode');
     function sync() {

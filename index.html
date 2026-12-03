@@ -552,7 +552,7 @@
     </div>
 
     <!-- Now playing (Last.fm) -->
-    <button class="nowplaying" id="nowPlaying" style="display:none;" aria-label="Recently played on Spotify">
+    <button type="button" class="nowplaying" id="nowPlaying" style="display:none;" aria-label="Recently played on Spotify">
         <span class="np-ico"><i class="fas fa-music"></i></span>
         <span class="np-text" id="npText"></span>
         <i class="fas fa-chevron-down np-caret"></i>
@@ -634,7 +634,7 @@
     <!-- Top bar -->
     <div class="topbar">
         <a href="index.html" class="logo notranslate" translate="no">V<span class="heart"><i class="fas fa-heart"></i></span>J</a>
-        <button class="topbtn" id="optBtn" aria-label="Options"><i class="fas fa-ellipsis-h"></i></button>
+        <button type="button" class="topbtn" id="optBtn" aria-label="Options"><i class="fas fa-ellipsis-h"></i></button>
     </div>
     <div class="menu" id="optMenu">
         <a href="pages/about.html"><i class="fas fa-user"></i> About me</a>
@@ -673,7 +673,7 @@
         <div class="chat-input">
             <input class="chat-field" id="chatField" type="text" autocomplete="off"
                    placeholder="Ask me anything…" aria-label="Message Vishal">
-            <button class="chat-send" id="chatSend" aria-label="Send"><i class="fas fa-arrow-up"></i></button>
+            <button type="button" class="chat-send" id="chatSend" aria-label="Send"><i class="fas fa-arrow-up"></i></button>
         </div>
     </div>
 
@@ -689,12 +689,12 @@
             <a href="pages/contact.html">Contact</a>
         </div>
         <div class="controls">
-            <button class="ctrl pulse-hint" id="cFilters" aria-label="Filters and face effects"><i class="fas fa-magic"></i><span class="tip">Filters</span></button>
-            <button class="ctrl" id="cReact" aria-label="Reactions"><i class="fas fa-smile"></i><span class="tip">React</span></button>
-            <button class="ctrl" id="cScreen" aria-label="Share screen — project tour"><i class="fas fa-desktop"></i><span class="tip">Share screen</span></button>
-            <button class="ctrl" id="cCapture" aria-label="Take a photo of the call"><i class="fas fa-camera"></i><span class="tip">Capture</span></button>
-            <button class="ctrl" id="cShare" aria-label="Share this site"><i class="fas fa-share-alt"></i><span class="tip">Share</span></button>
-            <button class="ctrl leave" id="endCall" aria-label="End call and go to my classic site"><i class="fas fa-phone-slash"></i><span class="leave-label">End call</span></button>
+            <button type="button" class="ctrl pulse-hint" id="cFilters" aria-label="Filters and face effects"><i class="fas fa-magic"></i><span class="tip">Filters</span></button>
+            <button type="button" class="ctrl" id="cReact" aria-label="Reactions"><i class="fas fa-smile"></i><span class="tip">React</span></button>
+            <button type="button" class="ctrl" id="cScreen" aria-label="Share screen — project tour"><i class="fas fa-desktop"></i><span class="tip">Share screen</span></button>
+            <button type="button" class="ctrl" id="cCapture" aria-label="Take a photo of the call"><i class="fas fa-camera"></i><span class="tip">Capture</span></button>
+            <button type="button" class="ctrl" id="cShare" aria-label="Share this site"><i class="fas fa-share-alt"></i><span class="tip">Share</span></button>
+            <button type="button" class="ctrl leave" id="endCall" aria-label="End call and go to my classic site"><i class="fas fa-phone-slash"></i><span class="leave-label">End call</span></button>
         </div>
         <div class="react-bar" id="reactBar">
             <button type="button" data-e="👏" aria-label="clap">👏</button>
@@ -709,7 +709,7 @@
     <!-- Projects overlay -->
     <div class="overlay" id="ovWork">
         <div class="sheet">
-            <div class="sheet-head"><h2>Things I&rsquo;ve worked on</h2><button class="sheet-close" data-close aria-label="Close">&times;</button></div>
+            <div class="sheet-head"><h2>Things I&rsquo;ve worked on</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="grid" id="workGrid"></div>
         </div>
     </div>
@@ -717,7 +717,7 @@
     <!-- Info overlay -->
     <div class="overlay" id="ovInfo">
         <div class="sheet">
-            <div class="sheet-head"><h2>About Vishal</h2><button class="sheet-close" data-close aria-label="Close">&times;</button></div>
+            <div class="sheet-head"><h2>About Vishal</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="info-row">
                 <img src="images/Vishal%20John%20Headshot.jpg" alt="Vishal John">
                 <div class="info-body">
@@ -732,7 +732,7 @@
     <!-- Links overlay -->
     <div class="overlay" id="ovLinks">
         <div class="sheet">
-            <div class="sheet-head"><h2>Find me online</h2><button class="sheet-close" data-close aria-label="Close">&times;</button></div>
+            <div class="sheet-head"><h2>Find me online</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="links">
                 <a href="https://www.linkedin.com/in/vishaljjohn/" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i> LinkedIn</a>
                 <a href="https://github.com/vishaljjohn" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a>
@@ -747,7 +747,7 @@
     <!-- Share overlay -->
     <div class="overlay" id="ovShare">
         <div class="sheet">
-            <div class="sheet-head"><h2>Share this site</h2><button class="sheet-close" data-close aria-label="Close">&times;</button></div>
+            <div class="sheet-head"><h2>Share this site</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="share-url">
                 <input id="shareUrl" type="text" readonly value="https://www.vishaljohn.com/">
                 <button type="button" id="copyBtn" class="share-copy"><i class="fas fa-copy"></i> <span>Copy</span></button>
@@ -764,7 +764,7 @@
     <!-- Filters & stickers overlay -->
     <div class="overlay" id="ovFilters">
         <div class="sheet">
-            <div class="sheet-head"><h2>Filters &amp; face effects</h2><button class="sheet-close" data-close aria-label="Close">&times;</button></div>
+            <div class="sheet-head"><h2>Filters &amp; face effects</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="fsec">Vibe</div>
             <div class="fgrid" id="vibeGrid"></div>
             <div class="fsec" style="margin-top:18px;">Face filters <span style="font-weight:400;color:var(--muted);">— tap to toggle; they track your face</span></div>
@@ -777,7 +777,7 @@
     <!-- "Share screen" project tour -->
     <div class="overlay" id="ovScreen">
         <div class="screen-share">
-            <div class="ss-bar"><span class="ss-livedot"></span> Vishal is sharing their screen <button class="sheet-close" data-close aria-label="Close" style="margin-left:auto;">&times;</button></div>
+            <div class="ss-bar"><span class="ss-livedot"></span> Vishal is sharing their screen <button type="button" class="sheet-close" data-close aria-label="Close" style="margin-left:auto;">&times;</button></div>
             <div class="ss-stage" id="ssStage">
                 <div class="ss-prog" id="ssProg"></div>
                 <button type="button" class="ss-arrow ss-prev" id="ssPrev" aria-label="Previous">&#8249;</button>
