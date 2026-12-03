@@ -70,7 +70,7 @@ const check = (name, ok, detail) => results.push((ok ? 'PASS ' : 'FAIL ') + name
     const logo = await p.evaluate(() => document.querySelector('header h1 a').getAttribute('href'));
     check('Logo goes to the classic homepage with projects', /index_classic\.html$/.test(logo), logo); await ctx.close(); }
   const logos = ['index_classic.html', '404.html', ...fs.readdirSync(R + '/pages').filter(f => f.endsWith('.html')).map(f => 'pages/' + f)]
-    .filter(f => !/h1><a href="[./]*index_classic\.html">Vishal John/.test(fs.readFileSync(R + '/' + f, 'utf8')));
+    .filter(f => !/h1><a href="[./]*index_classic\.html"[^>]*>(<svg class="vj-mark"[\s\S]*?<\/svg>)?Vishal John/.test(fs.readFileSync(R + '/' + f, 'utf8')));
   check('Logo link correct on every page', logos.length === 0, logos.join(', '));
 
   // 9. SEO + efficiency + process
