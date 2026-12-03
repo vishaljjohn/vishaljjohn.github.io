@@ -273,11 +273,6 @@ JS_STRINGS = {
 
 def build():
     import json
-    nav = [("index_classic.html", "Home", "Inicio"), ("pages/about.html", "About Me", "Sobre mí"),
-           ("pages/blog.html", "Newsletter", "Boletín"), ("pages/publications.html", "Publications", "Publicaciones"),
-           ("pages/guestbook.html", "Leave Me A Note", "Déjame una nota"), ("pages/contact.html", "Contact", "Contacto")]
-    nav_html = "".join(f'<li><a href="{h}" data-es="{esc(es)}">{en}</a></li>' for h, en, es in nav)
-
     filters = [("all", "grid", "All", "Todo")] + [(c[0], c[1], c[2], c[3]) for c in CATS]
     filter_html = "".join(
         f'<button type="button" class="chip{" on" if k == "all" else ""}" data-filter="{k}" aria-pressed="{"true" if k == "all" else "false"}">'

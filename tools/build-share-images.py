@@ -7,8 +7,7 @@ Other Chrome:     CHROME=/path/to/chrome CHROME_ARGS="--no-sandbox" python3 tool
 Needs Google Chrome and Pillow. Writes assets/og/*.jpg and points each page's
 og:image and twitter:image at its card.
 """
-import glob, html, json, os, re, subprocess, sys, tempfile
-from urllib.parse import unquote
+import html, json, os, re, subprocess, sys, tempfile
 from PIL import Image
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -85,7 +84,6 @@ def set_meta(page, image):
     for key in ('property="og:image"', 'name="twitter:image"'):
         s, n = re.subn(r"<meta[^>]*" + re.escape(key) + r"[^>]*>", lambda m: re.sub(r'content="[^"]*"', f'content="{url}"', m.group(0)), s)
         if n == 0:
-            tag = key.split("=")[0]
             s = s.replace("</title>", f'</title>\n    <meta {key} content="{url}">', 1)
     if "og:image:width" not in s:
         s = re.sub(r'(<meta[^>]*property="og:image"[^>]*>)', r'\1\n    <meta property="og:image:width" content="1200">\n    <meta property="og:image:height" content="630">', s, count=1)
