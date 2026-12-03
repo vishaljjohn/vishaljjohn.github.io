@@ -518,3 +518,9 @@ html.vj-gt .gt-note { display: block; margin: 0 0 16px; padding: 12px 14px; bord
 html.vj-gt .gt-note a { color: #0a5a92; font-weight: 600; }
 html.dark.vj-gt .gt-note { background: #2a2414; border-color: #5c4b1f; color: #f1e3bd; }
 html.dark.vj-gt .gt-note a { color: #8cc8ff; }
+
+/* Logo: stethoscope "VJ" mark (earpieces + tubing = V, tubing hooking up to the chest piece = J) */
+header h1 a.vj-brand { display: inline-flex; align-items: center; gap: 0.32em; }
+.vj-mark { height: 1.15em; width: auto; flex: none; overflow: visible; }
+.vj-mark-c { stroke: #0a6db0; }
+html.dark .vj-mark-c { stroke: #4aa8ec; }

@@ -84,7 +84,7 @@
    + '.vjw-head{display:flex;align-items:center;gap:10px;padding:14px 16px;background:#0a6db0;color:#fff;}'
    + '.vjw-ava{width:34px;height:34px;border-radius:50%;background:#fff;color:#0a6db0;font-weight:800;font-size:14px;'
    + 'display:flex;align-items:center;justify-content:center;flex-shrink:0;}'
-   + '.vjw-ava .h{color:#e5484d;font-size:11px;}'
+   + '.vjw-ava .vj-mark{height:20px;width:auto;display:block;}.vjw-head .vjw-ava .vj-mark-c{stroke:#e5484d;}'
    + '.vjw-name{font-weight:700;font-size:15px;line-height:1.1;}'
    + '.vjw-status{font-size:11px;opacity:.9;display:flex;align-items:center;gap:5px;white-space:nowrap;}'
    + '.vjw-dot{width:6px;height:6px;border-radius:50%;background:#5ee0a0;display:inline-block;}'
@@ -144,7 +144,7 @@
   panel.className = 'vjw-panel'; panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'Chat with Vishal John');
   panel.innerHTML =
       '<div class="vjw-head">'
-    + '  <div class="vjw-ava">V<span class="h">&#9829;</span>J</div>'
+    + '  <div class="vjw-ava" aria-hidden="true"><svg class="vj-mark" viewBox="6 4 47 55" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9 23 36M34 9 23 36"/><path d="M23 36v8a10 10 0 0 0 20 0V27"/></g><circle cx="12" cy="9" r="3.2" fill="currentColor"/><circle cx="34" cy="9" r="3.2" fill="currentColor"/><circle class="vj-mark-c" cx="43" cy="20" r="5.25" fill="none" stroke-width="4.5"/></svg></div>'
     + '  <div><div class="vjw-name">Vishal John</div><div class="vjw-status"><span class="vjw-dot"></span> ask me anything</div></div>'
     + '  <button class="vjw-new" type="button" aria-label="Start a new chat">new chat</button>'
     + '  <button class="vjw-x" type="button" aria-label="Close chat">&times;</button>'

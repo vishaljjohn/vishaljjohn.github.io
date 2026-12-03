@@ -1,6 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="14" fill="#333333"/>
-  <text x="50%" y="50%" dy="2" text-anchor="middle" dominant-baseline="central"
-        font-family="Arial, Helvetica, sans-serif" font-size="30" font-weight="700"
-        letter-spacing="-1" fill="#ffffff">VJ</text>
+  <!-- Stethoscope VJ: the earpieces and tubing make the V, the tubing hooks up into the chest piece as the J -->
+  <rect width="64" height="64" rx="14" fill="#0f1720"/>
+  <g transform="translate(3.5 3) scale(1.05)">
+    <g fill="none" stroke="#ffffff" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 9 23 36M34 9 23 36"/>
+      <path d="M23 36v8a10 10 0 0 0 20 0V27"/>
+    </g>
+    <circle cx="12" cy="9" r="3.4" fill="#ffffff"/>
+    <circle cx="34" cy="9" r="3.4" fill="#ffffff"/>
+    <circle cx="43" cy="20" r="5.25" fill="none" stroke="#4aa8ec" stroke-width="4.8"/>
+  </g>
 </svg>
