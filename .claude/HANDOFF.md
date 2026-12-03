@@ -81,7 +81,7 @@ Waiting on Vishal:
 - Push the UWorld2Anki hover / Sketchy preview code to GitHub (the CV mentions it; the Coding Projects page doesn't yet, on purpose).
 - Confirm the St. Benedict's Men's Shelter number (still 270-541-1003 on the White Flag page).
 - Native-speaker review of the White Flag page's Spanish.
-- Formspree form `mbjvgonb`: Vishal must turn OFF reCAPTCHA (Settings) and set the target email to his Gmail, then send a test message; until then messages only reach the site inbox.
+- Formspree form `mbjvgonb`: fixed Dec 3 (reCAPTCHA off, Gmail target); a test from the Worker returned "sent".
 - Decide whether to name Agboade on the Coding Projects page / chat (currently named; CV says "a classmate").
 
 Older to-dos to verify before acting:
