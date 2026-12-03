@@ -103,7 +103,7 @@ t('challenge cannot be reused', JSON.parse(store.get('contact_inbox'))[0].v === 
 const realNow = Date.now; [s, ch] = await call('GET', '/contact/challenge'); nonce = await solve(ch.c, ch.bits);
 Date.now = () => realNow() + 4000;
 [s, j] = await call('POST', '/contact', { name: 'Real Person', email: 'p@x.co', subject: 'Hello', message: 'Loved the book!', c: ch.c, n: nonce });
-t('real message emailed', s === 200 && sent.length === 1 && sent[0]._replyto === 'p@x.co' && JSON.parse(store.get('contact_inbox'))[0].e === 'sent', sent);
+t('real message emailed', s === 200 && sent.length === 1 && sent[0]._replyto === 'p@x.co' && /^sent/.test(JSON.parse(store.get('contact_inbox'))[0].e), sent);
 [s, ch] = await call('GET', '/contact/challenge'); nonce = await solve(ch.c, ch.bits); Date.now = () => realNow() + 8000;
 [s, j] = await call('POST', '/contact', { name: 'Seo', email: 's@x.co', message: 'We can boost your SEO and backlinks', c: ch.c, n: nonce });
 t('spam words held', JSON.parse(store.get('contact_inbox'))[0].v === 'spam' && sent.length === 1);

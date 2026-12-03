@@ -540,8 +540,8 @@ async function ctEmail(env, msg) {
       body: JSON.stringify({ name: msg.name, email: msg.email, _replyto: msg.email, subject: msg.subject,
         _subject: "Website message: " + (msg.subject || "(no subject)"), message: msg.message }),
     });
-    if (r.ok) return "sent";
-    return "failed " + r.status + ": " + (await r.text()).replace(/\s+/g, " ").slice(0, 160);
+    const said = (await r.text()).replace(/\s+/g, " ").trim().slice(0, 160);   // kept in the inbox to help debug delivery
+    return (r.ok ? "sent" : "failed " + r.status) + (said ? ": " + said : "");
   } catch (e) { return "failed"; }
 }
 
@@ -589,6 +589,7 @@ async function handleContact(request, env, origin, cors, url, ctx) {
   msg.v = check;                                         // "ok" = passed the bot checks
   if (spammy) msg.v = "spam";
   msg.e = msg.v === "ok" ? await ctEmail(env, msg) : "held";
+  if (/^sent/.test(msg.e)) msg.e = msg.e.replace(/^sent: \{"next":"[^"]*","ok":true\}$/, "sent");   // normal success: keep it short
   console.log("contact message:", msg.v, msg.e);   // visible with `wrangler tail`
 
   const msgs = await load();
