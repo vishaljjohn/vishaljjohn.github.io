@@ -35,7 +35,7 @@
         .contact-form { background: #fff; padding: 20px; box-shadow: 0px 3px 10px rgba(0, 0, 0, 0.1); margin-top: 20px; }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; }
-        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
+        .form-group input, .form-group textarea { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #ddd; border-radius: 4px; }
         .contact-form button { background-color: #333; color: #fff; padding: 10px 15px; border: none; border-radius: 4px; cursor: pointer; }
         .contact-form button:hover { background-color: #555; }
         @media screen and (max-width: 768px) {
@@ -104,6 +104,7 @@
 <div class="contact-form">
     <h2>Send Me A Message</h2>
     <p class="card-link">Meeting me in person? <a href="card.html">Here's my digital business card.</a></p>
+    <p class="gt-note">Google Translate can't send messages from this page. To send me a message, <a class="gt-orig" href="https://www.vishaljohn.com/pages/contact.html">open the original page</a>. You can still write in your own language.</p>
     <form id="contactForm" action="https://vishal-chat.vishaljjohn.workers.dev/contact" method="POST">
         <div class="form-group">
             <label for="name">Name:</label>

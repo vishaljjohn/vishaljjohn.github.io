@@ -304,13 +304,16 @@
       }, 250);
     }
     else if (!thread.querySelector('.vjw-chips') && !busy) showChips();
-    setTimeout(function(){ field.focus(); }, 200);
+    setTimeout(focusStart, 200);
   }
+  // On Google Translate's copy, focusing a text box pops up Google's "can't support this form" warning,
+  // so start on the close button there and let the visitor tap the box when they want to type.
+  function focusStart(){ (/\.translate\.goog$/.test(location.hostname) ? panel.querySelector('.vjw-x') : field).focus(); }
   function closePanel(){ if (!panel.classList.contains('open')) return; panel.classList.remove('open'); launch.setAttribute('aria-expanded', 'false'); launch.focus(); }
   panel.querySelector('.vjw-new').addEventListener('click', function(){
     if (busy) return;
     cancelGreeting(); msgs = []; hist = []; usedChips = []; thread.innerHTML = ''; save();
-    addBubble(pickGreet()); showChips(); field.focus();
+    addBubble(pickGreet()); showChips(); focusStart();
   });
 
   launch.addEventListener('click', function(){ panel.classList.contains('open') ? closePanel() : openPanel(); });

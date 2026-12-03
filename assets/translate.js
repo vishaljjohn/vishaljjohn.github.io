@@ -60,6 +60,12 @@
     ".vj-lang-open{z-index:21 !important}" +
     ".vj-lang.inbar .vj-lang-menu{top:50px;bottom:auto;left:auto;right:0}" +
     ".vj-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}" +
+    // On a translated copy Google pins its own bar to the top (--vj-gt is its height, set below): keep
+    // full-screen layers and the chat window out from under it
+    "html.vj-gt .vjw-panel{max-height:calc(100vh - 120px - var(--vj-gt,0px))}" +
+    // long translated words and project names must wrap instead of pushing the page sideways
+    "html.vj-gt body{overflow-wrap:break-word}html.vj-gt .project-nav a{white-space:normal}" +
+    "html.vj-gt .lightbox,html.vj-gt #lightbox,html.vj-gt .spin-lightbox,html.vj-gt .vj-code,html.vj-gt .germ-game.playing{top:var(--vj-gt,0px)!important;bottom:0!important;height:auto!important}" +
     "@media print{.vj-lang{display:none}}";
 
   function build() {
@@ -122,6 +128,37 @@
     }
   }
 
-  if (document.readyState !== "loading") build();
-  else document.addEventListener("DOMContentLoaded", build);
+  // Google's translated copy adds a fixed bar at the top and pushes <body> down with an inline margin
+  // the same height. Mirror that height in --vj-gt (0 when the bar is collapsed) and the vj-gt class.
+  function watchBar() {
+    if (!onProxy() || !document.body) return;
+    var root = document.documentElement, last = -1;
+    function sync() {
+      var f = document.getElementById("gt-nvframe");
+      var h = f ? Math.max(0, Math.round(parseFloat(document.body.style.marginTop) || f.getBoundingClientRect().height || 0)) : 0;
+      if (f && getComputedStyle(f).display === "none") h = 0;
+      if (h === last) return;
+      last = h;
+      root.style.setProperty("--vj-gt", h + "px");
+      root.classList.toggle("vj-gt", h > 0);
+    }
+    sync();
+    if (window.MutationObserver) {
+      new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ["style"], childList: true });
+    }
+    window.addEventListener("resize", sync);
+  }
+
+  // "open the original page" links (contact/guestbook notes): Google rewrites links to stay on its copy
+  function fixOriginalLinks() {
+    if (!onProxy()) return;
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest && e.target.closest("a.gt-orig");
+      if (a) { e.preventDefault(); location.href = originalUrl().split("#")[0]; }
+    });
+  }
+
+  function start() { build(); watchBar(); fixOriginalLinks(); }
+  if (document.readyState !== "loading") start();
+  else document.addEventListener("DOMContentLoaded", start);
 })();
