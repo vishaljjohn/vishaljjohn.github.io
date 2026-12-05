@@ -84,6 +84,7 @@ Waiting on Vishal:
 - Confirm the St. Benedict's Men's Shelter number (still 270-541-1003 on the White Flag page).
 - Native-speaker review of the White Flag page's Spanish.
 - Formspree form `mbjvgonb`: fixed Dec 3 (reCAPTCHA off, Gmail target); a test from the Worker returned "sent".
+- Dec 5: emails still not arriving. Cause: Formspree's Formshield filter (always on and not adjustable on the free plan) flags the Worker-forwarded messages as spam. It still returns ok:true to the Worker, so no email is sent. Target email verified, notifications on, quota fine. Vishal chose to STAY on Formspree and rescue real messages from its Spam tab by hand (all messages are also in `contact.html?admin`). Do NOT turn on Formspree reCAPTCHA: the Worker can't solve it, so every send would fail. Resend (resend.com, free, no domain needed) was offered as an alternative if he changes his mind.
 - Decide whether to name Agboade on the Coding Projects page / chat (currently named; CV says "a classmate").
 
 Older to-dos to verify before acting:
