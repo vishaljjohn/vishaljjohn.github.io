@@ -16,51 +16,10 @@
   var BASE = ME && ME.src ? ME.src.replace(/chat-widget\.js(\?.*)?$/, '') : '/assets/';
   if (!window.VJFun) { var funS = document.createElement('script'); funS.src = BASE + 'chat-fun.js'; funS.defer = true; document.head.appendChild(funS); }
 
-  /* ---- Offline fallback knowledge (used if the AI is unreachable) ---- */
-  var KB = [
-    { k: ['who are you','about you','yourself','your name','what do you do'],
-      a: "i'm Vishal John — an M3 medical student at the University of Louisville, plus a children's book author, balloon animal artist, and aspiring coffee shop owner." },
-    { k: ['school','med school','medical','student','uofl','louisville','michigan','study'],
-      a: "i'm a 3rd-year (M3) med student at the University of Louisville School of Medicine; i did my undergrad at the University of Michigan." },
-    { k: ['book','children','author','immune','buy','amazon'],
-      a: "i co-wrote a kids' book, \"The Brave Little Immune Team,\" for ages 4-8. you can grab it on <a href='https://www.amazon.com/Brave-Little-Immune-Team/dp/B0GVC5R915' target='_blank' rel='noopener'>Amazon</a>." },
-    { k: ['balloon','animals','twist'],
-      a: "balloon animals are my favorite party trick: dogs, monkeys, flowers, you name it." },
-    { k: ['coffee','cafe','shop'],
-      a: "one day i'd love to open a cozy little coffee shop." },
-    { k: ['research','lab','koschmann','mircore','science','rna','organoid'],
-      a: "i've done research in the Koschmann Lab (pediatric brain cancer) and led bioinformatics work at miRcore. ask me about either!" },
-    { k: ['publication','paper','scholar'],
-      a: "i've contributed to 6 publications — see them on my <a href='https://scholar.google.com/citations?user=QXyjTGgAAAAJ' target='_blank' rel='noopener'>Google Scholar</a>." },
-    { k: ['rock cancer','climb'],
-      a: "i'm on the leadership team of Rock Cancer — free rock climbing for young cancer survivors." },
-    { k: ['volunteer','service','community','elder life','help program','breakfast','andrew'],
-      a: "i'm on the board of Rock Cancer, and in Ann Arbor i volunteered with Saint Andrew's Breakfast Program and the Hospital Elder Life Program (HELP) until 2024." },
-    { k: ['coding','code','github','program','tool','block sim','blocksim','anki add','extension','software'],
-      a: "i build free study tools for med school, like Test Simulator (board-style practice exams from your own PDFs) and Anki add-ons. see my <a href='/pages/codingprojects.html'>Coding Projects &amp; Tools</a> page." },
-    { k: ['cook','recipe','food','chef','thai','kitchen','bake'],
-      a: "i love to cook! i started as a kid, making meals for my sister and me while our parents were at work. if i couldn't do medicine, i'd 100% be a hibachi chef. my <a href='/pages/cookbook.html'>recipes</a> page has my go-to dishes, family recipes, and the thai food i learned at a cooking class in thailand." },
-    { k: ['guestbook','guest book','sticky note','leave a note','sign your','pin a note'],
-      a: "i'd love that! <a href='/pages/guestbook.html'>leave me a note</a> on my sticky-note wall: where you're from, how we met, or just hi." },
-    { k: ['contact','email','reach','hire','message','collaborat','work together'],
-      a: "the best way to reach me is my Contact page — i'd love to hear from you." },
-    { k: ['link','social','linkedin','github','medium','online'],
-      a: "you can find me on <a href='https://www.linkedin.com/in/vishaljjohn/' target='_blank' rel='noopener'>LinkedIn</a>, <a href='https://github.com/vishaljjohn' target='_blank' rel='noopener'>GitHub</a>, and <a href='https://medium.com/@vishaljjohn' target='_blank' rel='noopener'>Medium</a>." },
-    { k: ['hi','hey','hello','yo','howdy'],
-      a: "hey! great to see you. ask me anything: my research, the kids' book, balloon animals, or how to reach me." },
-    { k: ['thank','thanks'],
-      a: "anytime! tell your friends i'm hilarious." },
-    { k: ['bye','goodbye','later'],
-      a: "bye! go drink some water. that's the only medical advice i'm allowed to give." }
-  ];
-  var FALLBACK = "ooh, that one stumped me, and i've survived organic chemistry. send it through my <a href='/pages/contact.html'>Contact page</a> and the real me will answer. or ask me for a joke, a balloon animal, or a fun fact.";
-
+  /* ---- Offline answers (used if the AI is unreachable) live in chat-fun.js, shared with the homepage chat ---- */
   function kbReply(text) {
-    var q = ' ' + text.toLowerCase().replace(/[^a-z0-9.@ ]/g, ' ') + ' ';
-    for (var i = 0; i < KB.length; i++)
-      for (var j = 0; j < KB[i].k.length; j++)
-        if (KB[i].k[j].length <= 3 ? q.indexOf(' ' + KB[i].k[j] + ' ') !== -1 : q.indexOf(KB[i].k[j]) !== -1) return KB[i].a;
-    return FALLBACK;
+    if (window.VJFun && window.VJFun.kb) return window.VJFun.kb(text);
+    return "i can't reach my brain right now. try again in a moment, or use my <a href='/pages/contact.html'>Contact</a> page.";
   }
 
   /* ---- Styles (scoped with vjw- prefix) ---- */

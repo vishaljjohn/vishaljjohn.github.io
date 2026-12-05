@@ -42,7 +42,8 @@ Last updated Nov 30, 2026. Read this and `.claude/CLAUDE.md` before doing anythi
 - **Front ends:**
   - `assets/chat-widget.js`: site-wide bubble on every page. Streams replies, suggestion chips that follow the topic then the page, page-specific greetings, conversation saved in sessionStorage across pages, "new chat" button, dark mode, `role=log`, Escape closes and returns focus.
   - `index.html`: homepage "video call" chat (ringing screen → intro → chat; goodbye screen with jokes/riddles).
-  - `assets/chat-fun.js`: instant offline replies shared by both (jokes, balloon animals, fun facts, coffee, hibachi, surprise me, safety replies) + chip and greeting helpers.
+  - `assets/chat-fun.js`: instant offline replies shared by both (jokes, balloon animals drawn as SVG, fun facts, coffee-order puns, hibachi, surprise me, safety replies) + chip and greeting helpers + `VJFun.kb()`, the ONE offline-answer list both chats fall back to when the AI is down (specific topics first). `tools/tests/chat-offline-test.js` checks every chip question against it.
+  - Workers AI can stream a number token as `response: 2018` (no leading space); the Worker forwards `choices[0].delta.content` instead. Don't revert to `ob.response`.
 
 ### CV
 - Data: `assets/cv.json` (+ `publications.json`, `presentations.json`). Rendered on `pages/about.html`.

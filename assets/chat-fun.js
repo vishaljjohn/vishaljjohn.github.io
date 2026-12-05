@@ -207,7 +207,7 @@
     else if (/\bballoon (animal|dog|giraffe|sword|flower)s?\b|\b(make|twist|blow) me (a|an|some) balloon|balloon animal/.test(t) && /\b(make|twist|blow|can you|give me|want|show)\b/.test(t)) kind = "balloon";
     else if (/\b(fun|random|cool|interesting|weird) fact\b|\bsomething (interesting|fun|cool) about you\b/.test(t)) kind = "fact";
     else if (/\bsurprise me\b|\bi'?m bored\b|\bentertain me\b/.test(t)) kind = pick(SURPRISES);
-    else if (/\bcoffee (order|shop|dream)\b|\bfavorite coffee\b|\bhow do you take your coffee\b/.test(t)) kind = "coffee";
+    else if (/\bcoffee order\b|\bfavorite coffee\b|\bhow do you take your coffee\b/.test(t)) kind = "coffee";
     else if (/\bhibachi\b/.test(t)) kind = "hibachi";
     if (!kind) return null;
     if (kind === "joke") { var j = fresh("joke", JOKES); return { parts: [j[0], j[1]], kind: kind }; }
@@ -241,7 +241,8 @@
     { re: /anki|simulator|coding|uworld|block-sim|codingprojects|extension/, chips: [
       { label: "what's AnkiMedRef?", q: "what is AnkiMedRef?" },
       { label: "the test simulator?", q: "what is your test simulator?" },
-      { label: "anki face control?", q: "what is anki face control?" } ] },
+      { label: "anki face control?", q: "what is anki face control?" },
+      { label: "what's QBank2Anki?", q: "what is QBank2Anki?" } ] },
     { re: /rock cancer|climb|rockcancer|belay/, chips: [
       { label: "what's Rock Cancer?", q: "what is rock cancer?" },
       { label: "how can i help?", q: "how can i get involved with rock cancer?" } ] },
@@ -308,5 +309,92 @@
     return null;
   }
 
-  window.VJFun = { reply: reply, chips: chips, greet: greet, drawBalloon: drawBalloon, BALLOONS: BALLOONS };
+
+  /* ---- Offline answers (used by both chats when the AI can't be reached). Checked in order, so
+     specific topics come before broad ones. Keywords of 3 letters or fewer must match a whole word. ---- */
+  var P = "/pages/";
+  var KB = [
+    { k: ['qbank2anki','qbank 2 anki','uworld2anki','qbank'],
+      a: "QBank2Anki is my Chrome extension for most question banks (UWorld, QBankly and more). it doesn't make new cards: it finds the AnKing cards you already have for each question, shows how many next to the question ID, lets you preview them (Sketchy images too), suspend, unsuspend or move them, and has copy buttons for explanations, tables and images. it isn't on GitHub yet, so ask me about it on my <a href='" + P + "contact.html'>Contact</a> page." },
+    { k: ['ankimedref','anki med ref','medref'],
+      a: "AnkiMedRef is an Anki add-on i built with my classmate Agboade Sobowale: hover over a medical term on a card and get an instant definition. install code 122836299 on AnkiWeb; details on my <a href='" + P + "codingprojects.html'>Coding Projects</a> page." },
+    { k: ['face control','facecontrol','hands free','hands-free','head movement'],
+      a: "Anki Face Control lets you run Anki hands-free with head movements through your webcam. i made it for students with disabilities or mobility issues. it's on my <a href='" + P + "codingprojects.html'>Coding Projects</a> page and on GitHub." },
+    { k: ['simulator','block sim','blocksim','block-sim','practice exam','practice test'],
+      a: "Test Simulator turns your own PDFs into board-style practice exams. it runs in your browser at <a href='https://www.vishaljohn.com/block-sim/' target='_blank' rel='noopener'>vishaljohn.com/block-sim</a>, private and offline. more on my <a href='" + P + "codingprojects.html'>Coding Projects</a> page." },
+    { k: ['white flag','whiteflag','owensboro','shelter','warming'],
+      a: "i made the <a href='/owensborowhiteflag.html'>Owensboro White Flag &amp; Help Finder</a> during my family medicine rotation. it checks the National Weather Service forecast to show whether a White Flag night (emergency overnight shelter at the Daniel Pitino Shelter, 501 Walnut St., 6 PM-7 AM, when it's 32 F or colder with wind chill) is likely, and lists free shelter, food, health care and support in Owensboro with tap-to-call numbers, in English and Spanish. need help tonight? call or text 211; in an emergency, 911." },
+    { k: ['atriflow','atri flow','wearable'],
+      a: "ATriFlow is my Bluegrass Biodesign team's idea: a clinician-prescribed three-band wearable (arm, wrist, ankle) with light-based pulse sensors that tracks markers of vascular health between clinic visits, to catch early warning signs of heart attack, stroke and heart failure. the technical details are confidential. more on the <a href='" + P + "bluegrassbiodesign.html'>Bluegrass Biodesign</a> page." },
+    { k: ['biodesign','bluegrass','medical device'],
+      a: "Bluegrass Biodesign is a nine-month medical-device innovation program at UofL (2025-2026 cohort). my team works on cardiology and cardiothoracic surgery. more on the <a href='" + P + "bluegrassbiodesign.html'>Bluegrass Biodesign</a> page." },
+    { k: ['japan','ishinomaki','tsunami'],
+      a: "in summer 2018 i went to Ishinomaki, Japan, and built wooden furniture with Ishinomaki Laboratory to help the town rebuild after the 2011 earthquake and tsunami. photos are on my <a href='" + P + "japan.html'>Japan</a> page." },
+    { k: ['mircore'],
+      a: "miRcore is a nonprofit that makes medical research and health literacy open to everyone. i was a research and teaching assistant there from 2015 to 2021, then project lead from 2023 to 2024: an RNA-seq research pipeline on Alzheimer's disease, plus mentoring high schoolers in bioinformatics. more on my <a href='" + P + "mircore.html'>miRcore</a> page." },
+    { k: ['like i m 5','like im 5','like i am 5','like a 5','eli5','simple terms','simply'],
+      a: "okay, kid version: some kids get a very serious tumor in their brain. doctors were testing a new medicine, and i helped check whether it was working by looking for tiny bits of the tumor in their spinal fluid and blood, kind of like finding crumbs to see if the cookie is shrinking. more on my <a href='" + P + "koschmannlab.html'>Koschmann Lab</a> page." },
+    { k: ['organoid'],
+      a: "i developed a way to model how brain cancer invades, using mini-brains (thalamic and cortical organoids grown from stem cells) cultured with cancer cells. i presented it as a first-author poster at the BioInnovation in Brain Cancer Symposium. more on my <a href='" + P + "koschmannlab.html'>Koschmann Lab</a> page." },
+    { k: ['publication','paper','published','scholar','citation'],
+      a: "i've contributed to 6 publications, including Cancer Discovery (2023) and Scientific Reports (2026), mostly on tracking pediatric brain tumor DNA. see them all on my <a href='" + P + "publications.html'>Publications</a> page or <a href='https://scholar.google.com/citations?user=QXyjTGgAAAAJ' target='_blank' rel='noopener'>Google Scholar</a>." },
+    { k: ['research','lab','koschmann','science','glioma','tumor','ddpcr'],
+      a: "from 2021 to 2023 i worked in the Koschmann Lab at Michigan Medicine on pediatric brain cancer (diffuse midline glioma): i tracked tumor DNA in spinal fluid and blood with ddPCR during drug trials, and built a brain-organoid model of tumor invasion. i also led bioinformatics work at miRcore. see my <a href='" + P + "koschmannlab.html'>Koschmann Lab</a> and <a href='" + P + "publications.html'>Publications</a> pages." },
+    { k: ['cookbook','recipe','cook','food','chef','thai','kitchen','bake','khao soi','curry'],
+      a: "i love to cook! i started as a kid, making meals for my sister and me while our parents were at work. my <a href='" + P + "cookbook.html'>recipes</a> page has my go-to dishes, family recipes, and the Thai food i learned at a cooking class in Thailand: khao soi, pad thai, green curry, tom kha gai and mango sticky rice." },
+    { k: ['why did you write','why write','why a kids','why a children','inspire'],
+      a: "Neel Patel and i wrote \"The Brave Little Immune Team\" to help kids ages 4-8 understand how their immune system works: tiny heroes (immune cells) team up to defend the body from germs. more on my <a href='" + P + "childrensbook.html'>Children's Book</a> page." },
+    { k: ['book','children','author','immune','amazon','neel'],
+      a: "i co-wrote a kids' book with Neel Patel, \"The Brave Little Immune Team,\" for ages 4-8. you can get it on <a href='https://www.amazon.com/Brave-Little-Immune-Team/dp/B0GVC5R915' target='_blank' rel='noopener'>Amazon</a>, and there's more on my <a href='" + P + "childrensbook.html'>Children's Book</a> page." },
+    { k: ['where have you made','where do you twist','where have you twisted','events','health fair'],
+      a: "i twist balloon animals at community events. a favorite: an APAMSA Louisville health fair at a local Buddhist temple, where i kept the kids busy while their families got free health screenings. photos on my <a href='" + P + "balloonanimals.html'>Balloon Animals</a> page." },
+    { k: ['balloon','twist'],
+      a: "balloon animals are my favorite party trick: dogs, giraffes, swords, flowers, you name it. there's a gallery on my <a href='" + P + "balloonanimals.html'>Balloon Animals</a> page, or say \"make me a balloon animal.\"" },
+    { k: ['coffee','cafe','espresso'],
+      a: "one day i'd love to open a cozy little coffee shop. for now i'm just its most loyal future customer." },
+    { k: ['get involved','volunteer with rock','help rock','donate','join rock','involved'],
+      a: "Rock Cancer offers free adaptive climbing for young cancer survivors (ages 4-25), in Ann Arbor at Planet Rock and in Louisville at RockSport. to volunteer, donate or sign up a climber, start at my <a href='" + P + "rockcancer.html'>Rock Cancer</a> page." },
+    { k: ['rock cancer','rockcancer','climb','belay'],
+      a: "Rock Cancer gives young cancer survivors (ages 4-25) free adaptive rock climbing. i'm on the leadership team: i built the website and merch store, helped launch the Louisville program with Norton Children's Cancer Institute, and belay. more on my <a href='" + P + "rockcancer.html'>Rock Cancer</a> page." },
+    { k: ['help program','elder','hospital'],
+      a: "i volunteered with the Hospital Elder Life Program (HELP) at Michigan Medicine from 2022 to 2024, helping older patients stay oriented, mobile and in good company, which helps prevent delirium. more on my <a href='" + P + "HELP.html'>HELP</a> page." },
+    { k: ['breakfast','andrew','volunteer','service','community'],
+      a: "in Ann Arbor i served at Saint Andrew's Breakfast Program (2021-2024) and volunteered with the Hospital Elder Life Program; now i'm on the leadership team of Rock Cancer. see my <a href='" + P + "standrews.html'>Saint Andrew's</a> and <a href='" + P + "rockcancer.html'>Rock Cancer</a> pages." },
+    { k: ['coding','code','program','tool','anki','extension','software','app','built','build'],
+      a: "i build free study tools for med school: Test Simulator (board-style practice exams from your own PDFs), AnkiMedRef, Anki Face Control, and QBank2Anki. they're on my <a href='" + P + "codingprojects.html'>Coding Projects &amp; Tools</a> page." },
+    { k: ['guestbook','guest book','sticky note','leave a note','leave you a note','sign your','pin a note','note'],
+      a: "i'd love that! <a href='" + P + "guestbook.html'>leave me a note</a> on my sticky-note wall: where you're from, how we met, or just hi. i read every one." },
+    { k: ['contact','email','reach','get in touch','hire','message','connect','collaborat'],
+      a: "the best way to reach me is my <a href='" + P + "contact.html'>Contact</a> page. i'd love to hear from you." },
+    { k: ['link','social','linkedin','github','online','find you'],
+      a: "you can find me on <a href='https://www.linkedin.com/in/vishaljjohn/' target='_blank' rel='noopener'>LinkedIn</a>, <a href='https://github.com/vishaljjohn' target='_blank' rel='noopener'>GitHub</a>, and <a href='https://medium.com/@vishaljjohn' target='_blank' rel='noopener'>Medium</a>." },
+    { k: ['newsletter','blog','medium','subscribe'],
+      a: "i write a newsletter on Medium. catch up on my <a href='" + P + "blog.html'>Newsletter</a> page." },
+    { k: ['music','spotify','listening','song'],
+      a: "music's a big part of my life. on the homepage, tap the music pill at the top to see what i've been listening to." },
+    { k: ['school','med school','medical school','student','uofl','louisville','michigan','m3','classes','college'],
+      a: "i'm a third-year (M3) medical student at the University of Louisville School of Medicine (M.D. expected 2028). before that i studied at the University of Michigan." },
+    { k: ['who are you','about you','yourself','introduce','your name','what do you do'],
+      a: "i'm Vishal John, a third-year (M3) medical student at the University of Louisville. outside of class i write children's books, twist balloon animals, build study tools, and daydream about opening a coffee shop." },
+    { k: ['hello','hi','hey','yo','hiya','good morning','good evening','howdy','sup'],
+      a: "hey! great to see you. ask me anything: the kids' book, balloon animals, my study tools, or how to get in touch." },
+    { k: ['thank','thanks','appreciate','awesome'],
+      a: "anytime! anything else you want to know?" },
+    { k: ['bye','goodbye','see you','later','cya'],
+      a: "take care, come back soon! go drink some water. that's the only medical advice i'm allowed to give." }
+  ];
+  var KB_MISS = "ooh, that one stumped me, and i've survived organic chemistry. ask me about my kids' book, balloon animals or study tools, or say \"tell me a joke.\" for anything else, the real me reads my <a href='" + P + "contact.html'>Contact</a> page.";
+
+  // offline answer for a question: always returns trusted HTML
+  function kb(text) {
+    var q = " " + String(text || "").toLowerCase().replace(/[^a-z0-9.@ -]/g, " ").replace(/\s+/g, " ") + " ";
+    for (var i = 0; i < KB.length; i++)
+      for (var j = 0; j < KB[i].k.length; j++) {
+        var w = KB[i].k[j];
+        if (w.length <= 3 ? q.indexOf(" " + w + " ") !== -1 : q.indexOf(w) !== -1) return KB[i].a;
+      }
+    return KB_MISS;
+  }
+
+  window.VJFun = { reply: reply, chips: chips, greet: greet, drawBalloon: drawBalloon, BALLOONS: BALLOONS, kb: kb, CHIPS: CHIPS, TOPICS: TOPICS };
 })();

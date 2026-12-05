@@ -1083,64 +1083,10 @@
         }
         function stripTags(s) { return String(s).replace(/<[^>]*>/g, ''); }
 
-        /* ---- Offline knowledge base (fallback + used when AI_ENDPOINT is empty) ---- */
-        var KB = [
-            { k: ['who are you','about you','yourself','introduce','tell me about you','your name','what do you do'],
-              a: "i'm Vishal John, a 3rd-year (M3) medical student at the University of Louisville School of Medicine. outside of class i write children's books, twist balloon animals, and daydream about opening my own coffee shop one day." },
-            { k: ['school','med school','medical school','student','uofl','louisville','study','m2','m3','classes','michigan'],
-              a: "i'm an M3 (third-year) medical student at the University of Louisville School of Medicine. before that i was at the University of Michigan." },
-            { k: ['book','children','author','immune','wrote','writing'],
-              a: "i co-wrote a children's book with Neel Patel called \"The Brave Little Immune Team\" to help kids (ages 4-8) understand how the immune system works. you can get it on <a href='https://www.amazon.com/Brave-Little-Immune-Team/dp/B0GVC5R915' target='_blank' rel='noopener'>Amazon</a>, and there's more on my <a href='pages/childrensbook.html'>Children's Book</a> page." },
-            { k: ['balloon','animals','twist'],
-              a: "balloon animals are my favorite party trick: dogs, monkeys, flowers, you name it. there's a whole gallery on my <a href='pages/balloonanimals.html'>Balloon Animals</a> page." },
-            { k: ['coffee','cafe','shop','espresso'],
-              a: "one day i'd love to open a cozy little coffee shop. good espresso, comfy chairs, maybe a copy of my book on the shelf." },
-            { k: ['research','lab','koschmann','mircore','science'],
-              a: "i've done some research along the way — tap 'My work' in the chat or the share-screen button for a tour, including the Koschmann Lab and miRcore." },
-            { k: ['publication','paper','papers','scholar'],
-              a: "you can see my publications on the <a href='pages/publications.html'>Publications</a> page, or my <a href='https://scholar.google.com/citations?user=QXyjTGgAAAAJ' target='_blank' rel='noopener'>Google Scholar</a>." },
-            { k: ['rock cancer'],
-              a: "Rock Cancer is a cause close to my heart — more on the <a href='pages/rockcancer.html'>Rock Cancer</a> page." },
-            { k: ['biodesign','bluegrass','device'],
-              a: "Bluegrass Biodesign is a medical-device innovation program i've been part of. more on the <a href='pages/bluegrassbiodesign.html'>Bluegrass Biodesign</a> page." },
-            { k: ['japan','ishinomaki','revitaliz'],
-              a: "i spent time on community revitalization in Ishinomaki, Japan. photos and the story are on the <a href='pages/japan.html'>Japan</a> page." },
-            { k: ['help program','elder','hospital','older'],
-              a: "i volunteered with the Hospital Elder Life Program (HELP) from 2022 to 2024, supporting older patients. more on the <a href='pages/HELP.html'>HELP</a> page." },
-            { k: ['breakfast','andrew','saint','volunteer','service','community'],
-              a: "i served at Saint Andrew's Breakfast Program from 2021 to 2024, and i'm on the board of Rock Cancer. there's a page on <a href='pages/standrews.html'>Saint Andrew's</a>, and you can see everything via 'My work' in the chat." },
-            { k: ['coding','code','github','program','tool','block sim','blocksim','anki add','extension','software','app'],
-              a: "i build free study tools for med school: Test Simulator (board-style practice exams from your own PDFs), AnkiMedRef, Anki Face Control, and QBank2Anki. they're all on my <a href='pages/codingprojects.html'>Coding Projects &amp; Tools</a> page." },
-            { k: ['cook','recipe','food','chef','thai','kitchen','bake'],
-              a: "i love to cook! i started as a kid, making meals for my sister and me while our parents were at work. if i couldn't do medicine, i'd 100% be a hibachi chef. my <a href='pages/cookbook.html'>recipes</a> page has my go-to dishes, family recipes, and the thai food i learned at a cooking class in thailand." },
-            { k: ['guestbook','guest book','sticky note','leave a note','sign your','pin a note'],
-              a: "i'd love that! <a href='pages/guestbook.html'>leave me a note</a> on my sticky-note wall: where you're from, how we met, or just hi. i read every one." },
-            { k: ['contact','email','reach','get in touch','hire','message','connect'],
-              a: "the best way to reach me is my <a href='pages/contact.html'>Contact</a> page — i'd love to hear from you." },
-            { k: ['link','social','linkedin','github','online','find you','medium'],
-              a: "you can find me on <a href='https://www.linkedin.com/in/vishaljjohn/' target='_blank' rel='noopener'>LinkedIn</a>, <a href='https://github.com/vishaljjohn' target='_blank' rel='noopener'>GitHub</a>, and <a href='https://medium.com/@vishaljjohn' target='_blank' rel='noopener'>Medium</a> — or tap the link button on the bar." },
-            { k: ['newsletter','blog','substack','subscribe'],
-              a: "i write a newsletter — you can check it out on my <a href='pages/blog.html'>Newsletter</a> page." },
-            { k: ['music','spotify','listening','song','last.fm','lastfm'],
-              a: "music's a big part of my life — tap the music pill at the top-left to see what i've been listening to, or hit the red hang-up button for my classic site." },
-            { k: ['hello','hi','hey','yo','hiya','good morning','good evening','howdy','sup'],
-              a: "hey! great to see you. ask me anything: the kids' book, balloon animals, my volunteering, or how to get in touch." },
-            { k: ['thank','thanks','appreciate','cool','awesome'],
-              a: "anytime! anything else you want to know?" },
-            { k: ['bye','goodbye','see you','later','cya'],
-              a: "take care, come back soon!" }
-        ];
-        var FALLBACK = "ooh, that one stumped me, and i've survived organic chemistry. ask me about the children's book, balloon animals or volunteering, or say \"tell me a joke.\" for anything else, the real me reads my <a href='pages/contact.html'>Contact</a> page.";
-
+        /* ---- Offline answers (fallback when the AI is unreachable) live in assets/chat-fun.js ---- */
         function kbReply(text) {
-            var q = ' ' + text.toLowerCase().replace(/[^a-z0-9.@ ]/g, ' ') + ' ';
-            for (var i = 0; i < KB.length; i++) {
-                for (var j = 0; j < KB[i].k.length; j++) {
-                    var kw = KB[i].k[j];
-                    if (kw.length <= 3 ? q.indexOf(' ' + kw + ' ') !== -1 : q.indexOf(kw) !== -1) return KB[i].a;
-                }
-            }
-            return FALLBACK;
+            if (window.VJFun && window.VJFun.kb) return window.VJFun.kb(text);
+            return "i can't reach my brain right now. try again in a moment, or use my <a href='pages/contact.html'>Contact</a> page.";
         }
 
         function aiReply(text) {

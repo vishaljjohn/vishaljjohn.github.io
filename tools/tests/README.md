@@ -22,7 +22,8 @@ npm install --prefix /tmp/axe axe-core@4
 | `node tools/tests/axe-chat.js` | axe scan of the open chat widget, light and dark. Expect `clean`. |
 | `node tools/tests/chat-widget-test.js` | Site chat widget at 320/375/1280: jokes, chips, fallback, saved chat across pages, new chat, focus. |
 | `node tools/tests/homepage-chat-test.js` | Homepage video-call chat: fun replies and chips. |
-| `node tools/tests/worker-test.mjs` | 57 unit tests of `cloudflare-worker.js` (guestbook, contact inbox, keys, origins) with a fake KV. Expect 57 `PASS`. |
+| `node tools/tests/worker-test.mjs` | 58 unit tests of `cloudflare-worker.js` (guestbook, contact inbox, keys, origins, streamed text keeps spaces before numbers) with a fake KV. Expect 58 `PASS`. |
+| `node tools/tests/chat-offline-test.js` | Every suggested chat question (chip) gets the right answer with the AI down (fun reply or the offline answers in `chat-fun.js`), and their links exist. Add an expectation when you add a chip. |
 | `bash tools/tests/ask-live-bot.sh` | Asks the LIVE chat bot questions read from stdin (one per line) and prints answers. |
 
 Lint: `eslint.config.mjs` is the config used for all site JavaScript (copy scripts into a `src/` folder next to it, `npx eslint src`).
