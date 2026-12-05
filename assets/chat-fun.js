@@ -42,11 +42,102 @@
     ["knock knock.\nwho's there?\nhipaa.\nhipaa who?", "sorry, i can't share that information."]
   ];
 
+  // Balloon animals: each name comes with a drawing ("art"), built from twisted-balloon segments
   var BALLOONS = [
-    "a wiener dog", "a giraffe with a slightly concerning neck", "a monkey on a palm tree", "a swan (it took four tries)",
-    "a sword, for your quests", "a flower, because you deserve nice things", "a stethoscope (my specialty)",
-    "a poodle with an attitude", "a little bumblebee", "a teddy bear", "a dinosaur that is definitely a dog with a tail"
+    { n: "a wiener dog", a: "dog", long: 1 }, { n: "a giraffe with a slightly concerning neck", a: "giraffe" },
+    { n: "a swan (it took four tries)", a: "swan" }, { n: "a sword, for your quests", a: "sword" },
+    { n: "a flower, because you deserve nice things", a: "flower" }, { n: "a stethoscope (my specialty)", a: "stethoscope" },
+    { n: "a poodle with an attitude", a: "dog", puff: 1 }, { n: "a little bumblebee", a: "bee" },
+    { n: "a teddy bear", a: "bear" }, { n: "a dinosaur that is definitely a dog with a tail", a: "dog", dino: 1 }
   ];
+  var COLORS = ["#e5484d", "#f76b15", "#ffc53d", "#30a46c", "#0090ff", "#8e4ec6", "#d6409f", "#12a594"];
+
+  function shade(hex, f) {   // darker (f < 1) or lighter (f > 1) version of a colour, for outlines
+    var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) {
+      return Math.max(0, Math.min(255, Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1))));
+    });
+    return "rgb(" + c.join(",") + ")";
+  }
+  // one twisted segment between two points: a long ellipse with a shine
+  function seg(x1, y1, x2, y2, w, col) {
+    var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, rx = len / 2 + w * 0.32, ry = w / 2;
+    return '<g transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')">' +
+      '<ellipse rx="' + rx.toFixed(1) + '" ry="' + ry + '" fill="' + col + '" stroke="' + shade(col, 0.72) + '" stroke-width="1.5"/>' +
+      '<ellipse cx="' + (-rx * 0.3).toFixed(1) + '" cy="' + (-ry * 0.42).toFixed(1) + '" rx="' + (rx * 0.42).toFixed(1) + '" ry="' + (ry * 0.22).toFixed(1) + '" fill="#fff" opacity=".5"/></g>';
+  }
+  function ball(x, y, r, col) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + col + '" stroke="' + shade(col, 0.72) + '" stroke-width="1.5"/>' +
+      '<ellipse cx="' + (x - r * 0.35) + '" cy="' + (y - r * 0.4) + '" rx="' + (r * 0.35) + '" ry="' + (r * 0.2) + '" fill="#fff" opacity=".5"/>';
+  }
+  function eye(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#1a1d22"/><circle cx="' + (x + 0.9) + '" cy="' + (y - 0.9) + '" r=".9" fill="#fff"/>'; }
+
+  function drawBalloon(b) {
+    var c = pick(COLORS), c2 = pick(COLORS.filter(function (x) { return x !== c; })), g = "";
+    if (b.a === "dog") {
+      var L = b.long ? 34 : 0;
+      g += seg(46 - L, 70, 74 + 18, 70, 16, c);                                 // tail end to chest
+      g += b.dino ? seg(46 - L, 66, 18 - L / 2, 44, 12, c) + seg(18 - L / 2, 44, 8 - L / 2, 30, 9, c) : seg(44 - L, 64, 34 - L, 46, 10, c);
+      g += seg(52 - L, 76, 50 - L, 104, 11, c) + seg(62 - L, 76, 64 - L, 104, 11, c);   // back legs
+      g += seg(86, 76, 84, 104, 11, c) + seg(96, 76, 98, 104, 11, c);              // front legs
+      g += seg(98, 62, 108, 40, 12, c);                                            // neck
+      g += seg(108, 40, 134, 44, 13, c);                                           // snout
+      g += seg(110, 36, 104, 16, 10, c) + seg(116, 36, 120, 15, 10, c);            // ears
+      if (b.puff) g += ball(36, 58, 9, c) + ball(51, 106, 7, c) + ball(63, 106, 7, c) + ball(85, 106, 7, c) + ball(99, 106, 7, c) + ball(104, 14, 7, c);
+      g += eye(118, 40) + '<circle cx="136" cy="44" r="4" fill="#1a1d22"/>';
+    } else if (b.a === "giraffe") {
+      g += seg(40, 78, 92, 78, 15, c) + seg(44, 84, 42, 116, 10, c) + seg(56, 84, 58, 116, 10, c) +
+           seg(78, 84, 76, 116, 10, c) + seg(90, 84, 92, 116, 10, c) + seg(38, 74, 28, 92, 7, c);
+      g += seg(90, 72, 104, 14, 12, c) + seg(104, 14, 126, 20, 12, c) + seg(104, 10, 100, 0, 7, c) + seg(110, 10, 112, 0, 7, c);
+      g += [[58, 75, 4.5, 3], [74, 80, 4, 2.6], [97, 50, 3, 2.4], [101, 32, 2.6, 2]].map(function (p) {   // giraffe spots
+        return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] + '" ry="' + p[3] + '" fill="' + shade(c, 0.6) + '" opacity=".75"/>';
+      }).join("");
+      g += eye(110, 16);
+    } else if (b.a === "swan") {
+      g += seg(30, 86, 104, 86, 26, "#f4f6f9") + seg(40, 78, 22, 64, 12, "#f4f6f9");
+      g += seg(98, 80, 106, 50, 11, "#f4f6f9") + seg(106, 50, 94, 26, 11, "#f4f6f9") + seg(94, 26, 106, 16, 11, "#f4f6f9");
+      g += seg(110, 17, 126, 22, 7, "#f76b15") + eye(102, 17);
+      g += '<path d="M14 112 Q 40 104 70 112 T 126 112" stroke="#0090ff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>';
+    } else if (b.a === "sword") {
+      g += seg(70, 6, 70, 92, 14, "#c9d1da") + seg(44, 96, 96, 96, 12, c) + seg(70, 102, 70, 122, 12, c) + ball(70, 128, 6, c);
+    } else if (b.a === "flower") {
+      g += seg(70, 124, 70, 62, 9, "#30a46c") + seg(70, 104, 48, 92, 10, "#30a46c") + seg(70, 96, 92, 84, 10, "#30a46c");
+      for (var i = 0; i < 6; i++) {
+        var a = i * Math.PI / 3, x = 70 + Math.cos(a) * 20, y = 42 + Math.sin(a) * 20;
+        g += seg(70 + Math.cos(a) * 8, 42 + Math.sin(a) * 8, x + Math.cos(a) * 6, y + Math.sin(a) * 6, 15, c);
+      }
+      g += ball(70, 42, 9, "#ffc53d");
+    } else if (b.a === "stethoscope") {
+      g += seg(48, 12, 62, 64, 9, c) + seg(92, 12, 78, 64, 9, c) + seg(62, 64, 70, 80, 9, c) + seg(78, 64, 70, 80, 9, c);
+      g += seg(70, 80, 72, 108, 9, c) + seg(72, 108, 96, 112, 9, c) + seg(96, 112, 104, 88, 9, c);
+      g += ball(48, 10, 6, c2) + ball(92, 10, 6, c2) + ball(106, 78, 12, "#c9d1da");
+    } else if (b.a === "bee") {
+      g += seg(36, 70, 98, 70, 34, "#ffc53d");
+      g += '<path d="M54 54 v32 M70 53 v34 M86 55 v30" stroke="#1a1d22" stroke-width="7" stroke-linecap="round"/>';
+      g += seg(62, 50, 50, 22, 18, "rgba(190,225,255,.85)") + seg(76, 50, 90, 22, 18, "rgba(190,225,255,.85)");
+      g += ball(108, 66, 13, "#ffc53d") + eye(112, 62) + seg(112, 54, 118, 40, 4, "#1a1d22") + seg(26, 70, 18, 70, 5, "#1a1d22");
+    } else {   // bear
+      g += ball(70, 84, 26, c) + seg(48, 74, 30, 60, 11, c) + seg(92, 74, 110, 60, 11, c);
+      g += seg(56, 104, 50, 122, 13, c) + seg(84, 104, 90, 122, 13, c);
+      g += ball(50, 24, 9, c) + ball(90, 24, 9, c) + ball(70, 40, 22, c) + ball(70, 48, 8, shade(c, 1.45));
+      g += eye(62, 36) + eye(78, 36) + '<circle cx="70" cy="46" r="3" fill="#1a1d22"/>';
+    }
+    var name = b.n.replace(/\s*\(.*\)|,.*$/g, "").replace(/^an? /, "");
+    return '<svg class="vj-balloon" viewBox="0 -8 140 140" role="img" aria-label="balloon ' + name + '">' +
+      '<title>balloon ' + name + '</title>' + g + '</svg>';
+  }
+  var balloonCss = false;
+  function ensureBalloonCss() {
+    if (balloonCss || typeof document === "undefined") return;
+    balloonCss = true;
+    var st = document.createElement("style");
+    st.textContent = ".vj-balloon{display:block;width:150px;max-width:100%;height:auto;margin:2px auto;overflow:visible;" +
+      "transform-origin:50% 90%;animation:vjBalloonIn .7s cubic-bezier(.2,1.6,.4,1) both,vjBalloonBob 3s ease-in-out .7s infinite}" +
+      "@keyframes vjBalloonIn{from{transform:scale(.15) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}" +
+      "@keyframes vjBalloonBob{50%{transform:translateY(-3px) rotate(1.5deg)}}" +
+      "@media (prefers-reduced-motion:reduce){.vj-balloon{animation:none}}";
+    document.head.appendChild(st);
+  }
   var BALLOON_TAGS = [
     "it's a little lopsided, but so is my sleep schedule.",
     "no animals were harmed. one balloon was dramatically popped.",
@@ -121,7 +212,9 @@
     if (!kind) return null;
     if (kind === "joke") { var j = fresh("joke", JOKES); return { parts: [j[0], j[1]], kind: kind }; }
     if (kind === "balloon") {
-      return { parts: ["*squeak* *squeeeak* *twist* *twist*...", "ta-da! one balloon masterpiece for you: " + fresh("balloon", BALLOONS) + ". " + pick(BALLOON_TAGS)], kind: kind };
+      var b = fresh("balloon", BALLOONS); ensureBalloonCss();
+      // art: a trusted SVG built above, shown in its own bubble after the text
+      return { parts: ["*squeak* *squeeeak* *twist* *twist*...", "ta-da! one balloon masterpiece for you: " + b.n + ". " + pick(BALLOON_TAGS)], art: drawBalloon(b), kind: kind };
     }
     if (kind === "fact") return { parts: ["fun fact: " + fresh("fact", FACTS)], kind: kind };
     if (kind === "coffee") return { parts: [fresh("coffee", COFFEE)], kind: kind };
@@ -215,5 +308,5 @@
     return null;
   }
 
-  window.VJFun = { reply: reply, chips: chips, greet: greet };
+  window.VJFun = { reply: reply, chips: chips, greet: greet, drawBalloon: drawBalloon, BALLOONS: BALLOONS };
 })();

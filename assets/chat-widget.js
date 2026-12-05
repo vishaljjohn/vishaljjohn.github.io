@@ -255,7 +255,7 @@
         rmTyping(); addBubble(esc(part).replace(/\n/g, '<br>'));
         hist.push({role:'assistant', content:part});
         if (parts.length){ addTyping(); setTimeout(next, 1500); }
-        else { busy = false; sendBtn.disabled = false; save(); if (fun.kind !== 'safety') showChips(); }
+        else { if (fun.art) addBubble(fun.art).classList.add('vjw-art'); busy = false; sendBtn.disabled = false; save(); if (fun.kind !== 'safety') showChips(); }
       };
       setTimeout(next, 650);
       return;
