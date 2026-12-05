@@ -12,7 +12,7 @@ const expect = {
   "tell me a joke": 'fun:joke', "make me a balloon animal": 'fun:balloon', "tell me a fun fact about you": 'fun:fact', "surprise me": 'fun',
   "would you really be a hibachi chef?": 'fun:hibachi',
   "tell me about your kids' book": /Brave Little Immune Team/, "where can i buy your kids' book?": /amazon\.com/,
-  "why did you write a children's book about the immune system?": /help kids/,
+  "why did you write a children's book about the immune system?": /teach it/,
   "what coding projects have you built?": /Test Simulator.*AnkiMedRef/, "tell me about your coffee shop dream": /coffee shop/,
   "what research have you done?": /Koschmann/, "how can i contact you?": /contact\.html/,
   "where have you made balloon animals for people?": /health fair/, "what papers have you published?": /6 publications/,

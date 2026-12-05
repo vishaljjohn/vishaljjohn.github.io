@@ -343,7 +343,7 @@
     { k: ['cookbook','recipe','cook','food','chef','thai','kitchen','bake','khao soi','curry'],
       a: "i love to cook! i started as a kid, making meals for my sister and me while our parents were at work. my <a href='" + P + "cookbook.html'>recipes</a> page has my go-to dishes, family recipes, and the Thai food i learned at a cooking class in Thailand: khao soi, pad thai, green curry, tom kha gai and mango sticky rice." },
     { k: ['why did you write','why write','why a kids','why a children','inspire'],
-      a: "Neel Patel and i wrote \"The Brave Little Immune Team\" to help kids ages 4-8 understand how their immune system works: tiny heroes (immune cells) team up to defend the body from germs. more on my <a href='" + P + "childrensbook.html'>Children's Book</a> page." },
+      a: "the best way i've found to really understand something is to teach it to someone who knows nothing about it yet. turning T-cells, B-cells and macrophages into characters with names and a mission made me learn how they work. Neel Patel and i also wanted to plant a seed of curiosity: if one kid asks \"wait, do i actually have those cells inside me?\", it did its job. more on my <a href='" + P + "childrensbook.html'>Children's Book</a> page." },
     { k: ['book','children','author','immune','amazon','neel'],
       a: "i co-wrote a kids' book with Neel Patel, \"The Brave Little Immune Team,\" for ages 4-8. you can get it on <a href='https://www.amazon.com/Brave-Little-Immune-Team/dp/B0GVC5R915' target='_blank' rel='noopener'>Amazon</a>, and there's more on my <a href='" + P + "childrensbook.html'>Children's Book</a> page." },
     { k: ['where have you made','where do you twist','where have you twisted','events','health fair'],
