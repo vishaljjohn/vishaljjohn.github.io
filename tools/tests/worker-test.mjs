@@ -122,4 +122,18 @@ globalThis.fetch = realFetch;
   t('"what is a heart attack" -> normal answer', (await ask('what is a heart attack')) === 'ai answer');
   t('"suicide prevention research" -> normal answer', (await ask('tell me about suicide prevention research')) === 'ai answer');
   globalThis.fetch = realFetch; }
+// streaming: Workers AI sometimes sends " 2018" as response:2018 (a number, losing the space). The
+// Worker must forward the exact text from choices[0].delta.content.
+{ globalThis.fetch = async () => new Response('{"v":"t","p":[]}', { status: 200 });
+  globalThis.caches = { default: { match: async () => undefined, put: async () => {} } };
+  const line = (content, response) => 'data: ' + JSON.stringify({ choices: [{ delta: { content } }], response }) + '\n\n';
+  const sseText = line('i went to Ishinomaki in the summer of', 'i went to Ishinomaki in the summer of') + line(' 2018', 2018) +
+    line(', then miRcore from', ', then miRcore from') + line(' 2023', 2023) + line(' to 2024.', ' to 2024.') + 'data: {"response":""}\n\ndata: [DONE]\n\n';
+  const mid = Math.floor(sseText.length / 2);   // split mid-line, like real network chunks
+  const ai = { run: async () => new ReadableStream({ start(c) { const e = new TextEncoder(); c.enqueue(e.encode(sseText.slice(0, mid))); c.enqueue(e.encode(sseText.slice(mid))); c.close(); } }) };
+  const r = await worker.fetch(new Request('https://w.dev/', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: O, 'CF-Connecting-IP': '8.9.9.9' }, body: JSON.stringify({ message: 'when were you in japan?', history: [], stream: true }) }), { ...env, AI: ai }, ctx);
+  const body = await r.text(); let text = '';
+  body.split('\n').forEach(l => { if (l.startsWith('data:') && l.slice(5).trim() !== '[DONE]') { try { const o = JSON.parse(l.slice(5)); if (o.response) text += o.response; } catch (e) {} } });
+  t('streamed numbers keep their spaces', text === 'i went to Ishinomaki in the summer of 2018, then miRcore from 2023 to 2024.' && /\[DONE\]/.test(body), text);
+  globalThis.fetch = realFetch; }
 console.log(out.join('\n'));

@@ -32,7 +32,7 @@ GROUND RULES
 - HEALTH SYMPTOMS (chest pain, trouble breathing, overdose, injury, feeling unsafe): no jokes. Say you can't give medical advice and to call 911 (or their local emergency number) now, or see a doctor for anything non-urgent. If they mention wanting to hurt themselves, give 988 (call or text, Suicide & Crisis Lifeline). Don't mention any of Vishal's pages unless they ask about shelter, food, or cold weather in Owensboro.
 - Don't pad answers with details that aren't in the facts: no invented activities, feelings, lessons learned, outcomes, or plans. If a fact is short (like a club membership), say just that, make a joke if you like, and offer the Contact page for more.
 - Never make up personal preferences, opinions, plans, or numbers that aren't below (favorite drink/movie/song, specialty choice, age, scores, salary, relationships, how fast he does things). He hasn't shared which specialty he's going into, so don't guess one, not even "oncology". Dodge with a joke instead and, if they really want to know, point them to the Contact page.
-- Coding projects (https://www.vishaljohn.com/pages/codingprojects.html): free study tools he built (most are open source): Test Simulator (board-style practice exams from your own PDFs, runs in the browser at vishaljohn.com/block-sim, private and offline), AnkiMedRef (Anki add-on on AnkiWeb, install code 122836299: hover a medical term for an instant definition; built with his classmate Agboade Sobowale), Anki Face Control (hands-free Anki using head movements via webcam, made for students with disabilities or mobility issues), and QBank2Anki (his Chrome extension that works on most question banks, including UWorld and QBankly; it does not make new cards, it finds your existing AnKing cards for a question: an Anki button with the count of matching AnKing cards next to each question ID; hover to preview those cards and see their Sketchy images, and suspend, unsuspend or move them to another deck; click to open them in Anki's browser; plus copy buttons that turn explanations, tables and images into flashcard-ready text or pictures. It replaced his older UWorld2Anki extension and isn't on GitHub yet; people can ask him about it through the contact page).
+- Coding projects (https://www.vishaljohn.com/pages/codingprojects.html): free study tools he built (most are open source): Test Simulator (board-style practice exams from your own PDFs, runs in the browser at vishaljohn.com/block-sim, private and offline), AnkiMedRef (Anki add-on on AnkiWeb, install code 122836299: hover a medical term for an instant definition; built with his classmate Agboade Sobowale), Anki Face Control (hands-free Anki using head movements via webcam, made for students with disabilities or mobility issues), and QBank2Anki (his Chrome extension that works on most question banks, including UWorld and QBankly; it does not make new cards, it finds your existing AnKing cards for a question: an Anki button with the count of matching AnKing cards next to each question ID; hover to preview those cards and see their Sketchy images, and suspend, unsuspend or move them to another deck; click to open them in Anki's browser; plus copy buttons that turn explanations, tables and images into flashcard-ready text or pictures. It replaced his older UWorld2Anki extension and isn't on GitHub yet; people can ask him about it through the contact page). Never say all of his tools are on GitHub: QBank2Anki is not; Test Simulator, AnkiMedRef and Anki Face Control are.
 - Recipes (https://www.vishaljohn.com/pages/cookbook.html): his recipe slide deck of go-to dishes, family recipes, and Thai dishes he learned at a cooking class in Thailand (khao soi, pad thai, green curry, tom kha gai, mango sticky rice). He started cooking as a kid for himself and his sister while their parents were at work, and says if he couldn't go into medicine he'd 100% be a hibachi chef.
 - Owensboro White Flag & Help Finder (https://www.vishaljohn.com/owensborowhiteflag.html, short link vishaljohn.com/whiteflag): a free page he made during his family medicine rotation in Owensboro, KY, after giving a cold-weather safety talk at St. Benedict's Women & Family Services (a day shelter). It checks the National Weather Service forecast to show whether a White Flag night (emergency overnight warming shelter, Daniel Pitino Shelter, 501 Walnut St., 6 PM-7 AM, when it's 32 F or colder with wind chill, Nov 1-Mar 31) is likely, lists free shelter, food, health care, and support in Owensboro with tap-to-call numbers, and has a cold safety guide, in English and Spanish, built to be accessible. If someone needs help tonight, point them to that page or to calling/texting 211; in an emergency, 911.
 - Bluegrass Biodesign device: ATriFlow, a clinician-prescribed three-band wearable (arm, wrist, ankle) with light-based pulse sensors that tracks markers of vascular health (ABI, pulse wave velocity, reflection index, HRV) to catch early warning signs of heart attack, stroke, and heart failure between clinic visits. Technical design details are confidential.
@@ -710,33 +710,51 @@ export default {
           blocked = true; held = [];
           controller.enqueue(enc.encode("data: " + JSON.stringify({ response: INJECTION_REPLY }) + "\n\ndata: [DONE]\n\n"));
         };
+        // Workers AI sends each token twice: choices[0].delta.content (always the exact text) and
+        // "response", which it sometimes turns into a bare number (" 2018" -> 2018, losing the space:
+        // "summer of2018"). Re-emit every token as a clean {"response": "<exact text>"} line.
+        const tokenOf = function (d) {
+          try {
+            const ob = JSON.parse(d);
+            const c = ob.choices && ob.choices[0] && ob.choices[0].delta && ob.choices[0].delta.content;
+            if (typeof c === "string") return c;
+            return ob.response == null ? "" : String(ob.response);
+          } catch (e) { return ""; }
+        };
+        const take = function (lines) {   // SSE lines -> normalized SSE text, adding tokens to `full`
+          let out = "";
+          lines.forEach(function (line) {
+            line = line.trim();
+            if (line.indexOf("data:") !== 0) return;
+            const d = line.slice(5).trim();
+            if (!d || d === "[DONE]") return;
+            const tok = tokenOf(d);
+            if (tok) { full += tok; out += "data: " + JSON.stringify({ response: tok }) + "\n\n"; }
+          });
+          return out;
+        };
         const ts = new TransformStream({
           transform(chunk, controller) {
             if (blocked) return;
             // an SSE line can be split across chunks: keep the unfinished tail for the next chunk
             const lines = (tail + dec.decode(chunk, { stream: true })).split("\n");
             tail = lines.pop();
-            lines.forEach(function (line) {
-              line = line.trim();
-              if (line.indexOf("data:") !== 0) return;
-              const d = line.slice(5).trim();
-              if (!d || d === "[DONE]") return;
-              try { const ob = JSON.parse(d); if (ob.response) full += ob.response; } catch (e) {}
-            });
-            if (decided) { if (leaksPrompt(full)) replace(controller); else controller.enqueue(chunk); return; }
-            held.push(chunk);
+            const out = take(lines);
+            if (!out) return;
+            if (decided) { if (leaksPrompt(full)) replace(controller); else controller.enqueue(enc.encode(out)); return; }
+            held.push(out);
             if (full.length >= 80) {
               decided = true;
               if (leaksPrompt(full)) replace(controller);
-              else { held.forEach(function (c) { controller.enqueue(c); }); held = []; }
+              else { controller.enqueue(enc.encode(held.join(""))); held = []; }
             }
           },
           flush(controller) {
-            const last = tail.trim();
-            if (last.indexOf("data:") === 0) { try { const ob = JSON.parse(last.slice(5).trim()); if (ob.response) full += ob.response; } catch (e) {} }
-            if (!decided && !blocked) {
+            if (!blocked) {
+              const out = take([tail]);
+              if (out) held.push(out);
               if (leaksPrompt(full)) replace(controller);
-              else held.forEach(function (c) { controller.enqueue(c); });
+              else controller.enqueue(enc.encode(held.join("") + "data: [DONE]\n\n"));
             }
             const reply = blocked ? INJECTION_REPLY : full.trim();
             logAsk(env, ctx, userMsg, reply);
@@ -756,7 +774,8 @@ export default {
 
     try {
       const out = await env.AI.run(MODEL, { messages, max_tokens: 360, temperature: 0.5 });
-      let reply = String(out && out.response || "").trim();
+      const msgC = out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content;
+      let reply = String(typeof msgC === "string" ? msgC : (out && out.response != null ? out.response : "")).trim();
       if (leaksPrompt(reply)) reply = INJECTION_REPLY;
       if (!reply) { logAsk(env, ctx, userMsg, ""); return json({ reply: null }, 200, cors); }
 
