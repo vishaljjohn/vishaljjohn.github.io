@@ -315,7 +315,7 @@
   var P = "/pages/";
   var KB = [
     { k: ['qbank2anki','qbank 2 anki','uworld2anki','qbank'],
-      a: "QBank2Anki is my Chrome extension for most question banks (UWorld, QBankly and more). it doesn't make new cards: it finds the AnKing cards you already have for each question, shows how many next to the question ID, lets you preview them (Sketchy images too), suspend, unsuspend or move them, and has copy buttons for explanations, tables and images. it isn't on GitHub yet, so ask me about it on my <a href='" + P + "contact.html'>Contact</a> page." },
+      a: "QBank2Anki is my Chrome extension for most question banks (UWorld and more). it doesn't make new cards: it finds the AnKing cards you already have for each question, shows how many next to the question ID, and lets you preview them (Sketchy images too), suspend, unsuspend or move them. it isn't on GitHub yet, so ask me about it on my <a href='" + P + "contact.html'>Contact</a> page." },
     { k: ['ankimedref','anki med ref','medref'],
       a: "AnkiMedRef is an Anki add-on i built with my classmate Agboade Sobowale: hover over a medical term on a card and get an instant definition. install code 122836299 on AnkiWeb; details on my <a href='" + P + "codingprojects.html'>Coding Projects</a> page." },
     { k: ['face control','facecontrol','hands free','hands-free','head movement'],
