@@ -127,12 +127,11 @@
           ]
         },
         {
-          "title": "AnkiMedRef, Co-Developer",
-          "org": "Anki add-on published on AnkiWeb (add-on code 122836299)",
-          "dates": "May 2026",
-          "note": "Built with a classmate.",
+          "title": "Owensboro White Flag & Help Finder, Creator",
+          "org": "Community web app, Owensboro, KY",
+          "dates": "Nov 2026",
           "bullets": [
-            "Shows an instant reference card when hovering over a medical term during Anki reviews, using built-in dictionaries and a 1.2-million-term offline database."
+            "Built during a family medicine rotation: uses the National Weather Service forecast to show whether the emergency warming shelter is likely open and lists free local shelter, food, and health resources, in English and Spanish, built to WCAG accessibility standards."
           ]
         },
         {
@@ -152,11 +151,12 @@
           ]
         },
         {
-          "title": "Owensboro White Flag & Help Finder, Creator",
-          "org": "Community web app, Owensboro, KY",
-          "dates": "Nov 2026",
+          "title": "AnkiMedRef, Co-Developer",
+          "org": "Anki add-on published on AnkiWeb (add-on code 122836299)",
+          "dates": "May 2026",
+          "note": "Built with a classmate.",
           "bullets": [
-            "Built during a family medicine rotation: uses the National Weather Service forecast to show whether the emergency warming shelter is likely open and lists free local shelter, food, and health resources, in English and Spanish, built to WCAG accessibility standards."
+            "Shows an instant reference card when hovering over a medical term during Anki reviews, using built-in dictionaries and a 1.2-million-term offline database."
           ]
         }
       ]
