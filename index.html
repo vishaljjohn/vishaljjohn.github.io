@@ -583,7 +583,7 @@
 
     <!-- Crawlable content for search engines & screen readers -->
     <div class="sr-only">
-        <h1>Vishal John — medical student, children's book author &amp; balloon animal artist</h1>
+        <h1>Vishal John: medical student, children's book author &amp; balloon animal artist</h1>
         <p>Vishal John is a third-year (M3) medical student at the University of Louisville School of Medicine, the author of the children's book "The Brave Little Immune Team," a balloon animal artist, and an aspiring coffee shop owner.</p>
         <p>He has researched pediatric brain cancer and liquid biopsy in the Koschmann Lab at the University of Michigan, led bioinformatics education at miRcore, and serves on the board of Rock Cancer.</p>
         <nav aria-label="Main">
@@ -605,7 +605,7 @@
         <div style="position:fixed;inset:0;z-index:9999;background:#fff;color:#222;overflow:auto;padding:48px 20px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;">
             <div style="max-width:640px;margin:0 auto;line-height:1.6;">
                 <h1 style="margin:0 0 8px;">Vishal John</h1>
-                <p style="color:#555;margin:0 0 20px;">M3 medical student at the University of Louisville School of Medicine — children's book author, balloon animal artist, and aspiring coffee shop owner.</p>
+                <p style="color:#555;margin:0 0 20px;">M3 medical student at the University of Louisville School of Medicine, children's book author, balloon animal artist, and aspiring coffee shop owner.</p>
                 <p style="margin:0 0 14px;">This homepage is interactive and works best with JavaScript on. In the meantime, here are the main pages:</p>
                 <ul style="line-height:2;">
                     <li><a href="pages/about.html">About me</a></li>
@@ -628,7 +628,7 @@
             <!-- Drop your video-call clip in as assets/call.mp4 and it will play here automatically -->
             <canvas id="feedBg" class="feed-bg" width="64" height="36" aria-hidden="true"></canvas>
             <video id="feed" class="feed" autoplay muted playsinline poster="images/Vishal%20John%20Headshot.jpg"></video>
-            <div class="placeholder-note">[ video placeholder — add clips to assets/videos/ ]</div>
+            <div class="placeholder-note">[ video placeholder: add clips to assets/videos/ ]</div>
         </div>
         <canvas class="ar-canvas" id="arCanvas"></canvas>
     </div>
@@ -693,7 +693,7 @@
         <div class="controls">
             <button type="button" class="ctrl pulse-hint" id="cFilters" aria-label="Filters and face effects"><i class="fas fa-magic"></i><span class="tip">Filters</span></button>
             <button type="button" class="ctrl" id="cReact" aria-label="Reactions"><i class="fas fa-smile"></i><span class="tip">React</span></button>
-            <button type="button" class="ctrl" id="cScreen" aria-label="Share screen — project tour"><i class="fas fa-desktop"></i><span class="tip">Share screen</span></button>
+            <button type="button" class="ctrl" id="cScreen" aria-label="Share screen: project tour"><i class="fas fa-desktop"></i><span class="tip">Share screen</span></button>
             <button type="button" class="ctrl" id="cCapture" aria-label="Take a photo of the call"><i class="fas fa-camera"></i><span class="tip">Capture</span></button>
             <button type="button" class="ctrl" id="cShare" aria-label="Share this site"><i class="fas fa-share-alt"></i><span class="tip">Share</span></button>
             <button type="button" class="ctrl leave" id="endCall" aria-label="End call and go to my classic site"><i class="fas fa-phone-slash"></i><span class="leave-label">End call</span></button>
@@ -769,7 +769,7 @@
             <div class="sheet-head"><h2>Filters &amp; face effects</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="fsec">Vibe</div>
             <div class="fgrid" id="vibeGrid"></div>
-            <div class="fsec" style="margin-top:18px;">Face filters <span style="font-weight:400;color:var(--muted);">— tap to toggle; they track your face</span></div>
+            <div class="fsec" style="margin-top:18px;">Face filters <span style="font-weight:400;color:var(--muted);">(tap to toggle; they track your face)</span></div>
             <div class="fgrid" id="stickerGrid"></div>
             <div id="arStatus"></div>
             <button type="button" class="fclear" id="clearFilters">Clear filters</button>
@@ -1574,7 +1574,7 @@
                     visionFileset = await visionMod.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/wasm');
                     faceLandmarker = await makeLandmarker();
                     setStatus('');
-                } catch (e) { arFailed = true; setStatus('face tracking unavailable — showing centered'); }
+                } catch (e) { arFailed = true; setStatus('face tracking unavailable, showing centered'); }
                 arLoading = false; startLoop();
             })();
         }
@@ -1984,13 +1984,13 @@
                     x.fillStyle = 'rgba(255,255,255,.92)'; x.fillText('vishaljohn.com', 16, H - 14);
                     flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go');
                     cv.toBlob(function (blob) {
-                        if (!blob) { alert('Could not capture — the video may still be loading.'); return; }
+                        if (!blob) { alert('Could not capture. The video may still be loading.'); return; }
                         var file = new File([blob], 'vishaljohn-call.png', { type: 'image/png' });
                         if (navigator.canShare && navigator.canShare({ files: [file] })) {
                             navigator.share({ files: [file], title: 'On a call with Vishal' }).catch(function (err) { if (!err || err.name !== 'AbortError') dl(blob); });
                         } else { dl(blob); }
                     }, 'image/png');
-                } catch (err) { alert('Could not capture — the video may still be loading.'); }
+                } catch (err) { alert('Could not capture. The video may still be loading.'); }
             });
         })();
 
@@ -2000,7 +2000,7 @@
             { delay: 700, type: 900, msg: greet + ", you made it. welcome to my little corner of the internet." },
             { delay: 400, type: 1100, msg: "i'm Vishal: an M3 med student at UofL, children's book author, balloon animal artist, and aspiring coffee shop owner." },
             { delay: 350, type: 900, msg: "ask me anything below, or pick a topic:", replies: true },
-            { delay: 500, type: 800, msg: "p.s. — prefer a normal website? just tap the red hang-up button below anytime." }
+            { delay: 500, type: 800, msg: "p.s. prefer a normal website? just tap the red hang-up button below anytime." }
         ];
         var si = 0;
         // The intro stops as soon as the visitor sends something, so it never

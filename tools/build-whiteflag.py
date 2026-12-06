@@ -208,7 +208,7 @@ JS_STRINGS = {
         "title": "Owensboro White Flag & Help Finder | Vishal John",
         "loading": "Checking tonight's forecast…",
         "red": "White Flag likely tonight",
-        "amber": "Borderline — check before 4 PM",
+        "amber": "Borderline. Check before 4 PM",
         "green": "White Flag not likely tonight",
         "season": "White Flag season runs November 1 through March 31.",
         "low": "Coldest tonight: feels like <strong>{t}°F</strong> around {time}.",

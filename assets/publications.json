@@ -1,6 +1,6 @@
 {
   "_instructions": {
-    "about": "Add your peer-reviewed publications here. The page renders this automatically — no HTML edits needed.",
+    "about": "Add your peer-reviewed publications here. The page renders this automatically, so no HTML edits are needed.",
     "fields": {
       "year": "Publication year (number, used for grouping)",
       "title": "Full paper title",
@@ -56,7 +56,7 @@
       "abstract": "H3K27M-mutant diffuse midline glioma (DMG) patients have no proven effective therapies. ONC201 is an imipridone compound with clinical activity in H3K27M-mutant DMG. This study investigates the integrated metabolic and epigenetic mechanisms underlying ONC201's clinical efficacy in this devastating pediatric brain cancer.",
       "role": "co-author",
       "highlight": false,
-      "plain": "A drug called ONC201 helps some children with an aggressive, hard-to-treat brain tumor. This study worked out how it helps — by simultaneously cutting off the tumor's energy supply and flipping the chemical switches that keep its cancer genes turned on.",
+      "plain": "A drug called ONC201 helps some children with an aggressive, hard-to-treat brain tumor. This study worked out how it helps: it cuts off the tumor's energy supply and flips the chemical switches that keep its cancer genes turned on.",
       "slug": "onc201-clinical-efficacy",
       "kid": "Some kids get a very serious brain tumor. A medicine called ONC201 helps some of them. We helped figure out how it works: it messes with the tumor's food supply and flips switches that the tumor needs to keep growing."
     },
@@ -68,10 +68,10 @@
       "year_detail": "Jan 2023, Vol 13, Article 1114762",
       "doi": "10.3389/fgene.2022.1114762",
       "url": "https://www.frontiersin.org/articles/10.3389/fgene.2022.1114762/full",
-      "abstract": "Malignant primary brain tumors are the most common cancer in children aged 0-14 years and the leading cause of cancer death in pediatric patients. This review covers minimally invasive liquid biopsy approaches — including circulating tumor DNA in CSF and plasma — as tools for diagnosis, monitoring, and treatment guidance in pediatric brain tumors.",
+      "abstract": "Malignant primary brain tumors are the most common cancer in children aged 0-14 years and the leading cause of cancer death in pediatric patients. This review covers minimally invasive liquid biopsy approaches, including circulating tumor DNA in CSF and plasma, as tools for diagnosis, monitoring, and treatment guidance in pediatric brain tumors.",
       "role": "co-first",
       "highlight": true,
-      "plain": "Brain tumors are the deadliest cancer in young children. This review explains how a simple fluid sample — spinal fluid or blood — can pick up tumor DNA, letting doctors diagnose and monitor these tumors without risky brain surgery.",
+      "plain": "Brain tumors are the deadliest cancer in young children. This review explains how a simple sample of spinal fluid or blood can pick up tumor DNA, letting doctors diagnose and monitor these tumors without risky brain surgery.",
       "slug": "liquid-biopsy-pediatric-brain-tumors",
       "kid": "Your brain is tucked safely inside your head, so brain tumors are hard to check on. But tumors leave tiny clues in your blood and in the water around your brain. This paper explains how doctors can look for those clues without a big operation."
     },
@@ -101,7 +101,7 @@
       "abstract": "First demonstrated feasibility of serial CSF collection for cf-tDNA tracking in a multi-site Phase 1 trial of ONC201 in H3K27M-mutant diffuse midline glioma. Change in H3K27M variant allele fraction over time correlated with progression-free survival, enabling differentiation of pseudo-progression from true tumor progression.",
       "role": "co-author",
       "highlight": false,
-      "plain": "By repeatedly sampling spinal fluid during treatment, the team tracked a tumor's DNA over time. Falling levels matched patients doing better — and helped tell true tumor growth apart from harmless, treatment-related swelling.",
+      "plain": "By repeatedly sampling spinal fluid during treatment, the team tracked a tumor's DNA over time. Falling levels matched patients doing better, and helped tell true tumor growth apart from harmless, treatment-related swelling.",
       "slug": "serial-h3k27m-tracking",
       "kid": "We checked a little bit of body fluid from kids with brain tumors again and again during treatment. When the tumor's clues went down, kids usually stayed healthier for longer. That helps doctors see how the medicine is doing."
     },
@@ -116,7 +116,7 @@
       "abstract": "Molecular markers are essential for cancer diagnosis, clinical trial enrollment, and intraoperative surgical decision-making. This work presents a proof-of-principle approach for sub-1-hour targeted variant detection using real-time DNA sequencers, demonstrating confirmation of a hotspot mutation from tumor tissue in approximately 52 minutes.",
       "role": "co-author",
       "highlight": false,
-      "plain": "Identifying a tumor's exact mutation normally takes hours. This proof-of-concept method reads the key mutation in about 52 minutes — potentially fast enough to guide decisions while the patient is still in the operating room.",
+      "plain": "Identifying a tumor's exact mutation normally takes hours. This proof-of-concept method reads the key mutation in about 52 minutes, which could be fast enough to guide decisions while the patient is still in the operating room.",
       "slug": "ultra-rapid-variant-detection",
       "kid": "Finding out exactly what kind of tumor someone has can take a long time. We tested a super fast way to do it in under an hour, so someday doctors could know while they are still in the operating room."
     }

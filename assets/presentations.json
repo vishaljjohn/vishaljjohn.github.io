@@ -1,6 +1,6 @@
 {
   "_instructions": {
-    "about": "Add your conference abstracts, posters, and talks here. The page renders this automatically — no HTML edits needed.",
+    "about": "Add your conference abstracts, posters, and talks here. The page renders this automatically, so no HTML edits are needed.",
     "fields": {
       "year": "Year of presentation (number, used for grouping)",
       "title": "Full title of the abstract or poster",
@@ -11,7 +11,7 @@
       "type": "One of: poster | abstract | talk",
       "highlight": "true = green left border (use for first-author or featured work)",
       "note": "Optional extra context, e.g. 'First-author poster presentation'",
-      "url": "Optional link to the abstract or poster PDF — omit the field if not available",
+      "url": "Optional link to the abstract or poster PDF; omit the field if not available",
       "doi": "Optional DOI if the abstract was published in a journal; shown on the CV"
     },
     "example": {
