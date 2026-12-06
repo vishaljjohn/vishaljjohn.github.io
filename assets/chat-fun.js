@@ -11,13 +11,17 @@
 
   function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
   // don't repeat the last few picks from a list
+  // (remembered across pages, so a visitor doesn't get the same balloon on every page)
   var recent = {};
+  try { recent = JSON.parse(localStorage.getItem("vjFunRecent")) || {}; } catch (e) { recent = {}; }
   function fresh(name, list) {
-    var seen = recent[name] || (recent[name] = []);
+    var seen = (recent[name] || (recent[name] = [])).filter(function (i) { return i < list.length; });
+    recent[name] = seen;
     var left = list.filter(function (x, i) { return seen.indexOf(i) < 0; });
     if (!left.length) { seen.length = 0; left = list; }
     var item = pick(left);
-    seen.push(list.indexOf(item)); if (seen.length > Math.min(6, list.length - 1)) seen.shift();
+    seen.push(list.indexOf(item)); if (seen.length > Math.min(Math.ceil(list.length * 0.6), list.length - 1)) seen.shift();
+    try { localStorage.setItem("vjFunRecent", JSON.stringify(recent)); } catch (e) { /* private mode: in-memory only */ }
     return item;
   }
 
@@ -42,89 +46,178 @@
     ["knock knock.\nwho's there?\nhipaa.\nhipaa who?", "sorry, i can't share that information."]
   ];
 
-  // Balloon animals: each name comes with a drawing ("art"), built from twisted-balloon segments
+  // Balloon animals: each name comes with its own drawing, built from shiny twisted-balloon pieces
   var BALLOONS = [
-    { n: "a wiener dog", a: "dog", long: 1 }, { n: "a giraffe with a slightly concerning neck", a: "giraffe" },
+    { n: "a dog, the classic", a: "dog" }, { n: "a giraffe with a slightly concerning neck", a: "giraffe" },
     { n: "a swan (it took four tries)", a: "swan" }, { n: "a sword, for your quests", a: "sword" },
     { n: "a flower, because you deserve nice things", a: "flower" }, { n: "a stethoscope (my specialty)", a: "stethoscope" },
-    { n: "a poodle with an attitude", a: "dog", puff: 1 }, { n: "a little bumblebee", a: "bee" },
-    { n: "a teddy bear", a: "bear" }, { n: "a dinosaur that is definitely a dog with a tail", a: "dog", dino: 1 }
+    { n: "a little bumblebee", a: "bee" }, { n: "a teddy bear", a: "bear" },
+    { n: "a bunny with very serious ears", a: "bunny" }, { n: "a mouse who is up past bedtime", a: "mouse" },
+    { n: "a monkey, the crowd favorite", a: "monkey" }, { n: "an elephant (never forgets, unlike me before exams)", a: "elephant" },
+    { n: "an octopus, eight legs if you squint", a: "octopus" }, { n: "a turtle, slow and steady", a: "turtle" },
+    { n: "a parrot on a perch", a: "parrot" }, { n: "a butterfly", a: "butterfly" },
+    { n: "a heart, because you made it this far", a: "heart" }
   ];
-  var COLORS = ["#e5484d", "#f76b15", "#ffc53d", "#30a46c", "#0090ff", "#8e4ec6", "#d6409f", "#12a594"];
+  var COLORS = ["#e5484d", "#f76b15", "#f5b800", "#30a46c", "#0090ff", "#8e4ec6", "#d6409f", "#12a594"];
 
-  function shade(hex, f) {   // darker (f < 1) or lighter (f > 1) version of a colour, for outlines
+  function shade(hex, f) {   // darker (f < 1) or lighter (f > 1) version of a colour
     var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) {
       return Math.max(0, Math.min(255, Math.round(f < 1 ? v * f : v + (255 - v) * (f - 1))));
     });
     return "rgb(" + c.join(",") + ")";
   }
-  // one twisted segment between two points: a long ellipse with a shine
-  function seg(x1, y1, x2, y2, w, col) {
+  var uid = 0, defs = {};
+  function grad(col, round) {   // shiny gradient for a colour: across the tube for segments, a sphere for balls
+    var id = "vjb" + uid + (round ? "r" : "l") + col.slice(1);
+    if (!defs[id]) defs[id] = round
+      ? '<radialGradient id="' + id + '" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="' + shade(col, 1.55) + '"/><stop offset=".45" stop-color="' + col + '"/><stop offset="1" stop-color="' + shade(col, 0.74) + '"/></radialGradient>'
+      : '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + shade(col, 1.4) + '"/><stop offset=".4" stop-color="' + col + '"/><stop offset="1" stop-color="' + shade(col, 0.74) + '"/></linearGradient>';
+    return "url(#" + id + ")";
+  }
+  function f1(v) { return Math.round(v * 10) / 10; }
+  // one twisted segment between two points: a long sausage with a shine
+  function seg(x1, y1, x2, y2, w, col, op) {
     var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy), ang = Math.atan2(dy, dx) * 180 / Math.PI;
-    var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2, rx = len / 2 + w * 0.32, ry = w / 2;
-    return '<g transform="translate(' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')">' +
-      '<ellipse rx="' + rx.toFixed(1) + '" ry="' + ry + '" fill="' + col + '" stroke="' + shade(col, 0.72) + '" stroke-width="1.5"/>' +
-      '<ellipse cx="' + (-rx * 0.3).toFixed(1) + '" cy="' + (-ry * 0.42).toFixed(1) + '" rx="' + (rx * 0.42).toFixed(1) + '" ry="' + (ry * 0.22).toFixed(1) + '" fill="#fff" opacity=".5"/></g>';
+    var rx = len / 2 + w * 0.3, ry = w / 2;
+    return '<g transform="translate(' + f1((x1 + x2) / 2) + ' ' + f1((y1 + y2) / 2) + ') rotate(' + f1(ang) + ')"' + (op ? ' opacity="' + op + '"' : "") + '>' +
+      '<ellipse rx="' + f1(rx) + '" ry="' + f1(ry) + '" fill="' + grad(col) + '" stroke="' + shade(col, 0.66) + '" stroke-width="1.3"/>' +
+      '<ellipse cx="' + f1(-rx * 0.12) + '" cy="' + f1(-ry * 0.45) + '" rx="' + f1(rx * 0.55) + '" ry="' + f1(Math.max(1, ry * 0.17)) + '" fill="#fff" opacity=".55"/></g>';
   }
   function ball(x, y, r, col) {
-    return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + col + '" stroke="' + shade(col, 0.72) + '" stroke-width="1.5"/>' +
-      '<ellipse cx="' + (x - r * 0.35) + '" cy="' + (y - r * 0.4) + '" rx="' + (r * 0.35) + '" ry="' + (r * 0.2) + '" fill="#fff" opacity=".5"/>';
+    return '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="' + r + '" fill="' + grad(col, 1) + '" stroke="' + shade(col, 0.66) + '" stroke-width="1.3"/>' +
+      '<ellipse cx="' + f1(x - r * 0.34) + '" cy="' + f1(y - r * 0.42) + '" rx="' + f1(r * 0.32) + '" ry="' + f1(r * 0.18) + '" fill="#fff" opacity=".6" transform="rotate(-25 ' + f1(x - r * 0.34) + ' ' + f1(y - r * 0.42) + ')"/>';
   }
-  function eye(x, y) { return '<circle cx="' + x + '" cy="' + y + '" r="2.6" fill="#1a1d22"/><circle cx="' + (x + 0.9) + '" cy="' + (y - 0.9) + '" r=".9" fill="#fff"/>'; }
+  // a bent balloon along a path (loops, tails, hearts)
+  function tube(d, w, col) {
+    return '<path d="' + d + '" fill="none" stroke="' + shade(col, 0.66) + '" stroke-width="' + (w + 2.6) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="#fff" stroke-width="' + f1(w * 0.22) + '" stroke-linecap="round" opacity=".5" transform="translate(' + f1(-w * 0.16) + ' ' + f1(-w * 0.2) + ')"/>';
+  }
+  function eye(x, y, r) { r = r || 2.6; return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#1a1d22"/><circle cx="' + f1(x + r * 0.35) + '" cy="' + f1(y - r * 0.35) + '" r="' + f1(r * 0.36) + '" fill="#fff"/>'; }
+  function dot(x, y, r, col) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + (col || "#1a1d22") + '"/>'; }
+  function smile(x, y, w) { return '<path d="M' + (x - w) + ' ' + y + ' q' + w + ' ' + f1(w * 0.8) + ' ' + (2 * w) + ' 0" stroke="#1a1d22" stroke-width="1.8" fill="none" stroke-linecap="round"/>'; }
+  function legs(xs, y1, y2, w, col) { return xs.map(function (x, i) { return seg(x[0], y1, x[1], y2, w, i % 2 ? col : shade2(col)); }).join(""); }
+  function shade2(col) { var m = shade(col, 0.86).match(/\d+/g); return "#" + m.map(function (v) { return ("0" + (+v).toString(16)).slice(-2); }).join(""); }
+
+  var DRAW = {
+    dog: function (c) {
+      return seg(40, 86, 26, 62, 10, c) + legs([[48, 46], [58, 60], [88, 86], [98, 100]], 92, 131, 11, c) +
+        seg(40, 86, 98, 84, 16, c) + seg(98, 80, 108, 54, 12, c) +
+        seg(108, 48, 98, 24, 10, shade2(c)) + seg(116, 48, 122, 24, 10, c) + seg(104, 54, 136, 58, 13, c) +
+        eye(118, 52) + dot(138, 58, 4);
+    },
+    giraffe: function (c) {
+      var g = seg(42, 88, 30, 106, 7, c) + legs([[48, 46], [58, 60], [80, 78], [90, 92]], 94, 130, 10, c) + seg(42, 90, 94, 88, 15, c) +
+        seg(92, 84, 110, 28, 12, c) + seg(108, 16, 104, 4, 6, c) + seg(114, 16, 118, 4, 6, c) + ball(104, 3, 3.5, shade2(c)) + ball(118, 3, 3.5, shade2(c)) +
+        seg(104, 24, 132, 30, 12, c);
+      [[58, 86, 4.5, 3], [76, 91, 4, 2.6], [99, 62, 3, 2.4], [104, 44, 2.6, 2]].forEach(function (p) {
+        g += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] + '" ry="' + p[3] + '" fill="' + shade(c, 0.6) + '" opacity=".7"/>';
+      });
+      return g + eye(116, 24);
+    },
+    swan: function () {
+      var w = "#f4f6f9";
+      return '<path d="M14 128 Q 40 120 70 128 T 146 128" stroke="#0090ff" stroke-width="3" fill="none" opacity=".4" stroke-linecap="round"/>' +
+        seg(44, 96, 24, 76, 13, w) + seg(36, 104, 112, 104, 28, w) + seg(52, 94, 92, 92, 14, "#e3e8ee") +
+        tube("M104 96 C 120 76, 92 62, 100 44 S 116 26, 110 24", 11, w) + seg(114, 25, 130, 30, 7, "#f76b15") + eye(108, 25, 2.3);
+    },
+    sword: function (c) {
+      return seg(80, 8, 80, 96, 14, "#c9d1da") + seg(52, 100, 108, 100, 12, c) + seg(80, 106, 80, 126, 12, shade2(c)) + ball(80, 133, 6.5, c);
+    },
+    flower: function (c) {
+      var g = seg(80, 134, 80, 66, 9, "#30a46c") + seg(80, 114, 56, 100, 11, "#30a46c") + seg(80, 104, 104, 92, 11, "#30a46c");
+      for (var i = 0; i < 6; i++) {
+        var a = i * Math.PI / 3 - Math.PI / 2;
+        g += seg(80 + Math.cos(a) * 9, 46 + Math.sin(a) * 9, 80 + Math.cos(a) * 30, 46 + Math.sin(a) * 30, 17, i % 2 ? c : shade2(c));
+      }
+      return g + ball(80, 46, 10, "#f5b800");
+    },
+    stethoscope: function (c, c2) {
+      return tube("M56 14 L 66 64 Q 80 92 94 64 L 104 14", 8, c) + tube("M80 84 L 80 112 Q 82 128 104 124 Q 118 120 116 104", 8, c) +
+        ball(56, 12, 6, c2) + ball(104, 12, 6, c2) + ball(116, 96, 13, "#c9d1da") + ball(116, 96, 6, "#e6ebf0");
+    },
+    bee: function () {
+      var y = "#f5b800", k = "#1a1d22";
+      return seg(66, 64, 50, 30, 20, "#bfe3ff", 0.85) + seg(80, 64, 98, 30, 20, "#bfe3ff", 0.85) + seg(30, 84, 22, 84, 5, k) +
+        seg(40, 84, 104, 84, 36, y) +
+        '<path d="M60 68 v32 M76 67 v34 M92 69 v30" stroke="' + k + '" stroke-width="7" stroke-linecap="round" opacity=".88"/>' +
+        seg(118, 70, 122, 52, 3, k) + seg(126, 72, 136, 56, 3, k) + ball(122, 50, 3.5, k) + ball(137, 54, 3.5, k) +
+        ball(120, 80, 14, y) + eye(124, 76) + smile(124, 84, 4);
+    },
+    bear: function (c) {
+      return seg(64, 110, 58, 130, 14, c) + seg(96, 110, 102, 130, 14, c) + seg(56, 84, 36, 70, 12, c) + seg(104, 84, 124, 70, 12, c) +
+        ball(80, 96, 27, c) + ball(80, 102, 14, "#ffe6c7") +
+        ball(60, 26, 10, c) + ball(100, 26, 10, c) + ball(80, 46, 23, c) + ball(80, 55, 9, "#ffe6c7") +
+        eye(71, 41) + eye(89, 41) + dot(80, 52, 3.4) + smile(80, 57, 3.5);
+    },
+    bunny: function (c) {
+      return ball(56, 112, 8, "#f4f6f9") + seg(72, 54, 62, 10, 13, c) + seg(90, 54, 100, 10, 13, shade2(c)) +
+        seg(71, 46, 65, 18, 5, "#ffb3c7") + seg(91, 46, 97, 18, 5, "#ffb3c7") +
+        ball(80, 104, 25, c) + ball(66, 128, 8, c) + ball(94, 128, 8, c) + ball(80, 66, 18, c) +
+        eye(73, 62) + eye(87, 62) + dot(80, 70, 3, "#ff6f91") + smile(80, 73, 3);
+    },
+    mouse: function (c) {
+      return tube("M48 110 C 28 112, 14 124, 26 132 S 40 120, 18 112", 3, shade2(c)) +
+        ball(100, 70, 14, c) + ball(100, 70, 8, "#ffb3c7") + ball(122, 74, 12, c) + ball(122, 74, 6.5, "#ffb3c7") +
+        seg(46, 106, 106, 104, 32, c) + seg(102, 96, 134, 104, 20, c) + seg(60, 120, 56, 130, 8, c) + seg(94, 120, 98, 130, 8, c) +
+        eye(116, 94) + dot(140, 105, 3.6, "#ff6f91") +
+        '<path d="M132 102 l14 -5 M132 106 l14 2" stroke="#1a1d22" stroke-width="1" opacity=".55"/>';
+    },
+    monkey: function (c) {
+      return tube("M92 98 C 120 106, 128 80, 116 74 S 102 82, 112 88", 6, c) +
+        seg(70, 64, 46, 80, 9, c) + seg(46, 80, 52, 104, 9, c) + seg(90, 64, 114, 52, 9, c) + seg(114, 52, 118, 28, 9, c) +
+        seg(74, 96, 64, 126, 10, c) + seg(86, 96, 96, 126, 10, c) + seg(80, 60, 80, 100, 22, c) +
+        ball(58, 40, 8, c) + ball(102, 40, 8, c) + ball(80, 38, 19, c) + ball(80, 45, 12, "#ffe0b8") +
+        ball(52, 106, 5, c) + ball(118, 26, 5, c) + eye(73, 36) + eye(87, 36) + smile(80, 48, 5);
+    },
+    elephant: function (c) {
+      return seg(44, 90, 32, 104, 4, c) + legs([[52, 52], [64, 64], [88, 88], [100, 100]], 98, 128, 14, c) +
+        seg(44, 90, 106, 90, 32, c) + seg(108, 58, 100, 96, 28, shade2(c)) + ball(116, 72, 20, c) +
+        tube("M128 80 Q 138 100, 130 118 Q 126 128, 140 126", 9, c) + eye(120, 66);
+    },
+    octopus: function (c) {
+      var g = "";
+      [[50, -1], [62, 1], [74, -1], [86, 1], [98, -1], [110, 1]].forEach(function (L) {
+        var x = L[0], s = L[1];
+        g += tube("M" + x + " 80 Q " + (x + s * 10) + " 100, " + (x - s * 4) + " 112 T " + (x + (x < 80 ? -8 : 8)) + " 130", 9, s > 0 ? c : shade2(c));
+      });
+      return g + seg(80, 30, 80, 82, 54, c) + eye(70, 58, 3.4) + eye(90, 58, 3.4) + smile(80, 68, 6) +
+        '<circle cx="62" cy="68" r="4" fill="#ff6f91" opacity=".35"/><circle cx="98" cy="68" r="4" fill="#ff6f91" opacity=".35"/>';
+    },
+    turtle: function (c, c2) {
+      return seg(42, 102, 30, 108, 7, c2) + legs([[52, 48], [66, 66], [94, 96], [108, 112]], 104, 124, 12, c2) +
+        seg(108, 100, 124, 88, 11, c2) + ball(128, 84, 11, c2) + eye(131, 81, 2.3) + smile(130, 88, 2.5) +
+        seg(46, 92, 114, 92, 40, c) +
+        '<path d="M66 76 l14 -6 14 6 v12 l-14 6 -14 -6z M50 90 l12 -4 M110 90 l-12 -4" stroke="' + shade(c, 0.6) + '" stroke-width="2.2" fill="' + shade(c, 1.25) + '" opacity=".8" stroke-linejoin="round"/>' +
+        seg(38, 106, 122, 106, 9, c2);
+    },
+    parrot: function (c, c2) {
+      return seg(88, 100, 104, 140, 10, c2) + seg(82, 100, 90, 142, 9, "#0090ff") + seg(30, 118, 130, 118, 8, "#a26a32") +
+        seg(80, 56, 86, 106, 26, c) + seg(90, 66, 98, 104, 14, c2) + ball(76, 44, 16, c) +
+        '<path d="M60 42 q -12 4 -6 16 q 4 -8 10 -8z" fill="#f5b800" stroke="#b58500" stroke-width="1.2"/>' +
+        '<circle cx="74" cy="40" r="5" fill="#fff"/>' + eye(74, 40, 2.4) +
+        seg(80, 116, 78, 122, 4, "#555") + seg(90, 116, 92, 122, 4, "#555");
+    },
+    butterfly: function (c, c2) {
+      return seg(76, 66, 38, 30, 38, c) + seg(84, 66, 122, 30, 38, shade2(c)) + seg(76, 82, 48, 112, 28, c2) + seg(84, 82, 112, 112, 28, shade2(c2)) +
+        ball(46, 36, 7, "#fff") + ball(114, 36, 7, "#fff") + seg(80, 40, 80, 112, 11, "#3a3f47") +
+        tube("M78 32 Q 70 18, 62 14", 2.5, "#3a3f47") + tube("M82 32 Q 90 18, 98 14", 2.5, "#3a3f47") +
+        ball(62, 14, 3.5, "#3a3f47") + ball(98, 14, 3.5, "#3a3f47") + ball(80, 34, 8, "#3a3f47") + eye(77, 33, 1.6) + eye(83, 33, 1.6);
+    },
+    heart: function (c) {
+      return tube("M80 126 C 30 96, 22 52, 46 34 C 64 22, 78 36, 80 50 C 82 36, 96 22, 114 34 C 138 52, 130 96, 80 126 Z", 14, c) + ball(80, 128, 5, c);
+    }
+  };
 
   function drawBalloon(b) {
-    var c = pick(COLORS), c2 = pick(COLORS.filter(function (x) { return x !== c; })), g = "";
-    if (b.a === "dog") {
-      var L = b.long ? 34 : 0;
-      g += seg(46 - L, 70, 74 + 18, 70, 16, c);                                 // tail end to chest
-      g += b.dino ? seg(46 - L, 66, 18 - L / 2, 44, 12, c) + seg(18 - L / 2, 44, 8 - L / 2, 30, 9, c) : seg(44 - L, 64, 34 - L, 46, 10, c);
-      g += seg(52 - L, 76, 50 - L, 104, 11, c) + seg(62 - L, 76, 64 - L, 104, 11, c);   // back legs
-      g += seg(86, 76, 84, 104, 11, c) + seg(96, 76, 98, 104, 11, c);              // front legs
-      g += seg(98, 62, 108, 40, 12, c);                                            // neck
-      g += seg(108, 40, 134, 44, 13, c);                                           // snout
-      g += seg(110, 36, 104, 16, 10, c) + seg(116, 36, 120, 15, 10, c);            // ears
-      if (b.puff) g += ball(36, 58, 9, c) + ball(51, 106, 7, c) + ball(63, 106, 7, c) + ball(85, 106, 7, c) + ball(99, 106, 7, c) + ball(104, 14, 7, c);
-      g += eye(118, 40) + '<circle cx="136" cy="44" r="4" fill="#1a1d22"/>';
-    } else if (b.a === "giraffe") {
-      g += seg(40, 78, 92, 78, 15, c) + seg(44, 84, 42, 116, 10, c) + seg(56, 84, 58, 116, 10, c) +
-           seg(78, 84, 76, 116, 10, c) + seg(90, 84, 92, 116, 10, c) + seg(38, 74, 28, 92, 7, c);
-      g += seg(90, 72, 104, 14, 12, c) + seg(104, 14, 126, 20, 12, c) + seg(104, 10, 100, 0, 7, c) + seg(110, 10, 112, 0, 7, c);
-      g += [[58, 75, 4.5, 3], [74, 80, 4, 2.6], [97, 50, 3, 2.4], [101, 32, 2.6, 2]].map(function (p) {   // giraffe spots
-        return '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] + '" ry="' + p[3] + '" fill="' + shade(c, 0.6) + '" opacity=".75"/>';
-      }).join("");
-      g += eye(110, 16);
-    } else if (b.a === "swan") {
-      g += seg(30, 86, 104, 86, 26, "#f4f6f9") + seg(40, 78, 22, 64, 12, "#f4f6f9");
-      g += seg(98, 80, 106, 50, 11, "#f4f6f9") + seg(106, 50, 94, 26, 11, "#f4f6f9") + seg(94, 26, 106, 16, 11, "#f4f6f9");
-      g += seg(110, 17, 126, 22, 7, "#f76b15") + eye(102, 17);
-      g += '<path d="M14 112 Q 40 104 70 112 T 126 112" stroke="#0090ff" stroke-width="3" fill="none" opacity=".45" stroke-linecap="round"/>';
-    } else if (b.a === "sword") {
-      g += seg(70, 6, 70, 92, 14, "#c9d1da") + seg(44, 96, 96, 96, 12, c) + seg(70, 102, 70, 122, 12, c) + ball(70, 128, 6, c);
-    } else if (b.a === "flower") {
-      g += seg(70, 124, 70, 62, 9, "#30a46c") + seg(70, 104, 48, 92, 10, "#30a46c") + seg(70, 96, 92, 84, 10, "#30a46c");
-      for (var i = 0; i < 6; i++) {
-        var a = i * Math.PI / 3, x = 70 + Math.cos(a) * 20, y = 42 + Math.sin(a) * 20;
-        g += seg(70 + Math.cos(a) * 8, 42 + Math.sin(a) * 8, x + Math.cos(a) * 6, y + Math.sin(a) * 6, 15, c);
-      }
-      g += ball(70, 42, 9, "#ffc53d");
-    } else if (b.a === "stethoscope") {
-      g += seg(48, 12, 62, 64, 9, c) + seg(92, 12, 78, 64, 9, c) + seg(62, 64, 70, 80, 9, c) + seg(78, 64, 70, 80, 9, c);
-      g += seg(70, 80, 72, 108, 9, c) + seg(72, 108, 96, 112, 9, c) + seg(96, 112, 104, 88, 9, c);
-      g += ball(48, 10, 6, c2) + ball(92, 10, 6, c2) + ball(106, 78, 12, "#c9d1da");
-    } else if (b.a === "bee") {
-      g += seg(36, 70, 98, 70, 34, "#ffc53d");
-      g += '<path d="M54 54 v32 M70 53 v34 M86 55 v30" stroke="#1a1d22" stroke-width="7" stroke-linecap="round"/>';
-      g += seg(62, 50, 50, 22, 18, "rgba(190,225,255,.85)") + seg(76, 50, 90, 22, 18, "rgba(190,225,255,.85)");
-      g += ball(108, 66, 13, "#ffc53d") + eye(112, 62) + seg(112, 54, 118, 40, 4, "#1a1d22") + seg(26, 70, 18, 70, 5, "#1a1d22");
-    } else {   // bear
-      g += ball(70, 84, 26, c) + seg(48, 74, 30, 60, 11, c) + seg(92, 74, 110, 60, 11, c);
-      g += seg(56, 104, 50, 122, 13, c) + seg(84, 104, 90, 122, 13, c);
-      g += ball(50, 24, 9, c) + ball(90, 24, 9, c) + ball(70, 40, 22, c) + ball(70, 48, 8, shade(c, 1.45));
-      g += eye(62, 36) + eye(78, 36) + '<circle cx="70" cy="46" r="3" fill="#1a1d22"/>';
-    }
+    var c = pick(COLORS), c2 = pick(COLORS.filter(function (x) { return x !== c; }));
+    uid++; defs = {};
+    var g = (DRAW[b.a] || DRAW.dog)(c, c2), d = "";
+    for (var k in defs) d += defs[k];
     var name = b.n.replace(/\s*\(.*\)|,.*$/g, "").replace(/^an? /, "");
-    return '<svg class="vj-balloon" viewBox="0 -8 140 140" role="img" aria-label="balloon ' + name + '">' +
-      '<title>balloon ' + name + '</title>' + g + '</svg>';
+    return '<svg class="vj-balloon" viewBox="0 -4 160 152" role="img" aria-label="balloon ' + name + '">' +
+      '<title>balloon ' + name + '</title><defs>' + d + '</defs>' +
+      '<ellipse cx="80" cy="138" rx="54" ry="5" fill="#000" opacity=".07"/>' + g + '</svg>';
   }
   var balloonCss = false;
   function ensureBalloonCss() {
