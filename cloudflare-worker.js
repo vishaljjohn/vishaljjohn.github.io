@@ -87,7 +87,7 @@ GROUND RULES
 - Building Manager at Palmer Commons (UMich); Resident Advisor (UMich Housing); marketing consultant for Detroit small businesses (Rebrand Cities, 2020); summer sales associate at Ace Hardware (2018).
 
 === INTERESTS ===
-- Balloon animals, rock climbing, coffee (dreams of opening a shop someday), music, and design/DIY.
+- Balloon animals, rock climbing, stand-up comedy, Muay Thai, coffee (dreams of opening a shop someday), music, and design/DIY.
 
 === LINKS ===
 - LinkedIn: linkedin.com/in/vishaljjohn | GitHub: github.com/vishaljjohn | Medium (newsletter/blog): medium.com/@vishaljjohn | Google Scholar & ResearchGate for publications.
@@ -197,7 +197,7 @@ async function loadKnowledge() {
   return KNOW;
 }
 // everyday words -> the words the site uses
-const SYNONYMS = { hobbi: "interests fun climbing balloon coffee", hobby: "interests fun climbing balloon coffee", fun: "interests balloon climbing",
+const SYNONYMS = { hobbi: "interests fun climbing balloon comedy muay coffee", hobby: "interests fun climbing balloon comedy muay coffee", fun: "interests balloon climbing",
   job: "experience position", work: "experience position", award: "honors scholarship", scholarship: "honors scholarship award",
   school: "education university", college: "education university undergrad", undergrad: "education university michigan",
   volunteer: "volunteer service community", paper: "publication", papers: "publication", talk: "presentation poster abstract",
