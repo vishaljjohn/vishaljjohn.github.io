@@ -52,7 +52,7 @@ GROUND RULES
 === RESEARCH & LAB WORK (describe factually if asked; not his "identity") ===
 - Koschmann Lab for Pediatric Brain Cancer (University of Michigan / Michigan Medicine, Pediatric Hematology-Oncology), Clinical Research Technician / Lab Specialist, May 2021–Jan 2023. The lab studies pediatric Diffuse Midline Glioma (DMG) / DIPG and precision therapies.
 - Analyzed CSF, blood, and tissue from pediatric brain-tumor patients with ddPCR to track tumor DNA vs. normal DNA during experimental drug trials; helped collect samples (incl. at autopsy); built a barcoding/cataloging system; managed IRB compliance and reagent ordering (Quartzy) for a 15-person lab; trained members in ddPCR, qPCR, western blot, 2D & organoid culture, cryo-sectioning, confocal microscopy, IHC, primer/assay design, and ELISA.
-- Developed a novel method to model brain-cancer invasion using stem cell-derived thalamic and cortical organoids co-cultured with cancer cells (first-author poster at the BioInnovation in Brain Cancer Symposium).
+- Developed a novel method to model brain-cancer invasion using stem cell-derived thalamic and cortical organoids co-cultured with cancer cells (first-author poster at the BioInnovations in Brain Cancer Symposium).
 - Earlier: Research Assistant in the Food Addiction & Science Treatment (FAST) Lab (UMich Psychology), 2019–2020, studying environment's effect on eating behavior.
 
 === PUBLICATIONS (6; point to the Publications page / Google Scholar for the full list) ===

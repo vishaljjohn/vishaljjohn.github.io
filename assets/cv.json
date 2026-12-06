@@ -70,7 +70,7 @@
           "dates": "Jul 2023 – May 2024",
           "bullets": [
             "Led the Citizen Scientist Sequencing Initiative, in which high school students sequence their own DNA and analyze variants of interest; presented this work at ASHG 2025.",
-            "Directed a small RNA-seq research pipeline on Alzheimer's disease and mentored students in R, Linux, cutadapt, bowtie, samtools, and DESeq.",
+            "Directed a small RNA sequencing (small RNA-seq) research pipeline on Alzheimer's disease and mentored students in R, Linux, cutadapt, bowtie, samtools, and DESeq.",
             "Wrote and secured grant funding and managed partner and vendor relationships."
           ]
         },
@@ -80,10 +80,10 @@
           "location": "Ann Arbor, MI",
           "dates": "May 2021 – Jan 2023",
           "bullets": [
-            "Quantified circulating tumor DNA in CSF, plasma, and tissue from pediatric brain tumor patients by ddPCR to track response during ONC201 clinical trials.",
-            "Developed a stem cell-derived thalamic and cortical organoid co-culture model of diffuse midline glioma invasion; presented as first author at the BioInnovation in Brain Cancer Symposium.",
+            "Quantified tumor DNA in CSF, plasma, and tissue from pediatric brain tumor patients using ddPCR to monitor treatment response in ONC201 clinical trials.",
+            "Developed a stem cell-derived thalamic and cortical organoid co-culture model of diffuse midline glioma invasion; presented as first author at the University of Michigan BioInnovations in Brain Cancer Symposium (2022).",
             "Coordinated autopsy tissue and biofluid collection and built a barcoded tracking system for the lab's biorepository.",
-            "Maintained IRB approval for human subjects studies and trained lab members in ddPCR, qPCR, western blot, organoid culture, cryosectioning, confocal microscopy, IHC, and ELISA."
+            "Managed IRB compliance for human subjects research and trained lab members in ddPCR, qPCR, western blot, organoid culture, cryosectioning, confocal microscopy, IHC, and ELISA."
           ]
         },
         {
@@ -93,7 +93,7 @@
           "dates": "Sep 2015 – May 2021",
           "bullets": [
             "Taught high school students computational biology (GEO2R, STRING, R); mentored 68 students to publish research abstracts.",
-            "Ran a 4-hour computational biology contest for 164 students from across the Midwest and California."
+            "Organized a four-hour computational biology contest for 164 students from across the Midwest and California."
           ]
         }
       ]
@@ -108,7 +108,7 @@
           "location": "Louisville, KY",
           "dates": "2025 – 2026",
           "bullets": [
-            "Identified an unmet clinical need through clinical observation and physician interviews, then designed, prototyped, and tested a device with an engineering team.",
+            "Identified an unmet clinical need through observation in the clinic and physician interviews, then designed, prototyped, and tested a wearable device with an engineering team.",
             "Completed customer discovery and business training through UofL's NSF I-Corps program."
           ]
         }
@@ -131,7 +131,7 @@
           "org": "Community web app, Owensboro, KY",
           "dates": "Nov 2026",
           "bullets": [
-            "Built during a family medicine rotation: uses the National Weather Service forecast to show whether the emergency warming shelter is likely open and lists free local shelter, food, and health resources, in English and Spanish, built to WCAG accessibility standards."
+            "Built a bilingual (English and Spanish) web app during a family medicine rotation that uses the National Weather Service forecast to show whether the emergency warming shelter is likely to open and lists free local shelter, food, and health resources; designed to meet WCAG 2.2 AA accessibility standards."
           ]
         },
         {
@@ -139,7 +139,7 @@
           "org": "Free open-source Anki add-on",
           "dates": "Sep 2026",
           "bullets": [
-            "Enables hands-free flashcard review through webcam head and face tracking, designed for students with disabilities or limited mobility."
+            "Built an Anki add-on that enables hands-free flashcard review through webcam-based head and face tracking, designed for students with disabilities or limited mobility."
           ]
         },
         {
@@ -154,9 +154,8 @@
           "title": "AnkiMedRef, Co-Developer",
           "org": "Anki add-on published on AnkiWeb (add-on code 122836299)",
           "dates": "May 2026",
-          "note": "Built with a classmate.",
           "bullets": [
-            "Shows an instant reference card when hovering over a medical term during Anki reviews, using built-in dictionaries and a 1.2-million-term offline database."
+            "Co-developed an Anki add-on that displays an instant reference card when the user hovers over a medical term during reviews, using built-in dictionaries and a 1.2-million-term offline database."
           ]
         }
       ]
@@ -174,7 +173,7 @@
       "type": "list",
       "items": [
         {
-          "text": "**John V**, Patel N. *The Brave Little Immune Team*. Children's book introducing the immune system to ages 4 to 8. 2025. Available on Amazon."
+          "text": "**John V**, Patel N. *The Brave Little Immune Team*. Children's book introducing the immune system to readers ages 4 to 8. 2025. Available on Amazon."
         }
       ]
     },
@@ -189,8 +188,8 @@
           "dates": "Feb 2022 – Present",
           "bullets": [
             "Serve on the board of a nonprofit offering free rock climbing to children and young adults with cancer.",
-            "Maintain the website for all of the organization's chapters and created its merchandise store.",
-            "Recruit volunteers for belaying and for administrative work such as marketing; helped grow the program to national coverage on NBC Nightly News and MLive.",
+            "Maintain the website for all of the organization's chapters; created its merchandise store.",
+            "Recruit volunteers for belaying and for administrative work such as marketing; helped the program earn national recognition, including features on NBC Nightly News and MLive.",
             "Helped launch the Louisville program in partnership with Norton Children's Cancer Institute."
           ]
         },
@@ -201,7 +200,7 @@
           "dates": "Jul 2025 – May 2026",
           "bullets": [
             "Co-led a three-person leadership team planning a semester of programming, including a Breast Cancer Awareness Month talk with a breast oncologist and a cancer survivorship panel with a GI oncologist, survivorship clinic staff, and patients.",
-            "Led the introductory meeting featuring an oncologist lecture, coordinating the speaker, room booking, catering, and outreach to first- and second-year students.",
+            "Organized the introductory meeting, featuring a lecture by an oncologist, and coordinated the speaker, room booking, catering, and outreach to first- and second-year students.",
             "Introduced members to oncology preceptorships and summer research opportunities, and digitized the member roster for the group's ASCO registration."
           ]
         },
@@ -245,7 +244,7 @@
           "location": "Louisville, KY",
           "dates": "2025",
           "bullets": [
-            "Supported a free screening fair (blood pressure, diabetes, vision) for Louisville's Asian Pacific community, entertaining children with balloon art so families could be screened."
+            "Volunteered at a free health screening fair (blood pressure, diabetes, and vision) for Louisville's Asian American and Pacific Islander community, entertaining children with balloon art so their families could complete screenings."
           ]
         },
         {
@@ -263,7 +262,7 @@
           "location": "Ann Arbor, MI",
           "dates": "Dec 2021 – May 2024",
           "bullets": [
-            "Served hot breakfasts, bagged lunches, and clothing to Ann Arbor's unhoused and food-insecure community."
+            "Served hot breakfasts and distributed bagged lunches and clothing to Ann Arbor's unhoused and food-insecure community."
           ]
         }
       ]
