@@ -144,7 +144,7 @@
         },
         {
           "title": "QBank2Anki, Developer",
-          "org": "Free Chrome extension",
+          "org": "Free open-source Chrome extension",
           "dates": "Jun 2026",
           "bullets": [
             "Built a Chrome extension that links questions on most question banks (UWorld and others) to their matching AnKing-tagged Anki cards through AnkiConnect, with a hover preview of those cards and their Sketchy images, and one-click suspend and deck changes."
