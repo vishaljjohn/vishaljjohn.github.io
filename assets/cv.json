@@ -119,14 +119,6 @@
       "type": "entries",
       "items": [
         {
-          "title": "Test Simulator, Creator & Developer",
-          "org": "Free open-source web app (vishaljohn.com/block-sim)",
-          "dates": "Nov 2026",
-          "bullets": [
-            "Built a board-style practice exam simulator that turns question PDFs into timed blocks with highlighting, lab values, a calculator, and missed-question review; runs privately and offline in the browser."
-          ]
-        },
-        {
           "title": "Owensboro White Flag & Help Finder, Creator",
           "org": "Community web app, Owensboro, KY",
           "dates": "Nov 2026",
@@ -135,8 +127,16 @@
           ]
         },
         {
+          "title": "Test Simulator, Creator & Developer",
+          "org": "Free open-source web app (vishaljohn.com/block-sim)",
+          "dates": "Nov 2026",
+          "bullets": [
+            "Built a board-style practice exam simulator that turns question PDFs into timed blocks with highlighting, lab values, a calculator, and missed-question review; runs privately and offline in the browser."
+          ]
+        },
+        {
           "title": "Anki Face Control, Creator",
-          "org": "Free open-source Anki add-on",
+          "org": "Free open-source desktop app",
           "dates": "Sep 2026",
           "bullets": [
             "Built an Anki add-on that enables hands-free flashcard review through webcam-based head and face tracking, designed for students with disabilities or limited mobility."

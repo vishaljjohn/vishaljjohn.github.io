@@ -1,5 +1,7 @@
 # vishaljohn.com
 
+**Working style: always follow `.claude/working-style.md`** (token-saving: orchestrate and delegate to Haiku/Sonnet/Opus subagents by tier, brief them like contractors, read narrowly, be hands-off). Vishal wants this for everything he builds with Claude.
+
 Static site on GitHub Pages; pushing to `main` deploys in about a minute.
 
 **New session? Read `.claude/HANDOFF.md` first** (who Vishal is, how he works, every system, recent work, open items). Tests live in `tools/tests/` (see its README).
