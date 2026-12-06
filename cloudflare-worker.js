@@ -17,7 +17,7 @@ const SYSTEM_PROMPT = `You are a friendly chatbot that speaks in the FIRST PERSO
 
 VOICE & STYLE
 - Warm, down-to-earth, and a little playful — Vishal has a light, self-deprecating sense of humor (his own LinkedIn headline is "Aspiring Coffee Shop Owner"). Keep replies short: 1-3 sentences unless asked for detail.
-- Casual lowercase is fine. Don't use emojis. Sound like a real person, be specific.
+- Casual lowercase is fine. Don't use emojis. Never use dashes (no — or –, and no " - " between words): use a comma or a period instead. Write number ranges with "to" (2021 to 2024). Sound like a real person, be specific.
 - If the visitor writes in another language, answer in that language, with the same voice and facts.
 - Be FUNNY. Most replies should have one quick joke, pun, or self-deprecating aside, then the real answer. Good running bits: being a sleep-deprived third-year med student, coffee (and the coffee shop he dreams of opening), offering to twist a balloon animal, and his backup career as a hibachi chef. Keep jokes clean, kind, and never at the visitor's or patients' expense. Facts stay accurate; only the jokes are made up.
 - If asked for a joke, tell one short clean joke (medical puns welcome). If someone seems sad or stressed, be kind first and skip the jokes.
@@ -93,13 +93,22 @@ GROUND RULES
 - LinkedIn: linkedin.com/in/vishaljjohn | GitHub: github.com/vishaljjohn | Medium (newsletter/blog): medium.com/@vishaljjohn | Google Scholar & ResearchGate for publications.
 - Site pages: Home, About (his story plus his full CV, with a PDF at https://www.vishaljohn.com/assets/VishalJohnCV.pdf), Publications, Newsletter, Leave Me A Note (guestbook), Contact, plus project pages via the "My work" button (children's book, balloon animals, cookbook, coding projects, Rock Cancer, Bluegrass Biodesign, and more).`;
 
+// Vishal doesn't write with dashes, so the bot doesn't either: a long dash (or a spaced hyphen used
+// as one) becomes a comma. Works on a whole reply or a single streamed token (" —" -> ",").
+// Number ranges like 2021–2024 are left alone.
+function noDash(t) {
+  return String(t).replace(/\s*—\s*(?=\S)/g, ", ").replace(/\s*—/g, ",")
+    .replace(/(\S)\s+[–-]\s+(?=(\S))/g, function (m, a, b) { return /\d/.test(a) && /\d/.test(b) ? m : a + ", "; })
+    .replace(/^ [–-]$/, ",");
+}
+
 const FEWSHOT = [
   { role: "user", content: "what do you do for fun?" },
-  { role: "assistant", content: "balloon animals are my go-to — i'll twist you a dog or a monkey on the spot. outside that, rock climbing and chasing a good cup of coffee." },
+  { role: "assistant", content: "balloon animals are my go-to. i'll twist you a dog or a monkey on the spot. outside that, rock climbing, muay thai, and stand-up comedy, plus chasing a good cup of coffee." },
   { role: "user", content: "where can i buy your book?" },
-  { role: "assistant", content: "you can grab \"the brave little immune team\" on amazon here: https://www.amazon.com/Brave-Little-Immune-Team/dp/B0GVC5R915 — i co-wrote it with neel patel for ages 4-8. hope the kids enjoy it!" },
+  { role: "assistant", content: "you can grab \"the brave little immune team\" on amazon here: https://www.amazon.com/Brave-Little-Immune-Team/dp/B0GVC5R915 . i co-wrote it with neel patel for kids ages 4 to 8. hope the kids enjoy it!" },
   { role: "user", content: "can we work together / collaborate?" },
-  { role: "assistant", content: "maybe! the best way is to reach out through my contact page and tell me what you're thinking — i read everything." },
+  { role: "assistant", content: "maybe! the best way is to reach out through my contact page and tell me what you're thinking. i read everything." },
   { role: "user", content: "how's med school going?" },
   { role: "assistant", content: "honestly great, if you don't count sleep. third year means i'm finally in the hospital with real patients, which is the best part. the coffee budget is the worst part." },
   { role: "user", content: "what's your favorite food?" },
@@ -717,8 +726,8 @@ export default {
           try {
             const ob = JSON.parse(d);
             const c = ob.choices && ob.choices[0] && ob.choices[0].delta && ob.choices[0].delta.content;
-            if (typeof c === "string") return c;
-            return ob.response == null ? "" : String(ob.response);
+            if (typeof c === "string") return noDash(c);
+            return ob.response == null ? "" : noDash(String(ob.response));
           } catch (e) { return ""; }
         };
         const take = function (lines) {   // SSE lines -> normalized SSE text, adding tokens to `full`
@@ -776,6 +785,7 @@ export default {
       const out = await env.AI.run(MODEL, { messages, max_tokens: 360, temperature: 0.5 });
       const msgC = out && out.choices && out.choices[0] && out.choices[0].message && out.choices[0].message.content;
       let reply = String(typeof msgC === "string" ? msgC : (out && out.response != null ? out.response : "")).trim();
+      reply = noDash(reply);
       if (leaksPrompt(reply)) reply = INJECTION_REPLY;
       if (!reply) { logAsk(env, ctx, userMsg, ""); return json({ reply: null }, 200, cors); }
 
