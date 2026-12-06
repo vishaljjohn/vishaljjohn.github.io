@@ -14,8 +14,9 @@
   // (remembered across pages, so a visitor doesn't get the same balloon on every page)
   var recent = {};
   try { recent = JSON.parse(localStorage.getItem("vjFunRecent")) || {}; } catch (e) { recent = {}; }
+  if (typeof recent !== "object" || Array.isArray(recent)) recent = {};
   function fresh(name, list) {
-    var seen = (recent[name] || (recent[name] = [])).filter(function (i) { return i < list.length; });
+    var seen = (Array.isArray(recent[name]) ? recent[name] : []).filter(function (i) { return i < list.length; });
     recent[name] = seen;
     var left = list.filter(function (x, i) { return seen.indexOf(i) < 0; });
     if (!left.length) { seen.length = 0; left = list; }
@@ -408,7 +409,7 @@
   var P = "/pages/";
   var KB = [
     { k: ['qbank2anki','qbank 2 anki','uworld2anki','qbank'],
-      a: "QBank2Anki is my Chrome extension for most question banks (UWorld and more). it doesn't make new cards: it finds the AnKing cards you already have for each question, shows how many next to the question ID, and lets you preview them (Sketchy images too), suspend, unsuspend or move them. it isn't on GitHub yet, so ask me about it on my <a href='" + P + "contact.html'>Contact</a> page." },
+      a: "QBank2Anki is my Chrome extension for most question banks (UWorld and more). it doesn't make new cards: it finds the AnKing cards you already have for each question, shows how many next to the question ID, and lets you preview them (Sketchy images too), suspend, unsuspend or move them. the code is free on <a href='https://github.com/vishaljjohn/QBank2Anki' target='_blank' rel='noopener'>GitHub</a>, and there's more on my <a href='" + P + "codingprojects.html#qbank2anki'>Coding Projects</a> page." },
     { k: ['ankimedref','anki med ref','medref'],
       a: "AnkiMedRef is an Anki add-on i built with my classmate Agboade Sobowale: hover over a medical term on a card and get an instant definition. install code 122836299 on AnkiWeb; details on my <a href='" + P + "codingprojects.html'>Coding Projects</a> page." },
     { k: ['face control','facecontrol','hands free','hands-free','head movement'],
@@ -448,11 +449,11 @@
     { k: ['get involved','volunteer with rock','help rock','donate','join rock','involved'],
       a: "Rock Cancer offers free adaptive climbing for young cancer survivors (ages 4-25), in Ann Arbor at Planet Rock and in Louisville at RockSport. to volunteer, donate or sign up a climber, start at my <a href='" + P + "rockcancer.html'>Rock Cancer</a> page." },
     { k: ['rock cancer','rockcancer','climb','belay'],
-      a: "Rock Cancer gives young cancer survivors (ages 4-25) free adaptive rock climbing. i'm on the leadership team: i built the website and merch store, helped launch the Louisville program with Norton Children's Cancer Institute, and belay. more on my <a href='" + P + "rockcancer.html'>Rock Cancer</a> page." },
+      a: "Rock Cancer gives young cancer survivors (ages 4-25) free adaptive rock climbing. i'm on the board: i built the website and merch store, helped launch the Louisville program with Norton Children's Cancer Institute, and belay. more on my <a href='" + P + "rockcancer.html'>Rock Cancer</a> page." },
     { k: ['help program','elder','hospital'],
       a: "i volunteered with the Hospital Elder Life Program (HELP) at Michigan Medicine from 2022 to 2024, helping older patients stay oriented, mobile and in good company, which helps prevent delirium. more on my <a href='" + P + "HELP.html'>HELP</a> page." },
     { k: ['breakfast','andrew','volunteer','service','community'],
-      a: "in Ann Arbor i served at Saint Andrew's Breakfast Program (2021-2024) and volunteered with the Hospital Elder Life Program; now i'm on the leadership team of Rock Cancer. see my <a href='" + P + "standrews.html'>Saint Andrew's</a> and <a href='" + P + "rockcancer.html'>Rock Cancer</a> pages." },
+      a: "in Ann Arbor i served at Saint Andrew's Breakfast Program (2021-2024) and volunteered with the Hospital Elder Life Program; now i'm on the board of Rock Cancer. see my <a href='" + P + "standrews.html'>Saint Andrew's</a> and <a href='" + P + "rockcancer.html'>Rock Cancer</a> pages." },
     { k: ['coding','code','program','tool','anki','extension','software','app','built','build'],
       a: "i build free study tools for med school: Test Simulator (board-style practice exams from your own PDFs), AnkiMedRef, Anki Face Control, and QBank2Anki. they're on my <a href='" + P + "codingprojects.html'>Coding Projects &amp; Tools</a> page." },
     { k: ['guestbook','guest book','sticky note','leave a note','leave you a note','sign your','pin a note','note'],

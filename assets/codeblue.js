@@ -75,13 +75,13 @@
   }
 
   function isField(el) {
-    return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable);
+    return el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
   }
 
   document.addEventListener("keydown", function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey || isField(e.target)) return;
     if (e.key === "Escape") { buffer = ""; return; }
-    if (e.key.length !== 1) return;
+    if (!e.key || e.key.length !== 1) return;   // autofill fires keydown events with no key
     buffer = (buffer + e.key.toLowerCase()).slice(-12);
     if (TRIGGER.test(buffer)) { buffer = ""; run(); }
   });

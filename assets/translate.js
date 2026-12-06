@@ -114,6 +114,8 @@
     }
     btn.addEventListener("click", function (e) { e.stopPropagation(); setOpen(menu.hidden); });
     document.addEventListener("click", function (e) { if (!menu.hidden && !wrap.contains(e.target)) setOpen(false); });
+    // Tabbing out of the menu closes it, so it never sits open over the page with focus elsewhere
+    wrap.addEventListener("focusout", function (e) { if (!menu.hidden && e.relatedTarget && !wrap.contains(e.relatedTarget)) setOpen(false); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && !menu.hidden) { setOpen(false); btn.focus(); }
     });

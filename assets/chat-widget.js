@@ -146,8 +146,9 @@
   (function restore(){
     try {
       var st = JSON.parse(sessionStorage.getItem(SAVE) || 'null');
-      if (st && st.msgs && st.msgs.length){
-        msgs = st.msgs; hist = st.hist || []; usedChips = st.used || []; greeted = true;
+      if (st && Array.isArray(st.msgs) && st.msgs.length){
+        msgs = st.msgs.filter(function(m){ return m && typeof m.h === 'string'; });
+        hist = Array.isArray(st.hist) ? st.hist : []; usedChips = Array.isArray(st.used) ? st.used : []; greeted = msgs.length > 0;
         msgs.forEach(function(m){ addBubble(m.h, m.me, true); });
       }
     } catch(e){}
@@ -278,7 +279,7 @@
   launch.addEventListener('click', function(){ panel.classList.contains('open') ? closePanel() : openPanel(); });
   panel.querySelector('.vjw-x').addEventListener('click', closePanel);
   sendBtn.addEventListener('click', function(){ send(field.value); });
-  field.addEventListener('keydown', function(e){ if (e.key === 'Enter'){ e.preventDefault(); send(field.value); } });
+  field.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); send(field.value); } });
   document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && panel.classList.contains('open')) closePanel(); });
 
   /* gentle one-time invite */
