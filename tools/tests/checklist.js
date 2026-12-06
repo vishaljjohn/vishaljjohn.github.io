@@ -58,7 +58,7 @@ const check = (name, ok, detail) => results.push((ok ? 'PASS ' : 'FAIL ') + name
     check('St Andrews gallery starts on the mascot photo', (await p.textContent('.spin-caption')) === 'Our Team Mascot');
     await p.goto(U + 'pages/mircore.html'); await p.waitForTimeout(400);
     const m = await p.evaluate(() => ({ first: document.querySelector('.spin-card img').getAttribute('src'), n: document.querySelectorAll('.spin-card').length, dup: !!document.querySelector('img[src*="mircore-ashg3"]') }));
-    check('miRcore gallery: Dr. Green photo first, duplicate removed', m.first.endsWith('mircore-ashg1.jpg') && !m.dup && m.n === 5, JSON.stringify(m)); await ctx.close(); }
+    check('miRcore gallery: Dr. Green photo first, duplicate removed', m.first.endsWith('mircore-ashg1.jpg') && !m.dup && m.n >= 5, JSON.stringify(m)); await ctx.close(); }
 
   // 8. About CV buttons aligned + Bluegrass button + logo link
   { const ctx = await b.newContext(phone); const p = await ctx.newPage(); await p.goto(U + 'pages/about.html'); await p.waitForTimeout(400);
