@@ -1,0 +1,17 @@
+{
+  "name": "Owensboro White Flag & Help Finder",
+  "short_name": "White Flag",
+  "description": "Is the White Flag shelter likely open tonight? Plus free help in Owensboro, KY.",
+  "start_url": "/owensborowhiteflag.html",
+  "scope": "/owensborowhiteflag",
+  "id": "/owensborowhiteflag.html",
+  "display": "standalone",
+  "background_color": "#f7f4ef",
+  "theme_color": "#1f2328",
+  "lang": "en",
+  "icons": [
+    { "src": "/assets/owensboro/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/owensboro/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/owensboro/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

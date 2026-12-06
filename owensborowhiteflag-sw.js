@@ -1,9 +1,9 @@
 /* Offline helper for owensborowhiteflag.html only (registered with scope "/owensborowhiteflag").
    Pages: network first, so people always get the newest version; the saved copy is used only
    when there's no signal. The weather forecast is never cached here (the page saves its own copy). */
-var CACHE = 'owb-v1';
+var CACHE = 'owb-v2';
 var PAGE = '/owensborowhiteflag.html';
-var CORE = [PAGE, '/images/owensboro/slides-cover.jpg', '/assets/owensboro/staying-warm-and-safe-slides.pdf', '/assets/favicon.svg'];
+var CORE = [PAGE, '/owensborowhiteflag.webmanifest', '/assets/owensboro/icon-192.png', '/assets/owensboro/apple-touch-icon.png', '/images/owensboro/slides-cover.jpg', '/assets/owensboro/staying-warm-and-safe-slides.pdf', '/assets/favicon.svg'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

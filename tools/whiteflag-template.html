@@ -33,7 +33,11 @@
 <meta name="theme-color" content="#1f2328">
 <meta name="format-detection" content="telephone=yes">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="assets/owensboro/apple-touch-icon.png">
+<link rel="manifest" href="owensborowhiteflag.webmanifest">
+<meta name="apple-mobile-web-app-title" content="White Flag">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <link rel="preconnect" href="https://api.weather.gov" crossorigin>
 <style>
 /* ---------- tokens ---------- */
@@ -140,6 +144,10 @@ html.big { zoom: 1.2; }
 .jump .first { background: #8f0e15; border-color: #8f0e15; }
 .jump .first:hover { background: #a8121b; }
 .jump :focus-visible { outline-color: #fff; }
+.install-help { margin-top: 14px; max-width: 58ch; padding: 14px 18px; border-radius: 14px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.22); color: #fff; font-size: 17px; line-height: 1.5; }
+.install-help p { margin: 0 0 8px; }
+.install-help b { color: #fff; }
+.install-help .install-note { margin: 0; color: var(--hero-muted); }
 
 /* ---------- sections ---------- */
 main { display: block; }
@@ -331,7 +339,7 @@ html:not(.js) .chips { display: none; }
   .ic { color: CanvasText; }
 }
 @media print {
-  .langbar, .helpbar, .jump, .chips, .status-actions, .skip, .toast { display: none !important; }
+  .langbar, .helpbar, .jump, .install-help, .chips, .status-actions, .skip, .toast { display: none !important; }
   body { padding: 0; background: #fff; color: #000; font-size: 13pt; }
   .hero { background: #fff; color: #000; border: 0; } .hero::before { display: none; } .hero h1, .hero-lede, .kicker { color: #000; }
   .card, .res, .fact, .tip, .danger, .status { box-shadow: none; break-inside: avoid; }
@@ -369,7 +377,14 @@ html:not(.js) .chips { display: none; }
         <a href="#cold">%%I:snow%%<span data-es="Seguridad en el frío">Cold safety</span></a>
         <a href="#slides">%%I:file%%<span data-es="Presentación">Slides</span></a>
         <button type="button" id="shareBtn" hidden>%%I:share%%<span data-es="Compartir">Share</span></button>
+        <button type="button" id="installBtn" aria-expanded="false" aria-controls="installHelp" hidden>%%I:install%%<span data-es="Agregar al teléfono">Add to phone</span></button>
       </nav>
+      <div class="install-help" id="installHelp" hidden>
+        <p data-os="ios" data-es="&lt;b&gt;iPhone o iPad:&lt;/b&gt; toca el botón Compartir (el cuadrado con una flecha hacia arriba). En Safari está abajo; en Chrome está arriba a la derecha. Luego baja y toca &lt;b&gt;Agregar a pantalla de inicio&lt;/b&gt;."><b>iPhone or iPad:</b> tap the Share button (the square with an arrow pointing up). In Safari it's at the bottom of the screen; in Chrome it's at the top right. Then scroll down and tap <b>Add to Home Screen</b>.</p>
+        <p data-os="android" data-es="&lt;b&gt;Android:&lt;/b&gt; toca el menú (los tres puntos) arriba a la derecha y luego &lt;b&gt;Agregar a la pantalla principal&lt;/b&gt; o &lt;b&gt;Instalar app&lt;/b&gt;."><b>Android:</b> tap the menu (the three dots) at the top right, then tap <b>Add to Home screen</b> or <b>Install app</b>.</p>
+        <p data-os="desktop" data-es="&lt;b&gt;Computadora:&lt;/b&gt; en Chrome o Edge, haz clic en el ícono de instalar al final de la barra de direcciones. En Safari de Mac, elige Archivo y luego Agregar al Dock."><b>Computer:</b> in Chrome or Edge, click the install icon at the right end of the address bar. In Safari on a Mac, choose File, then Add to Dock.</p>
+        <p class="install-note" data-es="Se abre como una app, y el último pronóstico que cargó se ve aunque no tengas señal.">It opens like an app, and the last forecast it loaded still shows when you have no signal.</p>
+      </div>
     </div>
   </section>
 
@@ -569,6 +584,27 @@ html:not(.js) .chips { display: none; }
       else { navigator.clipboard.writeText(url).then(function () { toast(STR[lang].copied); }, function () {}); }
     });
   }
+
+  /* ---------------- add to phone (install as an app) ---------------- */
+  (function () {
+    var btn = document.getElementById('installBtn'), help = document.getElementById('installHelp'), deferred = null;
+    var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    if (!btn || standalone) return;   // already opened from the home screen
+    var ua = navigator.userAgent;
+    var ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var os = ios ? 'ios' : /Android/i.test(ua) ? 'android' : 'desktop';
+    each(help.querySelectorAll('[data-os]'), function (p) { p.hidden = p.getAttribute('data-os') !== os; });
+    btn.hidden = false;
+    // Chrome, Edge and Samsung Internet on Android and computers can show their own install prompt
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; });
+    window.addEventListener('appinstalled', function () { btn.hidden = true; help.hidden = true; deferred = null; });
+    btn.addEventListener('click', function () {
+      if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; }, function () { deferred = null; }); return; }
+      var open = help.hidden;
+      help.hidden = !open; btn.setAttribute('aria-expanded', String(open));
+      if (open && help.scrollIntoView) help.scrollIntoView({ block: 'nearest' });
+    });
+  })();
 
   /* ---------------- White Flag forecast (National Weather Service) ---------------- */
   var LAT = 37.7719, LON = -87.1112;
