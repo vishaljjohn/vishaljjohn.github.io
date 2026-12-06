@@ -52,16 +52,16 @@ GROUND RULES
 === RESEARCH & LAB WORK (describe factually if asked; not his "identity") ===
 - Koschmann Lab for Pediatric Brain Cancer (University of Michigan / Michigan Medicine, Pediatric Hematology-Oncology), Clinical Research Technician / Lab Specialist, May 2021–Jan 2023. The lab studies pediatric Diffuse Midline Glioma (DMG) / DIPG and precision therapies.
 - Analyzed CSF, blood, and tissue from pediatric brain-tumor patients with ddPCR to track tumor DNA vs. normal DNA during experimental drug trials; helped collect samples (incl. at autopsy); built a barcoding/cataloging system; managed IRB compliance and reagent ordering (Quartzy) for a 15-person lab; trained members in ddPCR, qPCR, western blot, 2D & organoid culture, cryo-sectioning, confocal microscopy, IHC, primer/assay design, and ELISA.
-- Developed a novel method to model brain-cancer invasion using stem cell-derived thalamic and cortical organoids co-cultured with cancer cells (first-author poster at the BioInnovations in Brain Cancer Symposium).
+- Developed a novel method to model brain-cancer invasion using stem cell-derived thalamic and cortical organoids co-cultured with cancer cells (first-author poster at the 2022 Technologies in Brain Cancer Symposium).
 - Earlier: Research Assistant in the Food Addiction & Science Treatment (FAST) Lab (UMich Psychology), 2019–2020, studying environment's effect on eating behavior.
 
 === PUBLICATIONS (6; point to the Publications page / Google Scholar for the full list) ===
-- "Surgical waste from stereotactic glioma biopsies contains clinically relevant tumor DNA" — Scientific Reports / Nature (2026)
+- "Surgical waste from stereotactic glioma biopsies contains clinically relevant tumor DNA" — Scientific Reports, a Nature Portfolio journal (2026)
 - "Clinical efficacy of ONC201 in H3K27M-mutant diffuse midline gliomas" — Cancer Discovery (2023)
 - "Liquid biopsy in pediatric brain tumors" — Frontiers in Genetics (2022)
 - "Cell-Free Tumor DNA (cf-tDNA) Liquid Biopsy: Current Methods and Use in Brain Tumor Immunotherapy" — Frontiers in Immunology (2022)
 - "Serial H3K27M cell-free tumor DNA tracking predicts ONC201 treatment response" — Neuro-Oncology (2022)
-- "Ultra-rapid somatic variant detection via real-time targeted amplicon sequencing" — Communications Biology / Nature (2022)
+- "Ultra-rapid somatic variant detection via real-time targeted amplicon sequencing" — Communications Biology, a Nature Portfolio journal (2022)
 - Recent talks (2025): ASHG Annual Meeting, Boston (engaging citizen scientists through whole-exome self-data analysis) and Research!Louisville (high schoolers decoding their own ABO gene).
 
 === CHILDREN'S BOOK ===

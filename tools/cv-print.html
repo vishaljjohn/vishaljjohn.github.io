@@ -76,7 +76,7 @@
   ul.plain li { display: flex; justify-content: space-between; gap: 12pt; margin: 2pt 0; break-inside: avoid; }
 
   ol.cites { margin: 0; padding-left: 18pt; }
-  .cite-note { margin: 2pt 0 0; font-size: 9pt; font-style: italic; }
+  .cite-note { margin: 0 0 3pt; font-size: 9pt; font-style: italic; color: var(--soft); break-after: avoid; page-break-after: avoid; }
   ol.cites li { margin: 0 0 4pt; padding-left: 2pt; break-inside: avoid; page-break-inside: avoid; }
   ol.cites .doi { font-size: 9pt; color: var(--soft); white-space: nowrap; }
 
@@ -127,9 +127,9 @@
   }
   function doi(d) { return d ? ' <span class="doi">doi:<a href="https://doi.org/' + esc(d) + '">' + esc(d) + '</a></span>' : ''; }
   function pubs(data) {
-    return '<ol class="cites">' + data.map(function (p) {
+    return coFirstNote(data) + '<ol class="cites">' + data.map(function (p) {
       return '<li>' + fmt(shortAuthors(p.authors)) + '. ' + esc(p.title) + '. <em>' + esc(p.journal) + '</em>. ' + esc(p.year_detail || p.year) + '.' + doi(p.doi) + '</li>';
-    }).join('') + '</ol>' + coFirstNote(data);
+    }).join('') + '</ol>';
   }
   // a † after names marks co-first authors; say so under the list
   function coFirstNote(data) {

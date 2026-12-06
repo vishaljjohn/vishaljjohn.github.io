@@ -335,7 +335,7 @@
     { k: ['like i m 5','like im 5','like i am 5','like a 5','eli5','simple terms','simply'],
       a: "okay, kid version: some kids get a very serious tumor in their brain. doctors were testing a new medicine, and i helped check whether it was working by looking for tiny bits of the tumor in their spinal fluid and blood, kind of like finding crumbs to see if the cookie is shrinking. more on my <a href='" + P + "koschmannlab.html'>Koschmann Lab</a> page." },
     { k: ['organoid'],
-      a: "i developed a way to model how brain cancer invades, using mini-brains (thalamic and cortical organoids grown from stem cells) cultured with cancer cells. i presented it as a first-author poster at the BioInnovations in Brain Cancer Symposium. more on my <a href='" + P + "koschmannlab.html'>Koschmann Lab</a> page." },
+      a: "i developed a way to model how brain cancer invades, using mini-brains (thalamic and cortical organoids grown from stem cells) cultured with cancer cells. i presented it as a first-author poster at the 2022 Technologies in Brain Cancer Symposium. more on my <a href='" + P + "koschmannlab.html'>Koschmann Lab</a> page." },
     { k: ['publication','paper','published','scholar','citation'],
       a: "i've contributed to 6 publications, including Cancer Discovery (2023) and Scientific Reports (2026), mostly on tracking pediatric brain tumor DNA. see them all on my <a href='" + P + "publications.html'>Publications</a> page or <a href='https://scholar.google.com/citations?user=QXyjTGgAAAAJ' target='_blank' rel='noopener'>Google Scholar</a>." },
     { k: ['research','lab','koschmann','science','glioma','tumor','ddpcr'],
