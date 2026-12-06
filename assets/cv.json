@@ -64,6 +64,17 @@
       "type": "entries",
       "items": [
         {
+          "title": "Project Lead",
+          "org": "miRcore (501(c)(3) nonprofit)",
+          "location": "Ann Arbor, MI",
+          "dates": "Jul 2023 – May 2024",
+          "bullets": [
+            "Led the Citizen Scientist Sequencing Initiative, in which high school students sequence their own DNA and analyze variants of interest; presented this work at ASHG 2025.",
+            "Directed a small RNA-seq research pipeline on Alzheimer's disease and mentored students in R, Linux, cutadapt, bowtie, samtools, and DESeq.",
+            "Wrote and secured grant funding and managed partner and vendor relationships."
+          ]
+        },
+        {
           "title": "Clinical Research Technician",
           "org": "Koschmann Lab for Pediatric Brain Cancer, Michigan Medicine, Pediatric Hematology/Oncology",
           "location": "Ann Arbor, MI",
@@ -73,17 +84,6 @@
             "Developed a stem cell-derived thalamic and cortical organoid co-culture model of diffuse midline glioma invasion; presented as first author at the BioInnovation in Brain Cancer Symposium.",
             "Coordinated autopsy tissue and biofluid collection and built a barcoded tracking system for the lab's biorepository.",
             "Maintained IRB approval for human subjects studies and trained lab members in ddPCR, qPCR, western blot, organoid culture, cryosectioning, confocal microscopy, IHC, and ELISA."
-          ]
-        },
-        {
-          "title": "Project Lead",
-          "org": "miRcore (501(c)(3) nonprofit)",
-          "location": "Ann Arbor, MI",
-          "dates": "Jul 2023 – May 2024",
-          "bullets": [
-            "Led the Citizen Scientist Sequencing Initiative, in which high school students sequence their own DNA and analyze variants of interest; presented this work at ASHG 2025.",
-            "Directed a small RNA-seq research pipeline on Alzheimer's disease and mentored students in R, Linux, cutadapt, bowtie, samtools, and DESeq.",
-            "Wrote and secured grant funding and managed partner and vendor relationships."
           ]
         },
         {
