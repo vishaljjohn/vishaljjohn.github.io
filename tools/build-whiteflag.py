@@ -30,6 +30,19 @@ def maps(query):
     return "https://www.google.com/maps/search/?api=1&query=" + urllib.parse.quote_plus(query + ", Owensboro, KY")
 
 
+def directions(place, address):
+    """Directions link: Google Maps by default; the page swaps in Apple Maps on iPhone/iPad (data-apple)."""
+    g = "https://www.google.com/maps/dir/?api=1&destination=" + urllib.parse.quote_plus((html.unescape(address) if any(ch.isdigit() for ch in address) else place) + ", Owensboro, KY")
+    a = "https://maps.apple.com/?daddr=" + urllib.parse.quote_plus((html.unescape(address).replace("’", "'") if any(ch.isdigit() for ch in address) else place) + ", Owensboro, KY")
+    return f'href="{esc(g)}" data-apple="{esc(a)}"'
+
+
+def directions_btn(place, address, name_en, name_es, label=("Directions", "Cómo llegar")):
+    return (f'<a class="btn-ghost-link btn-dir" {directions(place, address)} target="_blank" rel="noopener" '
+            f'aria-label="{esc("Directions to " + name_en + " (opens your maps app)")}" data-es-aria="{esc("Cómo llegar a " + name_es + " (abre tu app de mapas)")}">'
+            f'{icon("nav")}{t(label[0], label[1])}</a>')
+
+
 def tel(num):
     d = "".join(ch for ch in num if ch.isdigit())
     if len(d) == 3:
@@ -48,6 +61,7 @@ ICONS = {
     "phone": '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
     "text": '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     "pin": '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    "nav": '<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
     "clock": '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
     "flag": '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
     "therm": '<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>',
@@ -198,6 +212,8 @@ def resource_card(cat, r):
                     f'{icon("text")}<span class="btxt">{t("Text", "Texto")} <span class="num">{r["sms"]}</span></span></a>')
     if r.get("nophone"):
         btns.append(t("No phone listed", "Sin teléfono", "span", "nophone"))
+    if r.get("a"):
+        btns.append(directions_btn(q, r["a"], plain(name_en), plain(name_es)))
     out.append('<div class="res-actions">' + "".join(btns) + "</div>")
     out.append("</article>")
     return "".join(out)
@@ -290,7 +306,7 @@ def build():
         ("pin", ("Where", "Dónde"),
          f'<p><strong>Daniel Pitino Shelter</strong><br>501 Walnut St., Owensboro</p>'
          f'<div class="fact-actions"><a class="btn-call" href="tel:+12706889000" aria-label="Call Daniel Pitino Shelter: 270-688-9000" data-es-aria="Llamar a Daniel Pitino Shelter: 270-688-9000">{icon("phone")}<span class="btxt"><span class="num">270-688-9000</span></span></a>'
-         f'<a class="btn-ghost-link" href="{esc(maps("Daniel Pitino Shelter, 501 Walnut St."))}" target="_blank" rel="noopener">{icon("pin")}{t("Directions to the shelter", "Cómo llegar al refugio")}{t(" (opens in a new tab)", " (se abre en otra pestaña)", "span", "sr")}</a></div>'),
+         f'{directions_btn("Daniel Pitino Shelter, 501 Walnut St.", "501 Walnut St.", "Daniel Pitino Shelter", "Daniel Pitino Shelter", ("Directions to the shelter", "Cómo llegar al refugio"))}</div>'),
         ("clock", ("When", "Cuándo"),
          t("<strong>6 PM to 7 AM</strong>, only on White Flag nights. Open to men, women, and children.",
            "<strong>De 6 p. m. a 7 a. m.</strong>, solo en noches de White Flag. Abierto para hombres, mujeres y niños.", "p")),

@@ -933,6 +933,10 @@ html:not(.js) .chips { display: none; }
   var nav = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
   setLang(saved || (nav.indexOf('es') === 0 ? 'es' : 'en'), false);
   if (window.Promise) load(false); else { last = { error: true }; drawStatus(); }
+  // Directions: open Apple Maps on iPhone/iPad (it hands off to the Maps app); Google Maps everywhere else
+  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+    Array.prototype.forEach.call(document.querySelectorAll('a[data-apple]'), function (a) { a.href = a.getAttribute('data-apple'); });
+  }
   // offline helper for this page only (see owensborowhiteflag-sw.js)
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () {
