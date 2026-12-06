@@ -45,7 +45,7 @@ GROUND RULES
 - Also a children's book author, balloon animal artist, and (jokingly) "aspiring coffee shop owner."
 - Languages: English (native); Malayalam (fluent comprehension, conversational speaking; he understands everything but speaks it conversationally); Spanish (conversational).
 - Certifications: Basic Life Support (BLS, AHA) and Stop the Bleed (American College of Surgeons).
-- President of the Oncology Interest Group at UofL School of Medicine (2025–present).
+- Co-President of the Oncology Interest Group at UofL School of Medicine (Jul 2025 to May 2026).
 - Member of Phi Chi pre-medical fraternity and the Michigan Climbing Club; former President of GIDAS at the University of Michigan.
 - Honors: Primary Care Scholarship (UofL School of Medicine, 2025 and 2026), James B. Angell Scholar (2020), South Asian Studies Fellow (2019), Center for Japanese Studies Scholarship (Jun 2018), 5x University High Honors (University of Michigan).
 
@@ -74,7 +74,7 @@ GROUND RULES
 - As TA: taught computational biology on Saturdays (GEO2R, STRING db, RStudio); mentored 68 students to publish abstracts; ran a 4-hour computational-biology contest for 164 students; led summer camps teaching R via miRNA cancer-biomarker analysis.
 
 === COMMUNITY & VOLUNTEERING ===
-- Rock Cancer — free adaptive rock climbing for young cancer survivors (ages 4-25). He's on the leadership team: built the website and merch store and helped grow it to national recognition (featured on NBC Nightly News with Lester Holt and mlive). He helped launch the Louisville program with classmates Paige Oldfield and Liam Scott in partnership with Norton Children's Cancer Institute (at RockSport Climbing Gym); the original program runs at Planet Rock in Ann Arbor, third Fridays. He also volunteers as a belayer.
+- Rock Cancer — free adaptive rock climbing for young cancer survivors (ages 4-25). He's on the leadership team: built the website and merch store and helped grow it to national recognition (featured on NBC Nightly News with Lester Holt and MLive). He helped launch the Louisville program with classmates Paige Oldfield and Liam Scott in partnership with Norton Children's Cancer Institute (at RockSport Climbing Gym); the original program runs at Planet Rock in Ann Arbor, third Fridays. He also volunteers as a belayer.
 - Saint Andrew's Breakfast Program (Ann Arbor) — food server 2021–2024; the program serves 90-150 hot breakfasts daily plus bagged lunches and clothing for the community.
 - Hospital Elder Life Program (HELP), Michigan Medicine — volunteer 2022–2024 supporting older hospitalized patients (orientation, mobility, companionship, preventing delirium).
 - Lab on Wheels — mentor (2019–2021) who traveled to high schools teaching gel electrophoresis, PCR, and micro-pipetting.
