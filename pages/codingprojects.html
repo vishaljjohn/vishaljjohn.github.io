@@ -510,17 +510,14 @@
             var a = e.target.closest && e.target.closest('[data-track]');
             if (a && navigator.sendBeacon) { try { navigator.sendBeacon(HIT + encodeURIComponent(a.getAttribute('data-track'))); } catch (x) {} }
         });
-        function fmt(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n); }
         fetch('../assets/tool-stats.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
             if (!d || !d.tools) return;
             Object.keys(d.tools).forEach(function (id) {
-                var t = d.tools[id], card = document.getElementById(id), title = card && card.querySelector('.tool-title'), bits = [];
-                if (!title) return;
-                if (t.uses >= 25) bits.push('<i class="fas fa-chart-line" aria-hidden="true"></i>' + fmt(t.uses) + (id === 'owensboro-white-flag' ? ' visits' : ' uses'));
-                if (t.downloads >= 10) bits.push('<i class="fas fa-download" aria-hidden="true"></i>' + fmt(t.downloads) + ' downloads');
-                if (t.stars >= 5) bits.push('<i class="fas fa-star" aria-hidden="true"></i>' + fmt(t.stars) + ' GitHub stars');
-                if (!bits.length) return;
-                var p = document.createElement('p'); p.className = 'tool-stats'; p.innerHTML = bits.join(' &nbsp;·&nbsp; ');
+                var t = d.tools[id], card = document.getElementById(id), title = card && card.querySelector('.tool-title');
+                if (!title || !t.label) return; // label is set by tools/fetch-tool-stats.py once a number is big enough
+                var p = document.createElement('p'); p.className = 'tool-stats';
+                p.innerHTML = '<i class="fas fa-chart-line" aria-hidden="true"></i>';
+                p.appendChild(document.createTextNode(t.label));
                 title.insertAdjacentElement('afterend', p);
             });
         }).catch(function () {});

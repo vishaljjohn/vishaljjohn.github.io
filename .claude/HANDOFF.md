@@ -80,7 +80,7 @@ Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLE
 ### Tool usage stats (Dec 7, 2026)
 - Clicks on tool links (`data-track` on `pages/codingprojects.html`) and White Flag visits, Directions and Call taps send an anonymous `sendBeacon` to the Worker's `POST /hit?k=<event>` (allowed events in `HIT_KEYS`, allowed origins only, one count per IP+event per 30 min, no IPs stored). Totals and per-month counts live in KV key `toolstats`; `GET /stats` returns them.
 - `tools/fetch-tool-stats.py` (daily in refresh-data.yml) writes `assets/tool-stats.json`: GitHub stars/forks, site counts, and, if the `TRAFFIC_TOKEN` Actions secret exists, GitHub unique views/clones accumulated in `assets/tool-traffic.json` (GitHub keeps only 14 days).
-- The page shows a stat under each tool title only past a threshold (25 uses, 10 downloads, 5 stars). Add stats to the CV once the numbers are meaningful.
+- Past a threshold (25 uses, 10 downloads, 5 stars) the script sets a `label` per tool: the Coding Projects page shows it under the tool name, and it is written as `"note": "Usage: …"` on the tool's entry in `assets/cv.json` (numbers rounded down, e.g. "1,200+"). When that changes, the daily job rebuilds the CV PDF and chat knowledge, so the site, CV and bot update themselves. Don't hand-edit those notes.
 
 ## 6. Open items
 

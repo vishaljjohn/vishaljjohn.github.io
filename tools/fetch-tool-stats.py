@@ -7,7 +7,9 @@ Sources:
   assets/tool-traffic.json to build a full history. Needs TRAFFIC_TOKEN (fine-grained, Administration: read);
   skipped without it.
 - Site click counters from the chat Worker's /stats endpoint (totals only, no personal data).
-The Coding Projects page reads tool-stats.json and shows a number only once it is big enough (see the page script).
+Each tool gets a "label" (e.g. "1,200+ sessions started · 40 GitHub downloads") once a number passes its threshold.
+The Coding Projects page shows that label under the tool name, and the same text is written as the "note" of the
+tool's entry in assets/cv.json, so the CV page, chat bot and (rebuilt by the daily job) CV PDF stay current.
 """
 import json, os, urllib.request
 
@@ -17,13 +19,58 @@ HIST = os.path.join(ROOT, "assets", "tool-traffic.json")
 WORKER = "https://vishal-chat.vishaljjohn.workers.dev/stats"
 OWNER = "vishaljjohn"
 # page card id -> GitHub repo (None = no separate repo) and the site click events that count as "uses"
+# cv = start of the tool's title in the CV; what = how its site count is worded
 TOOLS = {
-    "test-simulator": {"repo": "block-sim", "uses": ["ts:open"]},
-    "ankimedref": {"repo": "AnkiMedRef", "uses": ["amr:copy", "amr:ankiweb"]},
-    "anki-face-control": {"repo": "AnkiFaceControl", "uses": []},
-    "qbank2anki": {"repo": "QBank2Anki", "uses": []},
-    "owensboro-white-flag": {"repo": None, "uses": ["wf:view"]},
+    "test-simulator": {"repo": "block-sim", "uses": ["ts:open"], "cv": "Test Simulator", "what": "sessions started"},
+    "ankimedref": {"repo": "AnkiMedRef", "uses": ["amr:copy", "amr:ankiweb"], "cv": "AnkiMedRef", "what": "install clicks"},
+    "anki-face-control": {"repo": "AnkiFaceControl", "uses": [], "cv": "Anki Face Control", "what": ""},
+    "qbank2anki": {"repo": "QBank2Anki", "uses": [], "cv": "QBank2Anki", "what": ""},
+    "owensboro-white-flag": {"repo": None, "uses": ["wf:view"], "cv": "Owensboro White Flag", "what": "visits"},
 }
+MIN_USES, MIN_DOWNLOADS, MIN_STARS = 25, 10, 5
+CV = os.path.join(ROOT, "assets", "cv.json")
+
+
+def nice(n):
+    """Round down so the CV never overstates: 1234 -> '1,200+', 87 -> '80+', 12 -> '12'."""
+    if n < 20:
+        return str(n)
+    step = 10 if n < 100 else 50 if n < 1000 else 100 if n < 10000 else 1000
+    return f"{n // step * step:,}+"
+
+
+def label(t, what):
+    bits = []
+    if what and t.get("uses", 0) >= MIN_USES:
+        bits.append(f"{nice(t['uses'])} {what}")
+    if t.get("downloads", 0) >= MIN_DOWNLOADS:
+        bits.append(f"{nice(t['downloads'])} GitHub downloads")
+    if t.get("stars", 0) >= MIN_STARS:
+        bits.append(f"{nice(t['stars'])} GitHub stars")
+    return " · ".join(bits)
+
+
+def update_cv(out):
+    """Write each tool's label into its CV entry's note (removed again if it drops to nothing)."""
+    cv = load(CV, None)
+    if not cv:
+        return
+    before = json.dumps(cv)
+    for sec in cv.get("sections", []):
+        if sec.get("title") != "Software & Tools":
+            continue
+        for it in sec.get("items", []):
+            for tid, cfg in TOOLS.items():
+                if it.get("title", "").startswith(cfg["cv"]):
+                    lab = out["tools"][tid].get("label")
+                    if lab:
+                        it["note"] = "Usage: " + lab
+                    else:
+                        it.pop("note", None)
+    if json.dumps(cv) != before:
+        with open(CV, "w") as f:
+            f.write(json.dumps(cv, indent=2, ensure_ascii=False) + "\n")
+        print("updated CV usage notes")
 
 
 def get(url, token=None):
@@ -78,10 +125,16 @@ def main():
             if h:
                 t["github_views"] = sum(v["uniques"] for v in h["views"].values())
                 t["downloads"] = sum(v["uniques"] for v in h["clones"].values())
-                t["traffic_since"] = min(list(h["views"]) + list(h["clones"]) or [None]) if (h["views"] or h["clones"]) else None
+                days = list(h["views"]) + list(h["clones"])
+                if days:
+                    t["traffic_since"] = min(days)
         t["uses"] = sum(site.get(k, 0) for k in cfg["uses"]) if site is not None else prev.get("uses", 0)
+        lab = label(t, cfg["what"])
+        if lab:
+            t["label"] = lab
         out["tools"][tid] = t
 
+    update_cv(out)
     if hist:
         with open(HIST, "w") as f:
             json.dump(hist, f, indent=1, sort_keys=True)
