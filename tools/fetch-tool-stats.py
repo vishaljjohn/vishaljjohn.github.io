@@ -45,6 +45,8 @@ def label(t, what):
         bits.append(f"{nice(t['uses'])} {what}")
     # GitHub clones ("downloads") are kept in the JSON but not shown: most come from bots, CI and Claude sessions
     # (Dec 2026: 37 clones vs 5 page views), so they would overstate real use on the CV.
+    if t.get("release_downloads", 0) >= MIN_DOWNLOADS:
+        bits.append(f"{nice(t['release_downloads'])} downloads")
     if t.get("stars", 0) >= MIN_STARS:
         bits.append(f"{nice(t['stars'])} GitHub stars")
     return " · ".join(bits)
@@ -112,6 +114,13 @@ def main():
             except Exception as e:
                 print(repo, "repo info unavailable:", e)
                 t["stars"], t["forks"] = prev.get("stars", 0), prev.get("forks", 0)
+            try:  # real downloads: release zips (counted by GitHub, unlike clones)
+                rel = get(f"https://api.github.com/repos/{OWNER}/{repo}/releases?per_page=100", gh_token)
+                t["release_downloads"] = sum(x.get("download_count", 0) for r in rel for x in r.get("assets", []))
+            except Exception as e:
+                print(repo, "releases unavailable:", e)
+                if "release_downloads" in prev:
+                    t["release_downloads"] = prev["release_downloads"]
             if traffic_token:
                 h = hist.setdefault(repo, {"views": {}, "clones": {}})
                 for kind in ("views", "clones"):
