@@ -27,7 +27,7 @@
     <meta name="twitter:description" content="Essays by Vishal John on medicine, healthcare, and life as a medical student, from resident physician wellbeing to homelessness and city design.">
     <meta name="twitter:image" content="https://www.vishaljohn.com/assets/og/blog.jpg">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" referrerpolicy="no-referrer">
   
   <link rel="stylesheet" href="../assets/base.css">
     <style>
@@ -185,7 +185,8 @@
 
         // The saved copy is refreshed once a day, so a post published since then would be missing.
         // After the page shows it, quietly ask the live feed (via rss2json) for anything newer and add it.
-        function textOf(html) { const d = document.createElement('div'); d.innerHTML = html || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); }
+        // DOMParser makes an inert document: unlike innerHTML on a live div, scripts and onerror handlers in the feed never run
+        function textOf(html) { const d = new DOMParser().parseFromString(html || '', 'text/html'); return (d.body.textContent || '').replace(/\s+/g, ' ').trim(); }
         function firstImg(html) { const m = /<img[^>]+src="(https:[^"]+)"/.exec(html || ''); return m && m[1].indexOf('/_/stat') < 0 ? m[1] : ''; }
         async function addNewerPosts(saved) {
             try {

@@ -30,7 +30,7 @@
     <meta name="twitter:description" content="Vishal John is a third-year medical student at the University of Louisville who researches pediatric brain cancer, co-wrote a children's book, and volunteers in his community.">
     <meta name="twitter:image" content="https://www.vishaljohn.com/assets/og/home.jpg">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" referrerpolicy="no-referrer">
     <meta name="keywords" content="Vishal John, medicine, nonprofit, volunteer, Rock Cancer, miRcore">
 
     <link rel="stylesheet" href="assets/base.css">
@@ -270,7 +270,7 @@
         // escape track/artist names so titles with < or & can't break the list
         const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
         let loaded = false, shown = '';
-        const spUrl = t => t.url || 'https://open.spotify.com/search/' + encodeURIComponent((t.name + ' ' + (t.artist?.['#text'] || '')).trim());
+        const spUrl = t => /^https:\/\//.test(t.url || '') ? t.url : 'https://open.spotify.com/search/' + encodeURIComponent((t.name + ' ' + (t.artist?.['#text'] || '')).trim());
         function loadTracks() {
             fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=8', { cache: 'no-store' })   // see handleMusic in cloudflare-worker.js
                 .then(r => { if (!r.ok) throw new Error('music ' + r.status); return r.json(); })
