@@ -234,17 +234,17 @@
 
     <div class="spotify-section">
         <h2><i class="fab fa-spotify" style="color:#1DB954;"></i> What I'm Listening To</h2>
-        <p class="spotify-sub">My recent Spotify activity via Last.fm</p>
+        <p class="spotify-sub">My recent Spotify activity via ListenBrainz</p>
         <div class="spotify-layout">
-            <div class="spotify-widget"><a class="sp-now" id="spNow" href="https://www.last.fm/user/vishaljjohn" target="_blank" rel="noopener" hidden></a></div>
+            <div class="spotify-widget"><a class="sp-now" id="spNow" href="https://listenbrainz.org/user/vishaljjohn/" target="_blank" rel="noopener" hidden></a></div>
             <div class="spotify-tracks">
                 <h3>Recently Played</h3>
                 <ul class="track-list" id="track-list">
                     <li class="track-loading">Loading tracks...</li>
                 </ul>
                 <p class="sp-note">Samples from Apple Music</p>
-                <a class="spotify-open" href="https://www.last.fm/user/vishaljjohn" target="_blank" rel="noopener">
-                    <i class="fab fa-lastfm"></i> Last.fm Profile
+                <a class="spotify-open" href="https://listenbrainz.org/user/vishaljjohn/" target="_blank" rel="noopener">
+                    <i class="fas fa-headphones" aria-hidden="true"></i> ListenBrainz Profile
                 </a>
             </div>
         </div>
@@ -264,7 +264,7 @@
     <script src="assets/sp-preview.js"></script>
     <script>
 
-        // Last.fm recent tracks
+        // recent tracks (ListenBrainz, served by the chat Worker in Last.fm's JSON shape)
         const list = document.getElementById('track-list');
         const spNow = document.getElementById('spNow');
         // escape track/artist names so titles with < or & can't break the list
@@ -272,7 +272,7 @@
         let loaded = false, shown = '';
         const spUrl = t => 'https://open.spotify.com/search/' + encodeURIComponent((t.name + ' ' + (t.artist?.['#text'] || '')).trim());
         function loadTracks() {
-            fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=8')   // Last.fm via the chat Worker (ad blockers block audioscrobbler.com)
+            fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=8')   // see handleMusic in cloudflare-worker.js
                 .then(r => { if (!r.ok) throw new Error('music ' + r.status); return r.json(); })
                 .then(data => {
                     const raw = data.recenttracks?.track;
@@ -298,13 +298,13 @@
                     const t0 = tracks[0], artist = t0.artist?.['#text'] || '';
                     const art = (t0.image?.[3]?.['#text'] || t0.image?.[2]?.['#text'] || '');
                     spNow.href = spUrl(t0);
-                    spNow.innerHTML = (art && !/2a96cbd8b46e442fc41c2b86b821562f/.test(art) ? `<img src="${esc(art)}" alt="">` : '')
+                    spNow.innerHTML = (art && !/2a96cbd8b46e442fc41c2b86b821562f/.test(art) ? `<img src="${esc(art)}" alt="" onerror="this.remove()">` : '')
                         + `<span class="sp-now-text"><span class="sp-now-label">${t0['@attr']?.nowplaying === 'true' ? 'Now playing' : 'Last played'}</span>`
                         + `<span class="sp-now-name">${esc(t0.name)}</span><span class="sp-now-artist">${esc(artist)}</span></span>`;
                     spNow.hidden = false;
                 })
                 .catch(() => {
-                    // no data (Last.fm now needs a Pro account for this): hide the whole section instead of an error
+                    // no data (nothing scrobbled yet, or ListenBrainz is down): hide the whole section instead of an error
                     if (!loaded) { const sec = document.querySelector('.spotify-section'); if (sec) sec.hidden = true; }
                 });
         }

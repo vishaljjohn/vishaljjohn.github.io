@@ -641,6 +641,39 @@ async function handleContact(request, env, origin, cors, url, ctx) {
   return isForm ? thanks() : json({ ok: true }, 200, cors);
 }
 
+const LB_USER = "vishaljjohn";   // ListenBrainz username
+async function handleMusic(url, cors, ctx) {
+  const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "8", 10) || 8, 1), 10);
+  const user = url.searchParams.get("u") || LB_USER;
+  const cache = caches.default, key = new Request("https://music.cache/" + user + "/" + limit);
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
+  const base = "https://api.listenbrainz.org/1/user/" + encodeURIComponent(user);
+  const get = u => fetch(u, { headers: { "User-Agent": "vishaljohn.com music widget" } }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const [now, recent] = await Promise.all([get(base + "/playing-now"), get(base + "/listens?count=" + limit)]);
+  const toTrack = (l, playing) => {
+    const m = l.track_metadata || {}, map = m.mbid_mapping || {};
+    const art = map.caa_release_mbid ? "https://coverartarchive.org/release/" + map.caa_release_mbid + "/front-250" : "";
+    const t = { name: m.track_name || "", artist: { "#text": m.artist_name || "" }, image: [{ "#text": art }, { "#text": art }, { "#text": art }, { "#text": art }] };
+    if (playing) t["@attr"] = { nowplaying: "true" };
+    return t;
+  };
+  const tracks = [];
+  const np = now && now.payload && now.payload.listens && now.payload.listens[0];
+  if (np) tracks.push(toTrack(np, true));
+  for (const l of (recent && recent.payload && recent.payload.listens) || []) {
+    if (tracks.length >= limit) break;
+    const t = toTrack(l, false);
+    if (np && t.name === tracks[0].name && t.artist["#text"] === tracks[0].artist["#text"] && tracks.length === 1) continue;
+    tracks.push(t);
+  }
+  const ok = tracks.length > 0;
+  const res = new Response(JSON.stringify(ok ? { recenttracks: { track: tracks } } : { error: "no listens" }), {
+    status: ok ? 200 : 404, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=30" } });
+  ctx.waitUntil(cache.put(key, res.clone()));
+  return new Response(res.body, { status: res.status, headers: { ...Object.fromEntries(res.headers), ...cors } });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
@@ -658,18 +691,10 @@ export default {
       return json({ count: n }, 200, cors);
     }
 
-    // Recently played music (Last.fm), proxied so ad blockers that block audioscrobbler.com don't break the widget
-    if (request.method === "GET" && _url.pathname === "/music") {
-      const limit = Math.min(Math.max(parseInt(_url.searchParams.get("limit") || "8", 10) || 8, 1), 10);
-      const lf = "https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=vishaljjohn&api_key=83c5b48d3d1c6dcc0591b439664a3ed0&format=json&limit=" + limit;
-      try {
-        const r = await fetch(lf, { headers: { "User-Agent": "vishaljohn.com" }, cf: { cacheTtl: 30, cacheEverything: true } });
-        const body = await r.text();
-        return new Response(body, { status: r.status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=30" } });
-      } catch (e) {
-        return json({ error: "lastfm unavailable" }, 502, cors);
-      }
-    }
+    // Recently played music for the homepage widgets. Source: ListenBrainz (free, no key; it records Vishal's Spotify
+    // plays automatically). Last.fm's API needs a paid Pro account since Dec 2026. The reply keeps Last.fm's JSON shape
+    // ({recenttracks:{track:[{name, artist:{"#text"}, image:[{"#text"}], "@attr":{nowplaying}}]}}) so the pages didn't change.
+    if (request.method === "GET" && _url.pathname === "/music") return handleMusic(_url, cors, ctx);
 
     if (_url.pathname === "/hit" || _url.pathname === "/stats") return handleHit(request, env, origin, cors, _url, ctx);
     if (_url.pathname === "/scores") return handleScores(request, env, origin, cors);

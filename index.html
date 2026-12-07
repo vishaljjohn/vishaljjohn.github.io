@@ -554,7 +554,7 @@
         </div>
     </div>
 
-    <!-- Now playing (Last.fm) -->
+    <!-- Now playing (ListenBrainz via the chat Worker) -->
     <button type="button" class="nowplaying" id="nowPlaying" style="display:none;" aria-label="Recently played on Spotify">
         <span class="np-ico"><i class="fas fa-music"></i></span>
         <span class="np-text" id="npText"></span>
@@ -1874,14 +1874,14 @@
             if (reactBar.classList.contains('open') && !reactBar.contains(e.target) && !cReactBtn.contains(e.target)) reactBar.classList.remove('open');
         });
 
-        /* ---- Recently played (Last.fm -> Spotify) ---- */
+        /* ---- Recently played (ListenBrainz via the Worker /music -> Spotify links) ---- */
         (function () {
             var np = document.getElementById('nowPlaying'), npt = document.getElementById('npText');
             var panel = document.getElementById('spPanel'), list = document.getElementById('spList');
             function spUrl(name, artist) { return 'https://open.spotify.com/search/' + encodeURIComponent(((name || '') + ' ' + (artist || '')).trim()); }
             var shown = '';
             function load() {
-                fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=5')   // Last.fm via the chat Worker
+                fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=5')   // see handleMusic in cloudflare-worker.js
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
                         var tr = d && d.recenttracks && d.recenttracks.track;
@@ -1899,7 +1899,7 @@
                             if (/2a96cbd8b46e442fc41c2b86b821562f/.test(img)) img = '';   // Last.fm's blank star image
                             var li = document.createElement('li');
                             var a = document.createElement('a'); a.href = spUrl(t.name, artist); a.target = '_blank'; a.rel = 'noopener';
-                            if (img) { var im = document.createElement('img'); im.src = img; im.alt = ''; a.appendChild(im); }
+                            if (img) { var im = document.createElement('img'); im.src = img; im.alt = ''; im.onerror = function () { this.remove(); }; a.appendChild(im); }
                             else { var no = document.createElement('span'); no.className = 'sp-noart'; no.innerHTML = '<i class="fas fa-music"></i>'; a.appendChild(no); }
                             var meta = document.createElement('span'); meta.className = 'sp-meta';
                             var nm = document.createElement('span'); nm.className = 'sp-name'; nm.textContent = t.name;
