@@ -9,3 +9,4 @@ __pycache__/
 *.pyc
 new-papers.dois
 *.json.tmp
+.claude/worktrees/
