@@ -430,13 +430,24 @@ async function gbLooksBad(env, text) {
     return /^\s*no\b/i.test(String(out && out.response || ""));
   } catch (e) { return false; } // Vishal still approves every note
 }
-function gbIsAdmin(env, key) { return !!(env.ASK_LOG_KEY && key && String(key) === env.ASK_LOG_KEY); }
+// Constant-time string compare (hash both sides, then compare every byte), so response timing
+// doesn't reveal how much of a guessed key or signature was right.
+async function safeEqual(a, b) {
+  const enc = new TextEncoder();
+  const [x, y] = await Promise.all([crypto.subtle.digest("SHA-256", enc.encode(String(a))), crypto.subtle.digest("SHA-256", enc.encode(String(b)))]);
+  const u = new Uint8Array(x), v = new Uint8Array(y);
+  let d = 0;
+  for (let i = 0; i < u.length; i++) d |= u[i] ^ v[i];
+  return d === 0;
+}
+async function gbIsAdmin(env, key) { return !!(env.ASK_LOG_KEY && key && await safeEqual(key, env.ASK_LOG_KEY)); }
 // Lock out key guessing: 10 wrong moderation keys from one address in 15 minutes -> wait
 async function gbAdminCheck(env, request, key) {
+  if (!key) return "bad";   // nothing was guessed: don't spend a KV write on it
   const failKey = "gb_fail:" + (request.headers.get("CF-Connecting-IP") || "unknown");
   const fails = parseInt((await env.VISITS.get(failKey)) || "0", 10);
   if (fails >= 10) return "locked";
-  if (gbIsAdmin(env, key)) return "ok";
+  if (await gbIsAdmin(env, key)) return "ok";
   await env.VISITS.put(failKey, String(fails + 1), { expirationTtl: 900 });
   return "bad";
 }
@@ -485,9 +496,9 @@ async function handleGuestbook(request, env, origin, cors, url) {
     let notes = await load("gb_notes"), pending = await load("gb_pending");
     const mine = function (n) { return n.id === id && n.k && n.k === k; };
     if (!notes.some(mine) && !pending.some(mine)) return json({ error: "You can only delete your own note." }, 403, cors);
-    notes = notes.filter(function (n) { return !mine(n); }); pending = pending.filter(function (n) { return !mine(n); });
-    await env.VISITS.put("gb_notes", JSON.stringify(notes));
-    await env.VISITS.put("gb_pending", JSON.stringify(pending));
+    const inNotes = notes.some(mine);   // write only the list that changed (KV free tier: 1,000 writes a day)
+    if (inNotes) { notes = notes.filter(function (n) { return !mine(n); }); await env.VISITS.put("gb_notes", JSON.stringify(notes)); }
+    else { pending = pending.filter(function (n) { return !mine(n); }); await env.VISITS.put("gb_pending", JSON.stringify(pending)); }
     return json({ ok: true, notes: gbPublic(notes) }, 200, cors);
   }
 
@@ -497,6 +508,7 @@ async function handleGuestbook(request, env, origin, cors, url) {
     if (st !== "ok") return gbDenied(st, cors);
     const id = String(body.id || ""), action = String(body.action || "");
     let notes = await load("gb_notes"), pending = await load("gb_pending");
+    const before = [notes.length, pending.length];
     const note = pending.find(function (n) { return n.id === id; });
     if (action === "approve" && note) {
       pending = pending.filter(function (n) { return n.id !== id; });
@@ -509,8 +521,9 @@ async function handleGuestbook(request, env, origin, cors, url) {
       notes = notes.filter(function (n) { return n.id !== id; });
     } else return json({ error: "unknown note or action" }, 400, cors);
     notes.length = Math.min(notes.length, GB_MAX_NOTES);
-    await env.VISITS.put("gb_notes", JSON.stringify(notes));
-    await env.VISITS.put("gb_pending", JSON.stringify(pending));
+    // write only what changed (approving changes both lists; reject/delete usually just one)
+    if (action === "approve" || action === "approve_all" || notes.length !== before[0]) await env.VISITS.put("gb_notes", JSON.stringify(notes));
+    if (pending.length !== before[1]) await env.VISITS.put("gb_pending", JSON.stringify(pending));
     return json({ api: GB_API, notes: gbPublic(notes), pending: gbPublic(pending) }, 200, cors);
   }
 
@@ -563,7 +576,7 @@ function ctZeroBits(bytes) {
 async function ctCheckChallenge(env, c, nonce) {
   const parts = String(c || "").split(".");
   if (parts.length !== 3 || !/^\d+$/.test(parts[0])) return "bad";
-  if ((await ctHmac(env, parts[0] + "." + parts[1])) !== parts[2]) return "bad";
+  if (!(await safeEqual(await ctHmac(env, parts[0] + "." + parts[1]), parts[2]))) return "bad";
   const age = Date.now() - Number(parts[0]);
   if (age > 6 * 3600 * 1000 || age < -60000) return "bad";
   const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(c + ":" + String(nonce))));
@@ -634,7 +647,13 @@ async function handleContact(request, env, origin, cors, url, ctx) {
   console.log("contact message:", msg.v, msg.e);   // visible with `wrangler tail`
 
   const msgs = await load();
-  msgs.unshift(msg); msgs.length = Math.min(msgs.length, 300);
+  msgs.unshift(msg);
+  // over 300: drop the oldest spam/forged ones first, so a flood of junk can't push real messages out
+  while (msgs.length > 300) {
+    let i = msgs.length - 1;
+    while (i >= 0 && msgs[i].v !== "spam" && msgs[i].v !== "bad") i--;
+    msgs.splice(i >= 0 ? i : msgs.length - 1, 1);
+  }
   await env.VISITS.put(ipKey, String(recent + 1), { expirationTtl: 60 });
   await env.VISITS.put(dayKey, String(today + 1), { expirationTtl: 86400 });
   await env.VISITS.put("contact_inbox", JSON.stringify(msgs));
@@ -718,13 +737,21 @@ export default {
     const cors = corsHeaders(origin);
 
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
+    // nothing the site sends is anywhere near this; refuse huge bodies before parsing them
+    if (request.method === "POST" && parseInt(request.headers.get("Content-Length") || "0", 10) > 65536) return json({ error: "too large" }, 413, cors);
 
     // ---- Visitor counter (all-time) via KV binding "VISITS" ----
     const _url = new URL(request.url);
     if (request.method === "GET" && _url.pathname === "/count") {
-      if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, cors);
+      // every count is a KV write (free tier: 1,000 a day), so only the site's own pages may count, and the
+      // same address counts once per 30 minutes (per Cloudflare server); repeats just see the current number
+      if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, cors);
       if (!env.VISITS) return json({ count: null }, 200, cors);
-      let n = parseInt((await env.VISITS.get("calls")) || "0", 10) + 1;
+      let n = parseInt((await env.VISITS.get("calls")) || "0", 10);
+      const who = (request.headers.get("CF-Connecting-IP") || "?") + "|count", now = Date.now();
+      if (HIT_SEEN.get(who) > now - 30 * 60 * 1000) return json({ count: n || 1 }, 200, cors);
+      HIT_SEEN.set(who, now); if (HIT_SEEN.size > 20000) HIT_SEEN.clear();
+      n += 1;
       ctx.waitUntil(env.VISITS.put("calls", String(n)));
       return json({ count: n }, 200, cors);
     }
@@ -741,8 +768,10 @@ export default {
 
     // ---- View logged visitor questions (protected) ----
     if (request.method === "GET" && _url.pathname === "/questions") {
-      if (!env.ASK_LOG_KEY || _url.searchParams.get("key") !== env.ASK_LOG_KEY) return json({ error: "unauthorized" }, 401, cors);
+      if (!env.ASK_LOG_KEY) return json({ error: "unauthorized" }, 401, cors);
       if (!env.VISITS) return json({ error: "no KV bound" }, 200, cors);
+      const st = await gbAdminCheck(env, request, _url.searchParams.get("key"));   // same lockout as the guestbook
+      if (st !== "ok") return gbDenied(st, cors);
       if (_url.searchParams.get("clear") === "1") {
         ctx.waitUntil(env.VISITS.put("qlog", "[]"));
         return json({ cleared: true }, 200, cors);
