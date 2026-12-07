@@ -658,6 +658,19 @@ export default {
       return json({ count: n }, 200, cors);
     }
 
+    // Recently played music (Last.fm), proxied so ad blockers that block audioscrobbler.com don't break the widget
+    if (request.method === "GET" && _url.pathname === "/music") {
+      const limit = Math.min(Math.max(parseInt(_url.searchParams.get("limit") || "8", 10) || 8, 1), 10);
+      const lf = "https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=vishaljjohn&api_key=83c5b48d3d1c6dcc0591b439664a3ed0&format=json&limit=" + limit;
+      try {
+        const r = await fetch(lf, { headers: { "User-Agent": "vishaljohn.com" }, cf: { cacheTtl: 30, cacheEverything: true } });
+        const body = await r.text();
+        return new Response(body, { status: r.status, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "public, max-age=30" } });
+      } catch (e) {
+        return json({ error: "lastfm unavailable" }, 502, cors);
+      }
+    }
+
     if (_url.pathname === "/hit" || _url.pathname === "/stats") return handleHit(request, env, origin, cors, _url, ctx);
     if (_url.pathname === "/scores") return handleScores(request, env, origin, cors);
     if (_url.pathname === "/guestbook" || _url.pathname === "/guestbook/moderate" || _url.pathname === "/guestbook/delete") return handleGuestbook(request, env, origin, cors, _url);

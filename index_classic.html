@@ -72,6 +72,7 @@
         .spotify-widget { flex-shrink: 0; }
         .sp-now { display: block; width: 280px; max-width: 100%; background: #121212; color: #fff; border-radius: 8px; overflow: hidden; text-decoration: none; }
         .sp-now[hidden] { display: none; }
+        .spotify-section[hidden] { display: none; }
         .sp-now img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
         .sp-now-text { display: block; padding: 12px 14px; font-size: 14px; }
         .sp-now-label { display: block; color: #1DB954; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
@@ -271,8 +272,8 @@
         let loaded = false, shown = '';
         const spUrl = t => 'https://open.spotify.com/search/' + encodeURIComponent((t.name + ' ' + (t.artist?.['#text'] || '')).trim());
         function loadTracks() {
-            fetch('https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=vishaljjohn&api_key=83c5b48d3d1c6dcc0591b439664a3ed0&limit=8&format=json')
-                .then(r => r.json())
+            fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=8')   // Last.fm via the chat Worker (ad blockers block audioscrobbler.com)
+                .then(r => { if (!r.ok) throw new Error('music ' + r.status); return r.json(); })
                 .then(data => {
                     const raw = data.recenttracks?.track;
                     const tracks = Array.isArray(raw) ? raw : (raw ? [raw] : []);
@@ -303,7 +304,8 @@
                     spNow.hidden = false;
                 })
                 .catch(() => {
-                    if (!loaded) list.innerHTML = `<li class="track-loading">Couldn't load recent tracks right now.</li>`;
+                    // no data (Last.fm now needs a Pro account for this): hide the whole section instead of an error
+                    if (!loaded) { const sec = document.querySelector('.spotify-section'); if (sec) sec.hidden = true; }
                 });
         }
         loadTracks();

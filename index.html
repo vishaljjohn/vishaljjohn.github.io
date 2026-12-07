@@ -1881,7 +1881,7 @@
             function spUrl(name, artist) { return 'https://open.spotify.com/search/' + encodeURIComponent(((name || '') + ' ' + (artist || '')).trim()); }
             var shown = '';
             function load() {
-                fetch('https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=vishaljjohn&api_key=83c5b48d3d1c6dcc0591b439664a3ed0&limit=5&format=json')
+                fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=5')   // Last.fm via the chat Worker
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
                         var tr = d && d.recenttracks && d.recenttracks.track;
