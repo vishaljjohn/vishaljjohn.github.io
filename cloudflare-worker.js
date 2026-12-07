@@ -153,7 +153,7 @@ function leaksPrompt(reply) {
 // ---- Tool usage counters (/hit, /stats): totals only, no cookies, no IPs stored ----
 // Only these event names are counted. One KV key ("toolstats") holds { since, total: {k: n}, months: {"YYYY-MM": {k: n}} }.
 const HIT_KEYS = ["ts:open", "ts:github", "amr:copy", "amr:ankiweb", "amr:github", "afc:github", "q2a:github",
-  "wf:view", "wf:dir", "wf:call"];
+  "wf:view", "wf:dir", "wf:call", "tip"];
 const HIT_SEEN = new Map();   // per-server memory: the same visitor+event counts once per 30 minutes
 async function handleHit(request, env, origin, cors, url, ctx) {
   if (request.method === "GET" && url.pathname === "/stats") {
