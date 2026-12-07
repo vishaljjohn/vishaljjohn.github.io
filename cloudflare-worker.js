@@ -644,13 +644,13 @@ async function handleContact(request, env, origin, cors, url, ctx) {
 const LB_USER = "vishaljjohn";   // ListenBrainz username
 async function handleMusic(url, env, cors, ctx) {
   const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "8", 10) || 8, 1), 10);
-  const user = url.searchParams.get("u") || LB_USER;
+  const user = LB_USER;   // fixed on purpose: a ?user= switch would let anyone use this Worker as a free music proxy
   const cache = caches.default, key = new Request("https://music.cache/" + user + "/" + limit);
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
   const base = "https://api.listenbrainz.org/1/user/" + encodeURIComponent(user);
   const get = u => fetch(u, { headers: { "User-Agent": "vishaljohn.com music widget" } }).then(r => r.ok ? r.json() : null).catch(() => null);
-  const [now, recent] = await Promise.all([get(base + "/playing-now"), get(base + "/listens?count=" + limit)]);
+  const [now, recent] = await Promise.all([get(base + "/playing-now"), get(base + "/listens?count=" + (limit + 5))]);   // a few extra, since doubled listens are dropped
   const toTrack = (l, playing) => {
     const m = l.track_metadata || {}, map = m.mbid_mapping || {};
     const art = map.caa_release_mbid ? "https://coverartarchive.org/release/" + map.caa_release_mbid + "/front-250" : "";
@@ -659,6 +659,7 @@ async function handleMusic(url, env, cors, ctx) {
     const sp = ai.spotify_id || (String(ai.origin_url || "").match(/open\.spotify\.com\/track\/[A-Za-z0-9]+/) || [""])[0];
     if (sp) t.url = sp.startsWith("http") ? sp : "https://" + sp;   // exact Spotify track link when the listen came from Spotify
     if (ai.isrc) t.isrc = ai.isrc;
+    if (l.listened_at) t.played_at = new Date(l.listened_at * 1000).toISOString();
     if (playing) t["@attr"] = { nowplaying: "true" };
     return t;
   };
@@ -670,7 +671,6 @@ async function handleMusic(url, env, cors, ctx) {
     const t = toTrack(l, false);
     const last = tracks[tracks.length - 1];
     if (last && last.name === t.name && last.artist["#text"] === t.artist["#text"]) continue;   // Spotify import can double a listen
-    if (np && t.name === tracks[0].name && t.artist["#text"] === tracks[0].artist["#text"] && tracks.length === 1) continue;
     tracks.push(t);
   }
   // Exact 30-second samples (and missing album art) from Deezer's free API, matched by ISRC (the recording's ID), so the
@@ -688,17 +688,18 @@ async function handleMusic(url, env, cors, ctx) {
   }));
 
   // Backup: the last good list is kept in KV, so if ListenBrainz (or its Spotify import) breaks, the site keeps showing
-  // the last songs instead of going blank. "updated" tells the daily check in refresh-data.yml how fresh the data is.
+  // the last songs instead of going blank. "updated" (when the newest song was played) lets the daily check in
+  // refresh-data.yml notice when Spotify -> ListenBrainz stops importing.
   let body, ok = tracks.length > 0;
   const kv = user === LB_USER ? env.VISITS : null;
   if (ok) {
     const sig = tracks.map(t => t.name + "|" + t.artist["#text"]).join("\n");
-    body = { recenttracks: { track: tracks }, source: "live", updated: new Date().toISOString() };
+    const newest = tracks.find(t => t.played_at);
+    body = { recenttracks: { track: tracks }, source: "live", updated: newest ? newest.played_at : new Date().toISOString() };
     if (kv) {
       const prev = await kv.get("music_last", "json").catch(() => null);
       // previews are signed links that expire, so the backup keeps everything but them
       if (!prev || prev.sig !== sig) ctx.waitUntil(kv.put("music_last", JSON.stringify({ sig, at: body.updated, tracks: tracks.map(({ preview, ...rest }) => rest) })));
-      else body.updated = prev.at;
     }
   } else {
     const prev = kv ? await kv.get("music_last", "json").catch(() => null) : null;
