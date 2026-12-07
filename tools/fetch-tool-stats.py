@@ -70,9 +70,15 @@ def update_cv(out):
                     else:
                         it.pop("note", None)
     if json.dumps(cv) != before:
-        with open(CV, "w") as f:
-            f.write(json.dumps(cv, indent=2, ensure_ascii=False) + "\n")
+        save(CV, json.dumps(cv, indent=2, ensure_ascii=False) + "\n")
         print("updated CV usage notes")
+
+
+def save(path, text):
+    """Write via a temp file and rename so a crash never leaves a half-written data file."""
+    with open(path + ".tmp", "w") as f:
+        f.write(text)
+    os.replace(path + ".tmp", path)
 
 
 def get(url, token=None):
@@ -145,13 +151,9 @@ def main():
 
     update_cv(out)
     if hist:
-        with open(HIST, "w") as f:
-            json.dump(hist, f, indent=1, sort_keys=True)
-            f.write("\n")
+        save(HIST, json.dumps(hist, indent=1, sort_keys=True) + "\n")
     if out["tools"] != old.get("tools"):
-        with open(OUT, "w") as f:
-            json.dump(out, f, indent=1, sort_keys=True)
-            f.write("\n")
+        save(OUT, json.dumps(out, indent=1, sort_keys=True) + "\n")
         print("wrote", OUT)
     else:
         print("no change")

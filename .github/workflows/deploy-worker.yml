@@ -18,6 +18,7 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       HAS_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
     steps:
@@ -38,7 +39,7 @@ jobs:
         if: env.HAS_TOKEN == 'true'
         run: |
           sleep 10
-          curl -fsS -H "Origin: https://www.vishaljohn.com" https://vishal-chat.vishaljjohn.workers.dev/guestbook | grep -q '"api":3'
-          code=$(curl -s -o /dev/null -w "%{http_code}" -H "Origin: https://www.vishaljohn.com" "https://vishal-chat.vishaljjohn.workers.dev/contact?key=wrong")
+          curl -fsS --max-time 30 -H "Origin: https://www.vishaljohn.com" https://vishal-chat.vishaljjohn.workers.dev/guestbook | grep -q '"api":3'
+          code=$(curl -s --max-time 30 -o /dev/null -w "%{http_code}" -H "Origin: https://www.vishaljohn.com" "https://vishal-chat.vishaljjohn.workers.dev/contact?key=wrong")
           echo "contact inbox answered $code (401 means it is deployed)"
           test "$code" = "401" || test "$code" = "429"

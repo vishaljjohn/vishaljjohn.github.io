@@ -189,6 +189,7 @@ for c in chunks:
     seen.add(key); out.append(c)
 
 data = {"v": hashlib.sha1(json.dumps(out, sort_keys=True).encode()).hexdigest()[:10], "chunks": out}
-with open(OUT, "w", encoding="utf-8") as f:
+with open(OUT + ".tmp", "w", encoding="utf-8") as f:   # temp file + rename: never leave a half-written file
     json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+os.replace(OUT + ".tmp", OUT)
 print(f"Wrote {OUT}: {len(out)} passages, {os.path.getsize(OUT) // 1024} KB, version {data['v']}")

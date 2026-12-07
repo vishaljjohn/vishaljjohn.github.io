@@ -9,9 +9,15 @@ permissions:
   contents: write
   pages: write
 
+# one run at a time, so two jobs never push to main together
+concurrency:
+  group: site-data-push
+  cancel-in-progress: false
+
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/fetch-medium.py
@@ -33,7 +39,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          d=$(curl -s https://vishal-chat.vishaljjohn.workers.dev/music?limit=1 || true)
+          d=$(curl -s --max-time 30 https://vishal-chat.vishaljjohn.workers.dev/music?limit=1 || true)
           at=$(printf '%s' "$d" | python3 -c "import json,sys;print(json.load(sys.stdin).get('updated',''))" 2>/dev/null || true)
           [ -z "$at" ] && { echo "no songs yet"; exit 0; }
           age=$(( ( $(date +%s) - $(date -d "$at" +%s) ) / 86400 ))
@@ -53,6 +59,8 @@ jobs:
           git add assets/medium.json assets/citations.json assets/chat-knowledge.json assets/tool-stats.json assets/cv.json assets/VishalJohnCV.pdf
           git add assets/tool-traffic.json 2>/dev/null || true
           git commit -m "Refresh Medium posts, citations and tool stats"
+          # main may have moved while this job ran: replay the data commit on top of it
+          git pull --rebase --autostash -X theirs origin main
           git push
           # pushes made with the workflow token don't always start a Pages build; ask for one
           gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

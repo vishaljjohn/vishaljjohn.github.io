@@ -41,7 +41,8 @@ for it in root.iter("item"):
 if not items:
     sys.exit("feed returned no posts; keeping the existing file")
 
-with open(OUT, "w") as f:
+with open(OUT + ".tmp", "w") as f:   # temp file + rename, so a crash can never leave a half-written file
     json.dump({"source": FEED, "items": items}, f, indent=2, ensure_ascii=False)
     f.write("\n")
+os.replace(OUT + ".tmp", OUT)
 print(f"saved {len(items)} posts")

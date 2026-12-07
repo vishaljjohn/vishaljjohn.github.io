@@ -18,7 +18,9 @@ if not results:
 
 counts = {w["doi"].replace("https://doi.org/", "").lower(): w["cited_by_count"] for w in results if w.get("doi")}
 out = {"source": "OpenAlex", "updated": datetime.date.today().isoformat(), "total": sum(counts.values()), "counts": counts}
-with open(os.path.join(ROOT, "assets", "citations.json"), "w") as f:
+dest = os.path.join(ROOT, "assets", "citations.json")
+with open(dest + ".tmp", "w") as f:   # temp file + rename, so a crash can never leave a half-written file
     json.dump(out, f, indent=2)
     f.write("\n")
+os.replace(dest + ".tmp", dest)
 print(f"{out['total']} citations across {len(counts)} papers")

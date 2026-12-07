@@ -122,9 +122,10 @@ def mark_notified():
     state = json.load(open(STATE))
     new = [d.strip() for d in open(NEWLIST) if d.strip()]
     state["notified"] = sorted(set(state.get("notified", [])) | set(new))
-    with open(STATE, "w") as f:
+    with open(STATE + ".tmp", "w") as f:
         json.dump(state, f, indent=2, ensure_ascii=False)
         f.write("\n")
+    os.replace(STATE + ".tmp", STATE)
     os.remove(NEWLIST)
     print(f"marked {len(new)} as reported")
 
@@ -179,9 +180,10 @@ def main():
         "ignore": sorted(ignore),
     })
     if json.dumps(state, sort_keys=True) != old:
-        with open(STATE, "w") as f:
+        with open(STATE + ".tmp", "w") as f:
             json.dump(state, f, indent=2, ensure_ascii=False)
             f.write("\n")
+        os.replace(STATE + ".tmp", STATE)
 
     if new:
         lines = [f"OpenAlex lists {len(new)} paper(s) by you that aren't on the Publications page yet.", "",
