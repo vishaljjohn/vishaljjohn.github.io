@@ -61,6 +61,9 @@
         .b-access { background: #f3ecfb; color: #5b2a92; }
         .b-team { background: #fff3cd; color: #856404; }
         .tool-title { font-size: 21px; font-weight: 700; color: var(--ink, #222); margin: 0 0 4px; line-height: 1.3; }
+        .tool-stats { font-size: 13px; color: #5a6068; margin: 0 0 8px !important; }
+        .tool-stats i { color: var(--tc); margin-right: 3px; }
+        html.dark .tool-stats { color: #aab3bf; }
         .tool-tag { font-size: 15px; color: var(--tc); font-weight: 600; margin: 0 0 12px !important; }
         .tool-desc { font-size: 14.5px; color: #444; line-height: 1.65; margin: 0 0 12px !important; }
         .tool-credit { background: #fffaf0; border-left: 3px solid #e0a800; border-radius: 0 6px 6px 0; padding: 10px 14px; font-size: 14px; color: #5c4400; margin: 0 0 14px !important; line-height: 1.55; }
@@ -310,7 +313,7 @@
                     <details class="tool-how">
                         <summary>How to use it</summary>
                         <ol>
-                            <li>Open <a href="https://www.vishaljohn.com/block-sim/" target="_blank" rel="noopener">Test Simulator</a> in Chrome or Edge (Safari and iPad work too) and try the 5-question demo.</li>
+                            <li>Open <a data-track="ts:open" href="https://www.vishaljohn.com/block-sim/" target="_blank" rel="noopener">Test Simulator</a> in Chrome or Edge (Safari and iPad work too) and try the 5-question demo.</li>
                             <li>Optionally pick a data folder in iCloud, OneDrive, or Google Drive so your history follows you.</li>
                             <li>Go to <b>Library → Import a PDF exam</b>, add the questions and the answer key, and check the key.</li>
                             <li>Start a block, then review your results and redo the ones you missed.</li>
@@ -318,8 +321,8 @@
                     </details>
                     <div class="tool-stack"><span>React</span><span>TypeScript</span><span>Tailwind</span><span>pdf.js</span><span>Tesseract OCR</span><span>IndexedDB</span><span>Offline PWA</span></div>
                     <div class="pub-actions">
-                        <a class="pub-link" href="https://www.vishaljohn.com/block-sim/" target="_blank" rel="noopener"><i class="fas fa-play" aria-hidden="true"></i> Open Test Simulator</a>
-                        <a class="gh-link" href="https://github.com/vishaljjohn/block-sim" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> View on GitHub</a>
+                        <a class="pub-link" data-track="ts:open" href="https://www.vishaljohn.com/block-sim/" target="_blank" rel="noopener"><i class="fas fa-play" aria-hidden="true"></i> Open Test Simulator</a>
+                        <a class="gh-link" data-track="ts:github" href="https://github.com/vishaljjohn/block-sim" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> View on GitHub</a>
                     </div>
                     <p class="tool-note">Only import materials you have the right to use.</p>
                 </div>
@@ -356,7 +359,7 @@
                     </details>
                     <div class="tool-stack"><span>Python</span><span>MediaPipe Face Mesh</span><span>OpenCV</span><span>PyAutoGUI</span></div>
                     <div class="pub-actions">
-                        <a class="gh-link" href="https://github.com/vishaljjohn/AnkiFaceControl" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> View Anki Face Control on GitHub</a>
+                        <a class="gh-link" data-track="afc:github" href="https://github.com/vishaljjohn/AnkiFaceControl" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> View Anki Face Control on GitHub</a>
                     </div>
                 </div>
             </article>
@@ -393,7 +396,7 @@
                     <details class="tool-how">
                         <summary>How it works</summary>
                         <ol>
-                            <li>Download it from <a href="https://github.com/vishaljjohn/QBank2Anki" target="_blank" rel="noopener">GitHub</a> and load it in Chrome (<code>chrome://extensions</code>, Developer mode, Load unpacked).</li>
+                            <li>Download it from <a data-track="q2a:github" href="https://github.com/vishaljjohn/QBank2Anki" target="_blank" rel="noopener">GitHub</a> and load it in Chrome (<code>chrome://extensions</code>, Developer mode, Load unpacked).</li>
                             <li>Install the <b>AnkiConnect</b> add-on in Anki (code <code>2055492159</code>), keep Anki open, and pick your Step in the extension's settings.</li>
                             <li>Open a question: the Anki button shows how many of your cards match its question ID.</li>
                             <li>Hover to preview and tidy those cards, or click to open them in Anki's browser.</li>
@@ -401,7 +404,7 @@
                     </details>
                     <div class="tool-stack"><span>JavaScript</span><span>Chrome Manifest V3</span><span>AnkiConnect</span></div>
                     <div class="pub-actions">
-                        <a class="gh-link" href="https://github.com/vishaljjohn/QBank2Anki" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> View QBank2Anki on GitHub</a>
+                        <a class="gh-link" data-track="q2a:github" href="https://github.com/vishaljjohn/QBank2Anki" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> View QBank2Anki on GitHub</a>
                     </div>
                 </div>
             </article>
@@ -438,14 +441,14 @@
                             <li>In Anki, go to <b>Tools → Add-ons → Get Add-ons…</b>, paste the code <code>122836299</code>, and click <b>OK</b>.</li>
                             <li>Restart Anki, start reviewing, and hover any underlined medical term.</li>
                             <li>Change the hover delay, tooltip look, and lookup sources under <b>Tools → Medical Quick Reference Settings</b>. No API keys needed.</li>
-                            <li><b>Optional, for the full 1.2-million-term offline database:</b> download <code>med_terms.db.gz</code> from the <a href="https://github.com/vishaljjohn/AnkiMedRef" target="_blank" rel="noopener">GitHub repo</a> and unzip it to get <code>med_terms.db</code> (about 458 MB; on Windows, use 7-Zip). Then go to <b>Tools → Add-ons</b>, select AnkiMedRef, click <b>View Files</b>, drop <code>med_terms.db</code> into that folder, and restart Anki.</li>
+                            <li><b>Optional, for the full 1.2-million-term offline database:</b> download <code>med_terms.db.gz</code> from the <a data-track="amr:github" href="https://github.com/vishaljjohn/AnkiMedRef" target="_blank" rel="noopener">GitHub repo</a> and unzip it to get <code>med_terms.db</code> (about 458 MB; on Windows, use 7-Zip). Then go to <b>Tools → Add-ons</b>, select AnkiMedRef, click <b>View Files</b>, drop <code>med_terms.db</code> into that folder, and restart Anki.</li>
                         </ol>
                     </details>
                     <div class="tool-stack"><span>Python</span><span>Anki add-on API</span><span>SQLite</span><span>MeSH / UMLS</span><span>RxNorm</span><span>openFDA</span></div>
                     <div class="pub-actions">
-                        <a class="pub-link" href="https://ankiweb.net/shared/info/122836299" target="_blank" rel="noopener"><i class="fas fa-download" aria-hidden="true"></i> Get it on AnkiWeb</a>
-                        <button type="button" class="gh-link amr-copy" data-code="122836299"><i class="far fa-copy" aria-hidden="true"></i> <span>Copy code 122836299</span></button>
-                        <a class="gh-link" href="https://github.com/vishaljjohn/AnkiMedRef" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> View AnkiMedRef on GitHub</a>
+                        <a class="pub-link" data-track="amr:ankiweb" href="https://ankiweb.net/shared/info/122836299" target="_blank" rel="noopener"><i class="fas fa-download" aria-hidden="true"></i> Get it on AnkiWeb</a>
+                        <button type="button" class="gh-link amr-copy" data-track="amr:copy" data-code="122836299"><i class="far fa-copy" aria-hidden="true"></i> <span>Copy code 122836299</span></button>
+                        <a class="gh-link" data-track="amr:github" href="https://github.com/vishaljjohn/AnkiMedRef" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> View AnkiMedRef on GitHub</a>
                     </div>
                 </div>
             </article>
@@ -498,6 +501,30 @@
             else done(false);
         });
     });
+    </script>
+    <script>
+    /* Usage: count anonymous clicks (no cookies, no personal data) and show totals once they're big enough */
+    (function () {
+        var HIT = 'https://vishal-chat.vishaljjohn.workers.dev/hit?k=';
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('[data-track]');
+            if (a && navigator.sendBeacon) { try { navigator.sendBeacon(HIT + encodeURIComponent(a.getAttribute('data-track'))); } catch (x) {} }
+        });
+        function fmt(n) { return n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(n); }
+        fetch('../assets/tool-stats.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+            if (!d || !d.tools) return;
+            Object.keys(d.tools).forEach(function (id) {
+                var t = d.tools[id], card = document.getElementById(id), title = card && card.querySelector('.tool-title'), bits = [];
+                if (!title) return;
+                if (t.uses >= 25) bits.push('<i class="fas fa-chart-line" aria-hidden="true"></i>' + fmt(t.uses) + (id === 'owensboro-white-flag' ? ' visits' : ' uses'));
+                if (t.downloads >= 10) bits.push('<i class="fas fa-download" aria-hidden="true"></i>' + fmt(t.downloads) + ' downloads');
+                if (t.stars >= 5) bits.push('<i class="fas fa-star" aria-hidden="true"></i>' + fmt(t.stars) + ' GitHub stars');
+                if (!bits.length) return;
+                var p = document.createElement('p'); p.className = 'tool-stats'; p.innerHTML = bits.join(' &nbsp;·&nbsp; ');
+                title.insertAdjacentElement('afterend', p);
+            });
+        }).catch(function () {});
+    })();
     </script>
     <script src="../assets/site.js"></script>
     <script src="../assets/chat-widget.js" defer></script>

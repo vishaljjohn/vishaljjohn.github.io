@@ -150,6 +150,37 @@ function looksLikeSpam(text) {
 function leaksPrompt(reply) {
   return /friendly chatbot that speaks|FIRST PERSON as Vishal|GROUND RULES|VOICE & STYLE|EXTRA DETAILS FROM THE WEBSITE|=== (ABOUT|RESEARCH|PUBLICATIONS)/.test(reply);
 }
+// ---- Tool usage counters (/hit, /stats): totals only, no cookies, no IPs stored ----
+// Only these event names are counted. One KV key ("toolstats") holds { since, total: {k: n}, months: {"YYYY-MM": {k: n}} }.
+const HIT_KEYS = ["ts:open", "ts:github", "amr:copy", "amr:ankiweb", "amr:github", "afc:github", "q2a:github",
+  "wf:view", "wf:dir", "wf:call"];
+const HIT_SEEN = new Map();   // per-server memory: the same visitor+event counts once per 30 minutes
+async function handleHit(request, env, origin, cors, url, ctx) {
+  if (request.method === "GET" && url.pathname === "/stats") {
+    if (!env.VISITS) return json({ error: "no KV bound" }, 200, cors);
+    const st = JSON.parse((await env.VISITS.get("toolstats")) || "{}");
+    return new Response(JSON.stringify({ since: st.since || null, total: st.total || {}, months: st.months || {} }),
+      { status: 200, headers: Object.assign({ "Content-Type": "application/json", "Cache-Control": "public, max-age=300" }, cors) });
+  }
+  if (request.method !== "POST") return json({ error: "POST only" }, 405, cors);
+  if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, cors);
+  const k = String(url.searchParams.get("k") || "").slice(0, 32);
+  if (HIT_KEYS.indexOf(k) < 0) return json({ error: "unknown event" }, 400, cors);
+  const who = (request.headers.get("CF-Connecting-IP") || "?") + "|" + k, now = Date.now();
+  if (HIT_SEEN.get(who) > now - 30 * 60 * 1000) return json({ ok: true, counted: false }, 200, cors);
+  HIT_SEEN.set(who, now); if (HIT_SEEN.size > 20000) HIT_SEEN.clear();
+  if (!env.VISITS) return json({ ok: true, counted: false }, 200, cors);
+  ctx.waitUntil((async function () {
+    const st = JSON.parse((await env.VISITS.get("toolstats")) || "{}");
+    const month = new Date().toISOString().slice(0, 7);
+    st.since = st.since || new Date().toISOString().slice(0, 10);
+    st.total = st.total || {}; st.months = st.months || {}; st.months[month] = st.months[month] || {};
+    st.total[k] = (st.total[k] || 0) + 1; st.months[month][k] = (st.months[month][k] || 0) + 1;
+    await env.VISITS.put("toolstats", JSON.stringify(st));
+  })());
+  return json({ ok: true, counted: true }, 200, cors);
+}
+
 // Per-visitor chat limit (kept in memory on each Cloudflare server, so it costs no storage).
 const RATE = new Map();
 function rateLimited(ip) {
@@ -627,6 +658,7 @@ export default {
       return json({ count: n }, 200, cors);
     }
 
+    if (_url.pathname === "/hit" || _url.pathname === "/stats") return handleHit(request, env, origin, cors, _url, ctx);
     if (_url.pathname === "/scores") return handleScores(request, env, origin, cors);
     if (_url.pathname === "/guestbook" || _url.pathname === "/guestbook/moderate" || _url.pathname === "/guestbook/delete") return handleGuestbook(request, env, origin, cors, _url);
     if (_url.pathname === "/contact" || _url.pathname === "/contact/delete" || _url.pathname === "/contact/challenge") return handleContact(request, env, origin, cors, _url, ctx);

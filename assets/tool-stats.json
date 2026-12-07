@@ -1,0 +1,27 @@
+{
+ "tools": {
+  "anki-face-control": {
+   "forks": 0,
+   "stars": 0,
+   "uses": 0
+  },
+  "ankimedref": {
+   "forks": 0,
+   "stars": 1,
+   "uses": 0
+  },
+  "owensboro-white-flag": {
+   "uses": 0
+  },
+  "qbank2anki": {
+   "forks": 0,
+   "stars": 0,
+   "uses": 0
+  },
+  "test-simulator": {
+   "forks": 0,
+   "stars": 0,
+   "uses": 1
+  }
+ }
+}

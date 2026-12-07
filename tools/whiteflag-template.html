@@ -937,6 +937,15 @@ html:not(.js) .chips { display: none; }
   if (/iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
     Array.prototype.forEach.call(document.querySelectorAll('a[data-apple]'), function (a) { a.href = a.getAttribute('data-apple'); });
   }
+  // anonymous usage counts (no cookies or personal data): one visit per browser session, plus Directions and Call taps
+  function hit(k) { try { if (navigator.sendBeacon && navigator.onLine !== false) navigator.sendBeacon('https://vishal-chat.vishaljjohn.workers.dev/hit?k=' + k); } catch (x) {} }
+  try { if (!sessionStorage.getItem('wfSeen')) { sessionStorage.setItem('wfSeen', '1'); hit('wf:view'); } } catch (x) { hit('wf:view'); }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    if (/\bbtn-dir\b/.test(a.className)) hit('wf:dir');
+    else if ((a.getAttribute('href') || '').indexOf('tel:') === 0) hit('wf:call');
+  });
   // offline helper for this page only (see owensborowhiteflag-sw.js)
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () {

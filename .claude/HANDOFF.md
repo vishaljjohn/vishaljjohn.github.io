@@ -18,7 +18,7 @@ Last updated Nov 30, 2026. Read this and `.claude/CLAUDE.md` before doing anythi
 | `vishaljjohn/vishaljjohn.github.io` | `/home/user/vishaljjohn.github.io` | The website (GitHub Pages; push to `main` deploys in ~1 min). Working branch so far: `claude/gallant-ptolemy-6wzm13`. |
 | `vishaljjohn/block-sim` | `/home/user/block-sim` | "Test Simulator" (board-style practice exams from PDFs). **Has its own strict CLAUDE.md**: no real question content, never commit `/private-test` or PDFs, no NBME/USMLE names, ship to `beta` branch first, run lint+test+build+e2e before every commit. |
 | `vishaljjohn/ankimedref` | `/home/user/ankimedref` | AnkiMedRef Anki add-on (AnkiWeb code 122836299), co-built with classmate Agboade Sobowale. Commit as `Claude <noreply@anthropic.com>`. Two older commits show "Unverified" on GitHub: Vishal said **leave them**; never rewrite or force-push. |
-| (QBank2Anki, no repo yet) | — | Dec 3: replaced UWorld2Anki on the site, CV and chat. Chrome extension for most qbanks incl. UWorld (Anki count button, hover preview with Sketchy images, suspend/unsuspend/move deck). Not on GitHub; the site links to the contact page. Its copy-protection unlock / anti-fingerprinting features are deliberately NOT described anywhere public. Dec 6: Vishal asked to remove every mention of the second qbank brand that used to be listed next to UWorld and of the copy features (site, CV, chat); name only UWorld. Vishal deleted the old `Uworld2Anki-Chrome-Extension` repo on Dec 3. |
+| `vishaljjohn/QBank2Anki` (public) | `/home/user/QBank2Anki` | Chrome extension for most qbanks incl. UWorld (Anki count button, hover preview with Sketchy images, suspend/unsuspend/move deck). Made public Dec 7, 2026 as a single orphan commit, MIT. The copy-protection/Qbankly code stays in the repo, but **public descriptions (README, manifest, site, CV, chat) never mention QBankly or the copy tools**. Personal FM_*.txt ID lists are not committed. |
 
 ## 3. The website at a glance
 
@@ -76,6 +76,11 @@ Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLE
 - Fixed: project prev/next links overflowing at 320px; chat greeting race; contact-form backup inbox is now live.
 - White Flag page: accessibility upgrade, St. Benedict's day shelter hours/phone updated, header bar removed, QR code made for slides.
 - Homepage goodbye screen: bigger "tap/click anywhere to skip" pill and joke text. About photo auto-flips on desktop too.
+
+### Tool usage stats (Dec 7, 2026)
+- Clicks on tool links (`data-track` on `pages/codingprojects.html`) and White Flag visits, Directions and Call taps send an anonymous `sendBeacon` to the Worker's `POST /hit?k=<event>` (allowed events in `HIT_KEYS`, allowed origins only, one count per IP+event per 30 min, no IPs stored). Totals and per-month counts live in KV key `toolstats`; `GET /stats` returns them.
+- `tools/fetch-tool-stats.py` (daily in refresh-data.yml) writes `assets/tool-stats.json`: GitHub stars/forks, site counts, and, if the `TRAFFIC_TOKEN` Actions secret exists, GitHub unique views/clones accumulated in `assets/tool-traffic.json` (GitHub keeps only 14 days).
+- The page shows a stat under each tool title only past a threshold (25 uses, 10 downloads, 5 stars). Add stats to the CV once the numbers are meaningful.
 
 ## 6. Open items
 
