@@ -272,7 +272,7 @@
         let loaded = false, shown = '';
         const spUrl = t => t.url || 'https://open.spotify.com/search/' + encodeURIComponent((t.name + ' ' + (t.artist?.['#text'] || '')).trim());
         function loadTracks() {
-            fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=8')   // see handleMusic in cloudflare-worker.js
+            fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=8', { cache: 'no-store' })   // see handleMusic in cloudflare-worker.js
                 .then(r => { if (!r.ok) throw new Error('music ' + r.status); return r.json(); })
                 .then(data => {
                     const raw = data.recenttracks?.track;
@@ -310,7 +310,8 @@
         }
         loadTracks();
         // keep it current while the page is open
-        setInterval(() => { if (!document.hidden) loadTracks(); }, 60000);
+        setInterval(() => { if (!document.hidden) loadTracks(); }, 20000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) loadTracks(); });   // fresh list when you come back to the tab
     </script>
     <script src="assets/site.js"></script>
     <script src="assets/chat-widget.js" defer></script>

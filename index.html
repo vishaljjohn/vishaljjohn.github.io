@@ -1881,7 +1881,7 @@
             function spUrl(name, artist) { return 'https://open.spotify.com/search/' + encodeURIComponent(((name || '') + ' ' + (artist || '')).trim()); }
             var shown = '';
             function load() {
-                fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=5')   // see handleMusic in cloudflare-worker.js
+                fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=5', { cache: 'no-store' })   // see handleMusic in cloudflare-worker.js
                     .then(function (r) { return r.json(); })
                     .then(function (d) {
                         var tr = d && d.recenttracks && d.recenttracks.track;
@@ -1911,7 +1911,8 @@
             }
             load();
             // keep it current while the page is open
-            setInterval(function () { if (!document.hidden) load(); }, 60000);
+            setInterval(function () { if (!document.hidden) load(); }, 20000);
+            document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });   // fresh list when you come back
             np.addEventListener('click', function (e) { e.stopPropagation(); if (!panel.classList.toggle('open')) spPreview.stop(); });
             document.addEventListener('click', function (e) { if (panel.classList.contains('open') && !panel.contains(e.target) && !np.contains(e.target)) { panel.classList.remove('open'); spPreview.stop(); } });
         })();

@@ -707,7 +707,7 @@ async function handleMusic(url, env, cors, ctx) {
     else body = { error: "no listens" };
   }
   const res = new Response(JSON.stringify(body), {
-    status: ok ? 200 : 404, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=30" } });
+    status: ok ? 200 : 404, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=15" } });
   ctx.waitUntil(cache.put(key, res.clone()));
   return new Response(res.body, { status: res.status, headers: { ...Object.fromEntries(res.headers), ...cors } });
 }
