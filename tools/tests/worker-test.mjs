@@ -136,4 +136,26 @@ globalThis.fetch = realFetch;
   body.split('\n').forEach(l => { if (l.startsWith('data:') && l.slice(5).trim() !== '[DONE]') { try { const o = JSON.parse(l.slice(5)); if (o.response) text += o.response; } catch (e) {} } });
   t('streamed numbers keep their spaces, and dashes become commas', text === 'i went to Ishinomaki in the summer of 2018, then miRcore from 2023 to 2024, fun times.' && /\[DONE\]/.test(body), text);
   globalThis.fetch = realFetch; }
+// ---- audit fixes (Dec 7): KV-write budget, lockouts, size cap ----
+{ const c1 = (await call('GET', '/count', null, O, true))[1].count;
+  [s, j] = await call('GET', '/count', null, O, false); t('/count: same visitor within 30 min is not counted again', s === 200 && j.count === c1, j);
+  [s, j] = await call('GET', '/count', null, ''); t('/count: requests without the site Origin are refused', s === 403);
+  const failsBefore = [...store.keys()].filter(k => k.startsWith('gb_fail:')).length;
+  [s, j] = await call('GET', '/guestbook?pending=1'); t('no key: 401 without spending a KV write', s === 401 && [...store.keys()].filter(k => k.startsWith('gb_fail:')).length === failsBefore);
+  [s, j] = await call('GET', '/questions?key=secret123'); t('/questions works with the key', s === 200 && Array.isArray(j.questions));
+  for (let i = 0; i < 10; i++) await call('GET', '/questions?key=guess' + i, null, O, i === 0);
+  [s, j] = await call('GET', '/questions?key=secret123', null, O, false); t('/questions locks out key guessing', s === 429, j);
+  const r = await worker.fetch(new Request('https://w.dev/', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: O, 'Content-Length': '200000' }, body: 'x' }), env, ctx);
+  t('huge bodies refused (413)', r.status === 413);
+  const puts = []; const env2 = { ...env, VISITS: { get: env.VISITS.get, put: async (k, v, o) => { puts.push(k); return env.VISITS.put(k, v, o); } } };
+  const w = await worker.fetch(new Request('https://w.dev/guestbook', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: O, 'CF-Connecting-IP': '7.7.7.7' }, body: JSON.stringify({ name: 'Del', msg: 'delete me soon' }) }), env2, ctx).then(x => x.json());
+  puts.length = 0;
+  await worker.fetch(new Request('https://w.dev/guestbook/delete', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: O, 'CF-Connecting-IP': '7.7.7.8' }, body: JSON.stringify({ id: w.note.id, token: w.token }) }), env2, ctx);
+  t('deleting a waiting note writes only the waiting list', puts.length === 1 && puts[0] === 'gb_pending', puts);
+  const inbox = [{ id: 'real0', v: 'none', name: 'Oldest real' }, { id: 'junk', v: 'spam' }];
+  for (let i = 0; i < 298; i++) inbox.unshift({ id: 'r' + i, v: 'ok' });
+  store.set('contact_inbox', JSON.stringify(inbox));
+  await call('POST', '/contact', { name: 'New', email: 'n@x.co', message: 'hello' });
+  const after = JSON.parse(store.get('contact_inbox'));
+  t('full inbox drops spam before real messages', after.length === 300 && !after.some(m => m.id === 'junk') && after.some(m => m.id === 'real0')); }
 console.log(out.join('\n'));

@@ -46,7 +46,8 @@ used to be written in this repo.
 https://vishal-chat.vishaljjohn.workers.dev/questions?key=YOUR_ASK_LOG_KEY
 ```
 Add `&unanswered=1` to see only questions the AI couldn't answer, or `&clear=1` to empty
-the log.
+the log. Like the guestbook and contact inbox, 10 wrong keys from one address lock that
+address out for 15 minutes.
 
 ---
 
