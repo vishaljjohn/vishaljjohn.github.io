@@ -27,6 +27,8 @@
     var q = ownQuery();
     return "https://" + SITE + location.pathname + (q ? "?" + q : "") + location.hash;
   }
+  // the page's own path/query/hash go into the menu's HTML, so escape them
+  function attr(s) { return String(s).replace(/[&"<>]/g, function (c) { return { "&": "&amp;", '"': "&quot;", "<": "&lt;", ">": "&gt;" }[c]; }); }
   function currentLang() {
     var m = /[?&]_x_tr_tl=([^&]+)/.exec(location.search);
     return m ? decodeURIComponent(m[1]) : "";
@@ -97,10 +99,10 @@
     menu.hidden = true;
     var cur = onProxy() ? currentLang() : "";
     var html = '<p class="vj-lang-head">Translate this page</p><ul>';
-    if (onProxy()) html += '<li><a href="' + originalUrl() + '" lang="en">English (original)</a></li>';
+    if (onProxy()) html += '<li><a href="' + attr(originalUrl()) + '" lang="en">English (original)</a></li>';
     LANGS.forEach(function (l) {
       if (l[0] === cur) return;
-      html += '<li><a href="' + translatedUrl(l[0]) + '" lang="' + l[0] + '"' + (RTL[l[0]] ? ' dir="rtl"' : "") + ">" + l[1] + "</a></li>";
+      html += '<li><a href="' + attr(translatedUrl(l[0])) + '" lang="' + l[0] + '"' + (RTL[l[0]] ? ' dir="rtl"' : "") + ">" + l[1] + "</a></li>";
     });
     html += '</ul><p class="vj-lang-note">Automatic translation by Google. Some words may be off.</p>';
     menu.innerHTML = html;

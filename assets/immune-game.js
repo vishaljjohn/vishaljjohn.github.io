@@ -456,7 +456,7 @@
   }
 
   function localScores() {
-    try { return JSON.parse(localStorage.getItem("vj-gulp-top")) || []; } catch (e) { return []; }
+    try { var v = JSON.parse(localStorage.getItem("vj-gulp-top")); return Array.isArray(v) ? v.filter(function (r) { return r && typeof r.s === "number"; }) : []; } catch (e) { return []; }
   }
   function drawBoard() {
     boardEl.textContent = "";

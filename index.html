@@ -26,7 +26,7 @@
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <script type="application/ld+json">
     {
@@ -1898,7 +1898,7 @@
                             var img = ''; if (t.image && t.image.length) { img = (t.image[2] && t.image[2]['#text']) || (t.image[1] && t.image[1]['#text']) || ''; }
                             if (/2a96cbd8b46e442fc41c2b86b821562f/.test(img)) img = '';   // Last.fm's blank star image
                             var li = document.createElement('li');
-                            var a = document.createElement('a'); a.href = t.url || spUrl(t.name, artist);   // exact Spotify track when known a.target = '_blank'; a.rel = 'noopener';
+                            var a = document.createElement('a'); a.href = /^https:\/\//.test(t.url || '') ? t.url : spUrl(t.name, artist); a.target = '_blank'; a.rel = 'noopener';   // exact Spotify track when known
                             if (img) { var im = document.createElement('img'); im.src = img; im.alt = ''; im.onerror = function () { this.remove(); }; a.appendChild(im); }
                             else { var no = document.createElement('span'); no.className = 'sp-noart'; no.innerHTML = '<i class="fas fa-music"></i>'; a.appendChild(no); }
                             var meta = document.createElement('span'); meta.className = 'sp-meta';
