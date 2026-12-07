@@ -43,8 +43,8 @@ def label(t, what):
     bits = []
     if what and t.get("uses", 0) >= MIN_USES:
         bits.append(f"{nice(t['uses'])} {what}")
-    if t.get("downloads", 0) >= MIN_DOWNLOADS:
-        bits.append(f"{nice(t['downloads'])} GitHub downloads")
+    # GitHub clones ("downloads") are kept in the JSON but not shown: most come from bots, CI and Claude sessions
+    # (Dec 2026: 37 clones vs 5 page views), so they would overstate real use on the CV.
     if t.get("stars", 0) >= MIN_STARS:
         bits.append(f"{nice(t['stars'])} GitHub stars")
     return " · ".join(bits)
