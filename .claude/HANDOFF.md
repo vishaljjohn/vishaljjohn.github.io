@@ -85,7 +85,7 @@ Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLE
 - Past a threshold (25 site uses, 5 stars; GitHub clones are stored but NOT shown, since most are bots/CI/Claude sessions) the script sets a `label` per tool: the Coding Projects page shows it under the tool name, and it is written as `"note": "Usage: …"` on the tool's entry in `assets/cv.json` (numbers rounded down, e.g. "1,200+"). When that changes, the daily job rebuilds the CV PDF and chat knowledge, so the site, CV and bot update themselves. Don't hand-edit those notes.
 
 ### Music widget (Dec 7, 2026)
-- Last.fm's API needs a paid Pro account since Dec 1, 2026 (error 33). Vishal won't pay, so both homepages now get music from the Worker's `GET /music?limit=N`, which reads **ListenBrainz** (free, no key; user `LB_USER` in `cloudflare-worker.js`) and answers in Last.fm's JSON shape so the page code barely changed. `?u=<user>` tests with another public user (e.g. `rob`). If there are no listens the section hides itself.
+- Last.fm's API needs a paid Pro account since Dec 1, 2026 (error 33). Vishal won't pay, so both homepages now get music from the Worker's `GET /music?limit=N`, which reads **ListenBrainz** (free, no key; user `LB_USER` in `cloudflare-worker.js`) and answers in Last.fm's JSON shape so the page code barely changed. `?u=<user>` tests with another public user (e.g. `rob`). If there are no listens the section hides itself. The last good list is kept in KV `music_last` and served (source "backup") if ListenBrainz fails; refresh-data.yml opens a "Music widget:" issue if the list hasn't changed in 14 days.
 
 ## 6. Open items
 

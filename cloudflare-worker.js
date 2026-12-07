@@ -642,7 +642,7 @@ async function handleContact(request, env, origin, cors, url, ctx) {
 }
 
 const LB_USER = "vishaljjohn";   // ListenBrainz username
-async function handleMusic(url, cors, ctx) {
+async function handleMusic(url, env, cors, ctx) {
   const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "8", 10) || 8, 1), 10);
   const user = url.searchParams.get("u") || LB_USER;
   const cache = caches.default, key = new Request("https://music.cache/" + user + "/" + limit);
@@ -667,8 +667,24 @@ async function handleMusic(url, cors, ctx) {
     if (np && t.name === tracks[0].name && t.artist["#text"] === tracks[0].artist["#text"] && tracks.length === 1) continue;
     tracks.push(t);
   }
-  const ok = tracks.length > 0;
-  const res = new Response(JSON.stringify(ok ? { recenttracks: { track: tracks } } : { error: "no listens" }), {
+  // Backup: the last good list is kept in KV, so if ListenBrainz (or its Spotify import) breaks, the site keeps showing
+  // the last songs instead of going blank. "updated" tells the daily check in refresh-data.yml how fresh the data is.
+  let body, ok = tracks.length > 0;
+  const kv = user === LB_USER ? env.VISITS : null;
+  if (ok) {
+    const sig = tracks.map(t => t.name + "|" + t.artist["#text"]).join("\n");
+    body = { recenttracks: { track: tracks }, source: "live", updated: new Date().toISOString() };
+    if (kv) {
+      const prev = await kv.get("music_last", "json").catch(() => null);
+      if (!prev || prev.sig !== sig) ctx.waitUntil(kv.put("music_last", JSON.stringify({ sig, at: body.updated, tracks })));
+      else body.updated = prev.at;
+    }
+  } else {
+    const prev = kv ? await kv.get("music_last", "json").catch(() => null) : null;
+    if (prev) { ok = true; body = { recenttracks: { track: prev.tracks.map(t => { const c = { ...t }; delete c["@attr"]; return c; }) }, source: "backup", updated: prev.at }; }
+    else body = { error: "no listens" };
+  }
+  const res = new Response(JSON.stringify(body), {
     status: ok ? 200 : 404, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=30" } });
   ctx.waitUntil(cache.put(key, res.clone()));
   return new Response(res.body, { status: res.status, headers: { ...Object.fromEntries(res.headers), ...cors } });
@@ -694,7 +710,7 @@ export default {
     // Recently played music for the homepage widgets. Source: ListenBrainz (free, no key; it records Vishal's Spotify
     // plays automatically). Last.fm's API needs a paid Pro account since Dec 2026. The reply keeps Last.fm's JSON shape
     // ({recenttracks:{track:[{name, artist:{"#text"}, image:[{"#text"}], "@attr":{nowplaying}}]}}) so the pages didn't change.
-    if (request.method === "GET" && _url.pathname === "/music") return handleMusic(_url, cors, ctx);
+    if (request.method === "GET" && _url.pathname === "/music") return handleMusic(_url, env, cors, ctx);
 
     if (_url.pathname === "/hit" || _url.pathname === "/stats") return handleHit(request, env, origin, cors, _url, ctx);
     if (_url.pathname === "/scores") return handleScores(request, env, origin, cors);

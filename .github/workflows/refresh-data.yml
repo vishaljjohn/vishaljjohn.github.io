@@ -27,6 +27,22 @@ jobs:
       - run: if ! git diff --quiet -- assets/cv.json; then ./tools/build-cv-pdf.sh; fi
       # the chat bot's knowledge (newsletter posts, citation counts, every page)
       - run: python3 tools/build-chat-knowledge.py
+      # Music widget check: if the site's song list hasn't changed in 14 days, the source (ListenBrainz or its Spotify
+      # import) has probably broken, so open one GitHub issue (Vishal gets an email). Skipped until the first song arrives.
+      - name: Check music widget
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d=$(curl -s https://vishal-chat.vishaljjohn.workers.dev/music?limit=1 || true)
+          at=$(printf '%s' "$d" | python3 -c "import json,sys;print(json.load(sys.stdin).get('updated',''))" 2>/dev/null || true)
+          [ -z "$at" ] && { echo "no songs yet"; exit 0; }
+          age=$(( ( $(date +%s) - $(date -d "$at" +%s) ) / 86400 ))
+          echo "music last changed $age days ago"
+          [ "$age" -lt 14 ] && exit 0
+          t="Music widget: no new songs for $age days"
+          open=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" --jq '[.[]|select(.title|startswith("Music widget:"))]|length')
+          [ "$open" != "0" ] && exit 0
+          gh api "repos/${{ github.repository }}/issues" -f title="$t" -f body="The homepage music section hasn't seen a new song since $at. Check that ListenBrainz still records Spotify (listenbrainz.org, Settings, Connect services). The site keeps showing the last songs meanwhile. Details: handleMusic in cloudflare-worker.js."
       - name: Commit if changed
         env:
           GH_TOKEN: ${{ github.token }}
