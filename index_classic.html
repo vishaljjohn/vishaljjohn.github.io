@@ -242,7 +242,7 @@
                 <ul class="track-list" id="track-list">
                     <li class="track-loading">Loading tracks...</li>
                 </ul>
-                <p class="sp-note">Samples from Apple Music</p>
+                <p class="sp-note">30-second samples from Deezer and Apple Music</p>
                 <a class="spotify-open" href="https://listenbrainz.org/user/vishaljjohn/" target="_blank" rel="noopener">
                     <i class="fas fa-headphones" aria-hidden="true"></i> ListenBrainz Profile
                 </a>
@@ -270,7 +270,7 @@
         // escape track/artist names so titles with < or & can't break the list
         const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
         let loaded = false, shown = '';
-        const spUrl = t => 'https://open.spotify.com/search/' + encodeURIComponent((t.name + ' ' + (t.artist?.['#text'] || '')).trim());
+        const spUrl = t => t.url || 'https://open.spotify.com/search/' + encodeURIComponent((t.name + ' ' + (t.artist?.['#text'] || '')).trim());
         function loadTracks() {
             fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=8')   // see handleMusic in cloudflare-worker.js
                 .then(r => { if (!r.ok) throw new Error('music ' + r.status); return r.json(); })
@@ -292,7 +292,7 @@
                             </div>
                         </li>`;
                     }).join('');
-                    Array.from(list.children).forEach((li, i) => li.appendChild(spPreview.button(tracks[i].name, tracks[i].artist?.['#text'] || '', spUrl(tracks[i]))));
+                    Array.from(list.children).forEach((li, i) => li.appendChild(spPreview.button(tracks[i].name, tracks[i].artist?.['#text'] || '', spUrl(tracks[i]), tracks[i].preview)));
                     spPreview.paint();
                     // big card for the latest track (skips Last.fm's blank star image)
                     const t0 = tracks[0], artist = t0.artist?.['#text'] || '';

@@ -563,7 +563,7 @@
     <div class="sp-panel" id="spPanel">
         <div class="sp-head"><i class="fab fa-spotify"></i> Recently played</div>
         <ul class="sp-list" id="spList"></ul>
-        <p class="sp-note">Samples from Apple Music</p>
+        <p class="sp-note">30-second samples from Deezer and Apple Music</p>
         <a class="sp-open" href="https://open.spotify.com/user/22enikmc36cjblojhfhekdvzq" target="_blank" rel="noopener"><i class="fab fa-spotify"></i> Open Spotify</a>
     </div>
 
@@ -1898,13 +1898,13 @@
                             var img = ''; if (t.image && t.image.length) { img = (t.image[2] && t.image[2]['#text']) || (t.image[1] && t.image[1]['#text']) || ''; }
                             if (/2a96cbd8b46e442fc41c2b86b821562f/.test(img)) img = '';   // Last.fm's blank star image
                             var li = document.createElement('li');
-                            var a = document.createElement('a'); a.href = spUrl(t.name, artist); a.target = '_blank'; a.rel = 'noopener';
+                            var a = document.createElement('a'); a.href = t.url || spUrl(t.name, artist);   // exact Spotify track when known a.target = '_blank'; a.rel = 'noopener';
                             if (img) { var im = document.createElement('img'); im.src = img; im.alt = ''; im.onerror = function () { this.remove(); }; a.appendChild(im); }
                             else { var no = document.createElement('span'); no.className = 'sp-noart'; no.innerHTML = '<i class="fas fa-music"></i>'; a.appendChild(no); }
                             var meta = document.createElement('span'); meta.className = 'sp-meta';
                             var nm = document.createElement('span'); nm.className = 'sp-name'; nm.textContent = t.name;
                             var ar = document.createElement('span'); ar.className = 'sp-artist'; ar.textContent = artist;
-                            meta.appendChild(nm); meta.appendChild(ar); a.appendChild(meta); li.appendChild(a); li.appendChild(spPreview.button(t.name, artist, a.href)); list.appendChild(li);
+                            meta.appendChild(nm); meta.appendChild(ar); a.appendChild(meta); li.appendChild(a); li.appendChild(spPreview.button(t.name, artist, a.href, t.preview)); list.appendChild(li);
                         });
                         spPreview.paint();
                     }).catch(function () {});

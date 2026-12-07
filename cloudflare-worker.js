@@ -655,6 +655,10 @@ async function handleMusic(url, env, cors, ctx) {
     const m = l.track_metadata || {}, map = m.mbid_mapping || {};
     const art = map.caa_release_mbid ? "https://coverartarchive.org/release/" + map.caa_release_mbid + "/front-250" : "";
     const t = { name: m.track_name || "", artist: { "#text": m.artist_name || "" }, image: [{ "#text": art }, { "#text": art }, { "#text": art }, { "#text": art }] };
+    const ai = m.additional_info || {};
+    const sp = ai.spotify_id || (String(ai.origin_url || "").match(/open\.spotify\.com\/track\/[A-Za-z0-9]+/) || [""])[0];
+    if (sp) t.url = sp.startsWith("http") ? sp : "https://" + sp;   // exact Spotify track link when the listen came from Spotify
+    if (ai.isrc) t.isrc = ai.isrc;
     if (playing) t["@attr"] = { nowplaying: "true" };
     return t;
   };
@@ -664,9 +668,25 @@ async function handleMusic(url, env, cors, ctx) {
   for (const l of (recent && recent.payload && recent.payload.listens) || []) {
     if (tracks.length >= limit) break;
     const t = toTrack(l, false);
+    const last = tracks[tracks.length - 1];
+    if (last && last.name === t.name && last.artist["#text"] === t.artist["#text"]) continue;   // Spotify import can double a listen
     if (np && t.name === tracks[0].name && t.artist["#text"] === tracks[0].artist["#text"] && tracks.length === 1) continue;
     tracks.push(t);
   }
+  // Exact 30-second samples (and missing album art) from Deezer's free API, matched by ISRC (the recording's ID), so the
+  // sample is always the right song. Songs without a match fall back to the Apple search in assets/sp-preview.js.
+  await Promise.all(tracks.map(async t => {
+    if (!t.isrc) return;
+    try {
+      const r = await fetch("https://api.deezer.com/track/isrc:" + encodeURIComponent(t.isrc), { cf: { cacheTtl: 600, cacheEverything: true } });
+      const d = r.ok ? await r.json() : null;
+      if (!d || d.error) return;
+      if (d.preview) t.preview = d.preview;
+      const cover = d.album && (d.album.cover_big || d.album.cover_medium);
+      if (cover && !t.image[0]["#text"]) t.image = t.image.map(() => ({ "#text": cover }));
+    } catch (e) { /* no sample: the page falls back to Apple's search */ }
+  }));
+
   // Backup: the last good list is kept in KV, so if ListenBrainz (or its Spotify import) breaks, the site keeps showing
   // the last songs instead of going blank. "updated" tells the daily check in refresh-data.yml how fresh the data is.
   let body, ok = tracks.length > 0;
@@ -676,7 +696,8 @@ async function handleMusic(url, env, cors, ctx) {
     body = { recenttracks: { track: tracks }, source: "live", updated: new Date().toISOString() };
     if (kv) {
       const prev = await kv.get("music_last", "json").catch(() => null);
-      if (!prev || prev.sig !== sig) ctx.waitUntil(kv.put("music_last", JSON.stringify({ sig, at: body.updated, tracks })));
+      // previews are signed links that expire, so the backup keeps everything but them
+      if (!prev || prev.sig !== sig) ctx.waitUntil(kv.put("music_last", JSON.stringify({ sig, at: body.updated, tracks: tracks.map(({ preview, ...rest }) => rest) })));
       else body.updated = prev.at;
     }
   } else {

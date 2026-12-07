@@ -1,12 +1,14 @@
-/* Play buttons for the recently played lists: 30-second samples from Apple's
-   free search API (Spotify no longer offers previews). Songs without a sample
+/* Play buttons for the recently played lists. The Worker's /music sends an exact 30-second sample (Deezer, matched by
+   the recording's ISRC) when it can; otherwise this looks the song up in Apple's free search API (Spotify no longer
+   offers previews). Songs without a sample
    open on Spotify instead. Lookups run ahead of the tap because phones only
    allow audio and new tabs straight from a tap. */
 (function () {
   var found = {};   // "name|artist" -> promise of a sample url ('' if none)
   var audio = null, playing = '';
 
-  function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  // lower-case, accents removed, any script kept (so non-English titles can still match)
+  function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
   // "Song (feat. X) - Remastered 2011" -> "Song"
   function title(s) { return String(s || '').replace(/\s*[(\[].*$/, '').replace(/\s+-\s+.*$/, ''); }
   function close(a, b) { a = norm(a); b = norm(b); return !!a && !!b && (a.indexOf(b) !== -1 || b.indexOf(a) !== -1); }
@@ -42,13 +44,14 @@
     paint();
   }
 
-  function button(name, artist, spotifyUrl) {
+  function button(name, artist, spotifyUrl, preview) {
     var key = name + '|' + artist;
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'sp-play';
     b.dataset.key = key; b.dataset.label = name + ' by ' + artist; b.dataset.url = '';
     b.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i>';
-    lookup(name, artist).then(function (url) { b.dataset.url = url; paint(); });
+    if (preview) b.dataset.url = preview;
+    else lookup(name, artist).then(function (url) { b.dataset.url = url; paint(); });
     b.addEventListener('click', function (e) {
       e.preventDefault(); e.stopPropagation();
       if (!b.dataset.url) { window.open(spotifyUrl, '_blank', 'noopener'); return; }
@@ -57,7 +60,11 @@
       audio.src = b.dataset.url;
       playing = key; paint();
       var p = audio.play();
-      if (p && p.catch) p.catch(function () { if (playing === key) stop(); });
+      if (p && p.catch) p.catch(function () {
+        if (playing === key) stop();
+        // an old sample link can expire on a page left open for hours: swap in Apple's sample for next time
+        if (preview && b.dataset.url === preview) lookup(name, artist).then(function (url) { b.dataset.url = url; paint(); });
+      });
     });
     return b;
   }
