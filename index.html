@@ -1670,7 +1670,7 @@
         }
 
         /* ---- Goodbye screen shared by "End call" and "Decline": a knock-knock joke or riddle
-           (punchline after a beat, tap to skip), or sometimes a one-liner ---- */
+           (punchline after a beat, tap to skip). End call is always a joke; Decline sometimes shows a one-liner ---- */
         function pickOne(a) { return a[Math.floor(Math.random() * a.length)]; }
         var knock = [
             ["lettuce", "lettuce in, it's cold out here!"],
@@ -1692,7 +1692,22 @@
             ["icy", "icy you checking out my website!"],
             ["dewey", "dewey have to keep doing knock-knock jokes?"],
             ["luke", "luke through the peephole and find out."],
-            ["candice", "candice door open or what?"]
+            ["candice", "candice door open or what?"],
+            ["iva", "iva sore hand from knocking."],
+            ["justin", "justin time for the classic site."],
+            ["annie", "annie thing new on the website?"],
+            ["europe", "europe early today, aren't you?"],
+            ["needle", "needle little help finding the classic site?"],
+            ["alpaca", "alpaca the stethoscope, you grab the snacks."],
+            ["ken", "ken i come in? it's freezing."],
+            ["wooden shoe", "wooden shoe like to see my projects?"],
+            ["interrupting cow", "moo!"],
+            ["beets", "beets me, i just work here."],
+            ["kiwi", "kiwi go to the classic site now?"],
+            ["noah", "noah good place to get coffee around here?"],
+            ["radio", "radio not, here i come!"],
+            ["owls", "owls say who, but you already knew that."],
+            ["cargo", "cargo beep beep, next stop: the classic site."]
         ];
         var riddles = [
             ["what do you call a fake noodle?", "an impasta."],
@@ -1720,10 +1735,48 @@
             ["why did the scarecrow win an award?", "he was outstanding in his field."],
             ["what did one wall say to the other wall?", "i'll meet you at the corner."],
             ["what do you call a sad cup of coffee?", "depresso."],
-            ["why did the math book look so sad?", "it had too many problems."]
+            ["why did the math book look so sad?", "it had too many problems."],
+            ["why did the heart break up with the brain?", "it needed some space to beat."],
+            ["what do you call a lazy kangaroo?", "a pouch potato."],
+            ["why did the golfer bring two pairs of pants?", "in case he got a hole in one."],
+            ["what did the stethoscope say to the doctor?", "you've got a lot on your chest."],
+            ["why did the student eat his homework?", "the teacher said it was a piece of cake."],
+            ["what do you call a belt made of watches?", "a waist of time."],
+            ["why did the bicycle fall over?", "it was two tired."],
+            ["what do you call a bone that tells jokes?", "the humerus."],
+            ["why did the blood cell fail its test?", "it was in vein."],
+            ["what do you call an x-ray of a cat?", "a cat scan."],
+            ["why are kidneys so good at their job?", "they always filter out the drama."],
+            ["what did the grape do when it got stepped on?", "it let out a little wine."],
+            ["why don't eggs tell jokes?", "they'd crack each other up."],
+            ["what do you call a deer with no eyes?", "no idea."],
+            ["why did the coffee file a police report?", "it got mugged."],
+            ["what do you call a pig that does karate?", "a pork chop."],
+            ["why was the broom late?", "it over-swept."],
+            ["what did the ocean say to the beach?", "nothing, it just waved."],
+            ["why did the tomato blush?", "it saw the salad dressing."],
+            ["what do you call a factory that makes okay products?", "a satisfactory."],
+            ["why do bees have sticky hair?", "they use honeycombs."],
+            ["what do you call a snowman with a six-pack?", "an abdominal snowman."],
+            ["why did the phone wear glasses?", "it lost its contacts."],
+            ["what kind of tree fits in your hand?", "a palm tree."]
         ];
+        // No repeats: every joke gets an id, and the ones this browser has seen are remembered (localStorage
+        // "vjJokesSeen"). A visitor only sees a joke again after they've seen all of them.
+        var JOKES = knock.map(function (k, i) { return { id: 'k' + i + ':' + k[0], k: k }; })
+            .concat(riddles.map(function (r, i) { return { id: 'r' + i + ':' + r[0].slice(0, 24), r: r }; }));
+        function nextJoke() {
+            var seen = [];
+            try { seen = JSON.parse(localStorage.getItem('vjJokesSeen') || '[]'); if (!Array.isArray(seen)) seen = []; } catch (e) { seen = []; }
+            var fresh = JOKES.filter(function (j) { return seen.indexOf(j.id) === -1; });
+            if (!fresh.length) { seen = []; fresh = JOKES; }   // heard them all: start over
+            var j = pickOne(fresh);
+            seen.push(j.id);
+            try { localStorage.setItem('vjJokesSeen', JSON.stringify(seen)); } catch (e) {}
+            return j;
+        }
         var endSkip = null, endTimers = [];
-        function showEnd(title, oneLiners, plainWait) {
+        function showEnd(title, oneLiners, plainWait, jokesOnly) {
             var ec = document.getElementById('endingCall');
             // a second tap on End call, or a fresh hang-up after coming Back: drop the earlier screen's timers and skip handler
             endTimers.forEach(clearTimeout); endTimers = [];
@@ -1732,13 +1785,10 @@
             var roll = Math.random(), wait = plainWait, line = '';
             ec.querySelector('.ec-title').textContent = title;
             punch.textContent = ''; punch.classList.remove('show'); skip.hidden = true;
-            if (roll < 0.4) {
-                var k = pickOne(knock);
-                sub.textContent = "knock knock.\nwho's there?\n" + k[0] + ".\n" + k[0] + " who?";
-                line = k[1]; wait = 6500;
-            } else if (roll < 0.8) {
-                var r = pickOne(riddles);
-                sub.textContent = r[0]; line = r[1]; wait = 5000;
+            if (jokesOnly || roll < 0.8) {
+                var j = nextJoke();
+                if (j.k) { sub.textContent = "knock knock.\nwho's there?\n" + j.k[0] + ".\n" + j.k[0] + " who?"; line = j.k[1]; wait = 6500; }
+                else { sub.textContent = j.r[0]; line = j.r[1]; wait = 5000; }
             } else {
                 sub.textContent = pickOne(oneLiners);
             }
@@ -1758,23 +1808,8 @@
         var endBtn = document.getElementById('endCall');
         if (endBtn) {
             endBtn.addEventListener('click', function () {
-                var byes = [
-                    "taking you to my classic site",
-                    "signing out to the night team…",
-                    "discharging you to the classic site",
-                    "transferring care to the classic site",
-                    "paging the classic site, please hold",
-                    "thanks for rounding with me",
-                    "you've been cleared for discharge",
-                    "thanks for the chat. the full tour is this way",
-                    "great catching up. here's everything else",
-                    "call ended, but the website's still open",
-                    "hanging up before my pager goes off",
-                    "ending call before i run out of small talk",
-                    "hibachi break, back in a bit"
-                ];
                 buzz(40);
-                showEnd('ending call…', byes, 2000); // also resets the screen if a decline changed it before coming Back
+                showEnd('ending call…', [], 2000, true); // always a joke, never the same one twice; also resets the screen if a decline changed it before coming Back
             });
             // coming Back from the classic site restores this page from the cache with the
             // "ending call…" screen still up; take it down again
