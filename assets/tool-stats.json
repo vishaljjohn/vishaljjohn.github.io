@@ -1,18 +1,18 @@
 {
  "tools": {
   "anki-face-control": {
-   "downloads": 16,
+   "downloads": 26,
    "forks": 0,
-   "github_views": 2,
+   "github_views": 3,
    "release_downloads": 3,
    "stars": 0,
    "traffic_since": "2026-11-23",
    "uses": 0
   },
   "ankimedref": {
-   "downloads": 37,
+   "downloads": 44,
    "forks": 0,
-   "github_views": 5,
+   "github_views": 6,
    "release_downloads": 5,
    "stars": 1,
    "traffic_since": "2026-11-23",
@@ -22,18 +22,18 @@
    "uses": 0
   },
   "qbank2anki": {
-   "downloads": 7,
+   "downloads": 26,
    "forks": 0,
-   "github_views": 1,
+   "github_views": 2,
    "release_downloads": 2,
    "stars": 0,
    "traffic_since": "2026-11-23",
    "uses": 0
   },
   "test-simulator": {
-   "downloads": 15,
+   "downloads": 27,
    "forks": 0,
-   "github_views": 1,
+   "github_views": 2,
    "release_downloads": 0,
    "stars": 0,
    "traffic_since": "2026-11-23",
