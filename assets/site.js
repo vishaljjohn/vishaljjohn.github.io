@@ -9,6 +9,7 @@
       list.classList.toggle("open", open);
       btn.classList.toggle("open", open);
       btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) { var first = list.querySelector("a"); if (first) first.focus(); }
     }
     if (btn && list) {
       btn.addEventListener("click", function (e) { e.stopPropagation(); setMenu(!list.classList.contains("open")); });

@@ -6,13 +6,13 @@
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Vishal John | Medical Student, Aspiring Coffee Shop Owner & Balloon Animal Artist</title>
-    <meta name="description" content="Vishal John is a third-year medical student at the University of Louisville. Say hi on a playful video-call homepage and explore his research, writing, and volunteering.">
+    <meta name="description" content="Vishal John is a third-year medical student at the University of Louisville. Say hi on a video-call homepage and explore his research, writing and volunteering.">
     <meta name="author" content="Vishal John">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://www.vishaljohn.com/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Vishal John">
-    <meta property="og:description" content="Vishal John is a third-year medical student at the University of Louisville. Say hi on a playful video-call homepage and explore his research, writing, and volunteering.">
+    <meta property="og:description" content="Vishal John is a third-year medical student at the University of Louisville. Say hi on a playful video-call homepage and explore his research, writing and volunteering.">
     <meta property="og:url" content="https://www.vishaljohn.com/">
     <meta property="og:image" content="https://www.vishaljohn.com/assets/og-image.jpg">
     <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
     <meta property="og:site_name" content="Vishal John">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Vishal John">
-    <meta name="twitter:description" content="Vishal John is a third-year medical student at the University of Louisville. Say hi on a playful video-call homepage and explore his research, writing, and volunteering.">
+    <meta name="twitter:description" content="Vishal John is a third-year medical student at the University of Louisville. Say hi on a playful video-call homepage and explore his research, writing and volunteering.">
     <meta name="twitter:image" content="https://www.vishaljohn.com/assets/og-image.jpg">
     <meta name="theme-color" content="#0b0c0e">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
@@ -542,7 +542,7 @@
 <body class="no-video">
 
     <!-- "Connecting…" intro -->
-    <div class="ringing" id="ringing" role="dialog" aria-label="Incoming video call from Vishal John">
+    <div class="ringing" id="ringing" role="dialog" aria-modal="true" aria-label="Incoming video call from Vishal John">
         <div class="ring-inner">
             <div class="ring-photo"><span></span><span></span><img src="images/Vishal%20John%20Headshot.jpg" alt=""></div>
             <div class="ring-name">Vishal John</div>
@@ -605,7 +605,7 @@
     <noscript>
         <div style="position:fixed;inset:0;z-index:9999;background:#fff;color:#222;overflow:auto;padding:48px 20px;font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;">
             <div style="max-width:640px;margin:0 auto;line-height:1.6;">
-                <h1 style="margin:0 0 8px;">Vishal John</h1>
+                <h2 style="margin:0 0 8px;font-size:2em;font-weight:bold;">Vishal John</h2>
                 <p style="color:#555;margin:0 0 20px;">M3 medical student at the University of Louisville School of Medicine, children's book author, balloon animal artist, and aspiring coffee shop owner.</p>
                 <p style="margin:0 0 14px;">This homepage is interactive and works best with JavaScript on. In the meantime, here are the main pages:</p>
                 <ul style="line-height:2;">
@@ -637,7 +637,7 @@
     <!-- Top bar -->
     <div class="topbar">
         <a href="index.html" class="logo" aria-label="Vishal John, home"><svg class="vj-mark" viewBox="6 4 47 55" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9 23 36M34 9 23 36"/><path d="M23 36v8a10 10 0 0 0 20 0V27"/></g><circle cx="12" cy="9" r="3.2" fill="currentColor"/><circle cx="34" cy="9" r="3.2" fill="currentColor"/><circle class="vj-mark-c" cx="43" cy="20" r="5.25" fill="none" stroke-width="4.5"/></svg></a>
-        <button type="button" class="topbtn" id="optBtn" aria-label="Options"><i class="fas fa-ellipsis-h"></i></button>
+        <button type="button" class="topbtn" id="optBtn" aria-label="Options" aria-expanded="false" aria-controls="optMenu"><i class="fas fa-ellipsis-h"></i></button>
     </div>
     <div class="menu" id="optMenu">
         <a href="pages/about.html"><i class="fas fa-user"></i> About me</a>
@@ -710,7 +710,7 @@
     </div>
 
     <!-- Projects overlay -->
-    <div class="overlay" id="ovWork">
+    <div class="overlay" id="ovWork" role="dialog" aria-modal="true" aria-label="Things I’ve worked on">
         <div class="sheet">
             <div class="sheet-head"><h2>Things I&rsquo;ve worked on</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="grid" id="workGrid"></div>
@@ -718,11 +718,11 @@
     </div>
 
     <!-- Info overlay -->
-    <div class="overlay" id="ovInfo">
+    <div class="overlay" id="ovInfo" role="dialog" aria-modal="true" aria-label="About Vishal">
         <div class="sheet">
             <div class="sheet-head"><h2>About Vishal</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="info-row">
-                <img src="images/Vishal%20John%20Headshot.jpg" alt="Vishal John">
+                <img src="images/Vishal%20John%20Headshot.jpg" alt="Vishal John" loading="lazy" decoding="async">
                 <div class="info-body">
                     <p>M3 medical student at the University of Louisville School of Medicine.</p>
                     <p>Children&rsquo;s book author, balloon animal artist, and aspiring coffee shop owner.</p>
@@ -733,7 +733,7 @@
     </div>
 
     <!-- Links overlay -->
-    <div class="overlay" id="ovLinks">
+    <div class="overlay" id="ovLinks" role="dialog" aria-modal="true" aria-label="Find me online">
         <div class="sheet">
             <div class="sheet-head"><h2>Find me online</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="links">
@@ -748,7 +748,7 @@
     </div>
 
     <!-- Share overlay -->
-    <div class="overlay" id="ovShare">
+    <div class="overlay" id="ovShare" role="dialog" aria-modal="true" aria-label="Share this site">
         <div class="sheet">
             <div class="sheet-head"><h2>Share this site</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="share-url">
@@ -765,7 +765,7 @@
     </div>
 
     <!-- Filters & stickers overlay -->
-    <div class="overlay" id="ovFilters">
+    <div class="overlay" id="ovFilters" role="dialog" aria-modal="true" aria-label="Filters and face effects">
         <div class="sheet">
             <div class="sheet-head"><h2>Filters &amp; face effects</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="fsec">Vibe</div>
@@ -778,7 +778,7 @@
     </div>
 
     <!-- "Share screen" project tour -->
-    <div class="overlay" id="ovScreen">
+    <div class="overlay" id="ovScreen" role="dialog" aria-modal="true" aria-label="Project tour">
         <div class="screen-share">
             <div class="ss-bar"><span class="ss-livedot"></span> Vishal is sharing their screen <button type="button" class="sheet-close" data-close aria-label="Close" style="margin-left:auto;">&times;</button></div>
             <div class="ss-stage" id="ssStage">
@@ -960,19 +960,54 @@
 
         /* ---- Options menu ---- */
         var optBtn = document.getElementById('optBtn'), optMenu = document.getElementById('optMenu');
-        optBtn.addEventListener('click', function (e) { e.stopPropagation(); optMenu.classList.toggle('open'); });
-        document.addEventListener('click', function () { optMenu.classList.remove('open'); });
+        function setOpt(open) { optMenu.classList.toggle('open', open); optBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
+        optBtn.addEventListener('click', function (e) { e.stopPropagation(); setOpt(!optMenu.classList.contains('open')); });
+        document.addEventListener('click', function () { setOpt(false); });
 
         /* ---- Overlays ---- */
-        function openOv(id) { document.getElementById(id).classList.add('open'); }
-        function closeAll() { document.querySelectorAll('.overlay').forEach(function (o) { o.classList.remove('open'); }); }
+        // focus moves into an open overlay (and stays there on Tab), then goes back where it was on close
+        var ovReturn = null;
+        function ovFocusables(o) {
+            return Array.prototype.filter.call(o.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'), function (el) {
+                return !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden';
+            });
+        }
+        function openOv(id, from) {
+            var o = document.getElementById(id);
+            if (!document.querySelector('.overlay.open')) ovReturn = from || document.activeElement;
+            o.classList.add('open');
+            var first = o.querySelector('[data-close]') || ovFocusables(o)[0];
+            if (first) first.focus({ preventScroll: true });
+        }
+        function closeAll() {
+            var was = document.querySelector('.overlay.open');
+            document.querySelectorAll('.overlay').forEach(function (o) { o.classList.remove('open'); });
+            if (was && ovReturn && ovReturn.focus && document.contains(ovReturn)) ovReturn.focus({ preventScroll: true });
+            if (was) ovReturn = null;
+        }
         var mLinks = document.getElementById('mLinks');
-        if (mLinks) mLinks.addEventListener('click', function (e) { e.preventDefault(); optMenu.classList.remove('open'); openOv('ovLinks'); });
+        if (mLinks) mLinks.addEventListener('click', function (e) { e.preventDefault(); setOpt(false); openOv('ovLinks', optBtn); });
         document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeAll); });
         document.querySelectorAll('.overlay').forEach(function (o) {
             o.addEventListener('click', function (e) { if (e.target === o) closeAll(); });
         });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeAll(); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                closeAll();
+                if (optMenu.classList.contains('open')) { setOpt(false); optBtn.focus(); }
+                var rb = document.getElementById('reactBar'); if (rb) rb.classList.remove('open');
+                var sp = document.getElementById('spPanel');
+                if (sp && sp.classList.contains('open')) { sp.classList.remove('open'); if (window.spPreview) spPreview.stop(); }
+            } else if (e.key === 'Tab') {
+                var o = document.querySelector('.overlay.open'); if (!o) return;
+                var f = ovFocusables(o); if (!f.length) return;
+                var at = f.indexOf(document.activeElement);
+                if (at === -1 || (!e.shiftKey && at === f.length - 1) || (e.shiftKey && at === 0)) {
+                    e.preventDefault();
+                    f[at === -1 ? 0 : (e.shiftKey ? f.length - 1 : 0)].focus();
+                }
+            }
+        });
 
         /* ---- Projects grid ---- */
         // small copies for tiles and blurred backdrops (full-size photos are only needed when shown large)
@@ -1832,13 +1867,20 @@
             var answered = false;
             try { answered = sessionStorage.getItem('vj_answered') === '1'; } catch (e) {}
             function remember() { try { sessionStorage.setItem('vj_answered', '1'); } catch (e) {} }
+            var inerted = [];
             function hide() {
+                inerted.forEach(function (el) { el.inert = false; }); inerted = [];
                 c.classList.add('gone');
                 setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 400);
             }
             // already answered this visit (e.g. came back with the Video call button): skip the ring
             if (answered) { c.parentNode.removeChild(c); setTimeout(startCall, 0); return; }
             var accept = document.getElementById('ringAccept');
+            // while it rings, only the Accept / Decline buttons can be reached
+            Array.prototype.forEach.call(document.body.children, function (el) {
+                if (el !== c && !/^(SCRIPT|NOSCRIPT|STYLE)$/.test(el.tagName) && !el.inert) { el.inert = true; inerted.push(el); }
+            });
+            accept.focus({ preventScroll: true, focusVisible: false });   // no ring until the visitor uses the keyboard
             accept.addEventListener('click', function () { remember(); buzz(20); hide(); startCall(); });
             document.getElementById('ringDecline').addEventListener('click', function () {
                 remember(); buzz([30, 40, 30]);

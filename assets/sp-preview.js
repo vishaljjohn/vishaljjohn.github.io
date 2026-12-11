@@ -30,7 +30,13 @@
   }
 
   function paint() {
-    Array.prototype.forEach.call(document.querySelectorAll('.sp-play'), function (b) {
+    var btns = document.querySelectorAll('.sp-play');
+    // the list was rebuilt without the song that's playing: stop it rather than leave it with no pause button
+    if (playing && !Array.prototype.some.call(btns, function (b) { return b.dataset.key === playing; })) {
+      if (audio) audio.pause();
+      playing = '';
+    }
+    Array.prototype.forEach.call(btns, function (b) {
       var on = !!playing && b.dataset.key === playing;
       b.classList.toggle('on', on);
       b.querySelector('i').className = 'fas ' + (on ? 'fa-pause' : b.dataset.url ? 'fa-play' : 'fa-external-link-alt');

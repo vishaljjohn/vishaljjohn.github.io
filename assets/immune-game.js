@@ -581,11 +581,14 @@
 
   root.querySelector(".gg-go").addEventListener("click", start);
   root.querySelector(".gg-again").addEventListener("click", start);
-  root.querySelector(".gg-quit").addEventListener("click", function () {
+  function quit() {
     stopPlaying();
     root.classList.remove("ended");
     startPanel.hidden = false; endPanel.hidden = true;
-  });
+  }
+  root.querySelector(".gg-quit").addEventListener("click", quit);
+  // Escape quits a running game, just like the × button
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && running) quit(); });
 
   // share with a teacher: native share sheet on phones, email elsewhere
   root.querySelector(".gg-share").addEventListener("click", function () {
