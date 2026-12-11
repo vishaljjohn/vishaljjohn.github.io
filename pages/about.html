@@ -54,7 +54,8 @@
     <link rel="stylesheet" href="../assets/site.css">
     <style>
         .tl-card { margin-top: 28px; padding: 36px 48px; }
-        .tl-heading { margin: 0 0 22px !important; font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent); }
+        .tl-heading, body.content-page section > h2.tl-heading { margin: 0 0 22px !important; padding: 0; border: 0; font-size: 13px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--accent); }
+        body.content-page section > h2.tl-heading::after { content: none; display: none; }
         .timeline { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); position: relative; }
         .timeline::before { content: ""; position: absolute; left: 12.5%; right: 12.5%; top: 9px; height: 2px; background: var(--line); }
         .timeline li { position: relative; text-align: center; }
@@ -79,7 +80,7 @@
         html.dark .tl-name { color: #f0f3f7; }
         html.dark .tl-what { color: #cdd4de; }
         html.dark .tl-year { color: #9aa4b2; }
-        html.dark .tl-heading { color: #6cb6ff; }
+        html.dark .tl-heading, html.dark body.content-page section > h2.tl-heading { color: #6cb6ff; }
         @media (hover: none) {
             .image-section:hover .img-default { opacity: 1; }
             .image-section:hover .img-fun { opacity: 0; }
@@ -157,6 +158,27 @@
             .cv-sec > h3 { break-after: avoid; }
         }
     </style>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "@id": "https://www.vishaljohn.com/#person",
+      "name": "Vishal John",
+      "url": "https://www.vishaljohn.com/",
+      "mainEntityOfPage": "https://www.vishaljohn.com/pages/about.html",
+      "image": "https://www.vishaljohn.com/images/Vishal%20John%20Headshot.jpg",
+      "jobTitle": "Medical Student",
+      "worksFor": { "@type": "CollegeOrUniversity", "name": "University of Louisville School of Medicine" },
+      "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Michigan" },
+      "sameAs": [
+        "https://www.linkedin.com/in/vishaljjohn/",
+        "https://github.com/vishaljjohn",
+        "https://scholar.google.com/citations?user=QXyjTGgAAAAJ",
+        "https://www.researchgate.net/profile/Vishal-John",
+        "https://medium.com/@vishaljjohn"
+      ]
+    }
+    </script>
 </head>
 
 <body class="content-page">
@@ -185,8 +207,8 @@
             <h2>About Me</h2>
 
             <div class="image-section" role="button" tabindex="0" aria-label="Tap to switch photos" aria-pressed="false">
-                <img decoding="async" fetchpriority="high" class="img-default" src="../images/Vishal%20John%20Headshot.jpg" alt="Vishal John">
-                <img loading="lazy" decoding="async" class="img-fun" src="../images/vishal-john-2.jpg" alt="Vishal John, smiling">
+                <img width="1000" height="1500" decoding="async" fetchpriority="high" class="img-default" src="../images/Vishal%20John%20Headshot.jpg" alt="Vishal John">
+                <img width="1000" height="1500" loading="lazy" decoding="async" class="img-fun" src="../images/vishal-john-2.jpg" alt="Vishal John, smiling">
             </div>
 
             <div class="description-section">
@@ -207,7 +229,7 @@
         <section class="main-content tl-card" aria-label="My path so far">
             <h2 class="tl-heading">My path so far</h2>
             <ol class="timeline">
-                <li><a href="#cv"><span class="tl-dot"></span><span class="tl-year">2017 – 2021</span><span class="tl-name">University of Michigan</span><span class="tl-what">B.S., Biopsychology, Cognition &amp; Neuroscience</span></a></li>
+                <li><a href="#cv"><span class="tl-dot"></span><span class="tl-year">2017 – 2021</span><span class="tl-name">University of Michigan</span><span class="tl-what">B.S., Biopsychology, Cognition, and Neuroscience</span></a></li>
                 <li><a href="koschmannlab.html"><span class="tl-dot"></span><span class="tl-year">2021 – 2023</span><span class="tl-name">Koschmann Lab</span><span class="tl-what">Pediatric brain cancer research</span></a></li>
                 <li><a href="mircore.html"><span class="tl-dot"></span><span class="tl-year">2023 – 2024</span><span class="tl-name">miRcore</span><span class="tl-what">Project Lead, genomics education</span></a></li>
                 <li><a href="#cv"><span class="tl-dot"></span><span class="tl-year">2024 – 2028</span><span class="tl-name">UofL School of Medicine</span><span class="tl-what">M.D. candidate</span></a></li>
@@ -367,7 +389,7 @@
         });
     })();
     </script>
-    <script src="../assets/site.js"></script>
+    <script src="../assets/site.js" defer></script>
     <script src="../assets/chat-widget.js" defer></script>
     <script src="../assets/theme.js"></script>
     <script src="../assets/translate.js" defer></script>

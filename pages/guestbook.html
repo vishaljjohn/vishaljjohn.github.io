@@ -196,6 +196,9 @@
             .note-sig { font-size: 16px; } .note-sig small { font-size: 14px; }
             .note .tape { width: 70px; margin-left: -35px; }
             .compose textarea { font-size: 22px; }
+            .compose input[type="text"] { min-height: 40px; }
+            .compose label.gb-l { opacity: .75; }
+            .note-badge { font-size: 12px; }
         }
         @media (max-width: 340px) { .gb-grid { grid-template-columns: 1fr; padding: 0 18px; } }
     </style>
@@ -476,7 +479,7 @@
                     if (first && first.scrollIntoView) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 })
                 .catch(function (err) {
-                    say(err && err.message && err.message !== 'down' && err.message !== 'Failed to fetch' ? err.message : 'Couldn’t pin your note right now. Please try again in a bit.', true);
+                    say(err && err.message && err.message !== 'down' && !/fetch|network|load/i.test(err.message) ? err.message : 'Couldn’t pin your note right now. Please try again in a bit.', true);
                 })
                 .then(function () { submit.disabled = false; });
         });
@@ -525,7 +528,7 @@
         load().catch(function () { countEl.textContent = 'The wall is warming up. Be one of the first to pin a note!'; });
     })();
     </script>
-    <script src="../assets/site.js"></script>
+    <script src="../assets/site.js" defer></script>
     <script src="../assets/chat-widget.js" defer></script>
     <script src="../assets/theme.js"></script>
     <script src="../assets/translate.js" defer></script>

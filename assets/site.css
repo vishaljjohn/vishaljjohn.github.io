@@ -226,7 +226,14 @@ html.dark .image-section, html.dark img { } /* leave photos untouched */
 .vj-theme-toggle { position: fixed; left: 20px; bottom: 20px; z-index: 2147483000; width: 46px; height: 46px; border-radius: 50%; border: none; cursor: pointer; background: #161a20; color: #ffd76a; box-shadow: 0 6px 18px rgba(0,0,0,0.28); display: flex; align-items: center; justify-content: center; font-size: 20px; transition: transform 0.15s, background 0.2s; }
 .vj-theme-toggle:hover { transform: scale(1.08); }
 html:not(.dark) .vj-theme-toggle { background: #fff; color: #444; }
-@media (max-width: 480px) { .vj-theme-toggle { left: 14px; bottom: 14px; width: 42px; height: 42px; font-size: 18px; } }
+/* Phones: floating buttons sit in one low row in each bottom corner
+   (theme + translate side by side on the left, video call + chat on
+   the right) so they no longer cover the edges of the body text. */
+@media (max-width: 480px) {
+  .vj-theme-toggle { left: 8px; bottom: 8px; width: 40px; height: 40px; font-size: 18px; }
+  html body .vjw-launch { right: 8px; bottom: 8px; width: 48px; height: 48px; }
+  html body .vjw-call { right: 64px; bottom: 12px; width: 40px; height: 40px; }
+}
 
 /* Dark mode — forms (contact page) and generic inputs */
 html.dark .contact-form { background-color: #161a20; box-shadow: 0 3px 10px rgba(0,0,0,0.5); }
@@ -252,8 +259,9 @@ html.dark .articles-list li { border-bottom-color: #2a313c !important; }
   footer { padding-bottom: 88px !important; }
   /* footer icons: comfortable tap targets */
   footer a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; text-decoration: none; }
-  /* bigger tap area for the menu button */
-  .hamburger { padding: 10px; margin-right: -10px; }
+  /* bigger tap area for the menu button (44px tall; negative margins
+     keep the header height unchanged) */
+  .hamburger { padding: 14px 10px; margin: -4px -10px -4px 0; }
   /* YouTube embeds have fixed 650x315 attributes; keep them 16:9 */
   iframe[src*="youtube.com"] { width: 100%; height: auto; aspect-ratio: 16 / 9; }
   /* form fields: padding inside the 100% width, not on top of it */
@@ -524,3 +532,6 @@ header h1 a.vj-brand { display: inline-flex; align-items: center; gap: 0.32em; }
 .vj-mark { height: 1.15em; width: auto; flex: none; overflow: visible; }
 .vj-mark-c { stroke: #0a6db0; }
 html.dark .vj-mark-c { stroke: #4aa8ec; }
+
+/* miRcore's wide logo: show all of it in the square header icon */
+.project-hero img[src$="mircorelogo.jpg"] { object-fit: contain; padding: 8px; box-sizing: border-box; }

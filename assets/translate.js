@@ -55,7 +55,7 @@
     "html.dark .vj-lang-menu a{color:#e8ecf1}" +
     "html.dark .vj-lang-menu a:hover{background:#232a35}" +
     "html.dark .vj-lang-toggle:focus-visible,html.dark .vj-lang-menu a:focus-visible{outline-color:#9cc9ff}" +
-    "@media (max-width:480px){.vj-lang{left:14px;bottom:66px}.vj-lang.solo{bottom:14px}.vj-lang-toggle{width:42px;height:42px;font-size:16px}.vj-lang-menu{bottom:52px;width:min(220px,calc(100vw - 28px))}}" +
+    "@media (max-width:480px){.vj-lang{left:56px;bottom:8px}.vj-lang.solo{left:8px;bottom:8px}.vj-lang-toggle{width:40px;height:40px;font-size:16px}.vj-lang-menu{bottom:48px;width:min(220px,calc(100vw - 64px))}}" +
     // video-call homepage: sits in the top bar beside the options button, menu drops down
     ".vj-lang.inbar{position:relative;left:auto;bottom:auto;z-index:30;margin-left:auto;margin-right:10px}" +
     ".vj-lang.inbar .vj-lang-toggle.topbtn{width:40px;height:40px;box-shadow:none;background:var(--panel);color:#fff;font-size:16px}" +

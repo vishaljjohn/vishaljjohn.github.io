@@ -104,6 +104,7 @@ PAPER = """<!DOCTYPE html>
     <meta name="twitter:title" content="{title}">
     <meta name="twitter:description" content="{desc}">
     <meta name="twitter:image" content="https://www.vishaljohn.com/assets/og/papers/{slug}.jpg">
+    <script type="application/ld+json">{jsonld}</script>
     <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
     <link rel="apple-touch-icon" href="../../assets/icons/apple-touch-icon.png">
     <meta name="theme-color" content="#ffffff">
@@ -131,13 +132,29 @@ PAPER = """<!DOCTYPE html>
 </div>
 <!-- site:footer -->
 <!-- /site:footer -->
-<script src="../../assets/site.js"></script>
+<script src="../../assets/site.js" defer></script>
 <script src="../../assets/chat-widget.js" defer></script>
 <script src="../../assets/theme.js"></script>
 <script src="../../assets/translate.js" defer></script>
 </body>
 </html>
 """
+
+
+def paper_jsonld(p, names):
+    """schema.org ScholarlyArticle for search engines, built from publications.json."""
+    site = "https://www.vishaljohn.com/"
+    authors = [{"@type": "Person", "name": "Vishal John", "url": site} if n == "John V" else {"@type": "Person", "name": n} for n in names]
+    ld = {"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": p["title"], "name": p["title"],
+          "author": authors, "datePublished": str(p.get("year", "")),
+          "isPartOf": {"@type": "Periodical", "name": p.get("journal", "")},
+          "publisher": {"@type": "Organization", "name": p.get("journal", "")},
+          "url": site + "pages/papers/" + p["slug"] + ".html", "abstract": p.get("abstract", "")}
+    if p.get("doi"):
+        ld["identifier"] = {"@type": "PropertyValue", "propertyID": "DOI", "value": p["doi"]}
+        ld["sameAs"] = "https://doi.org/" + p["doi"]
+    s = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+    return s
 
 
 def paper_pages():
@@ -153,13 +170,15 @@ def paper_pages():
         e = lambda k: html.escape(str(p.get(k, "")), quote=True)
         names = [a.strip() for a in re.sub(r"\s*\(\d+ authors\)|\.$|†|\*\*", "", p["authors"]).split(",") if a.strip() not in ("…", "et al", "")]
         authors = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", html.escape(p["authors"]))
-        desc = p.get("plain") or p.get("abstract", "")
-        if len(desc) > 158:   # search results show about 160 characters; end on a whole word
-            desc = desc[:157].rsplit(" ", 1)[0].rstrip(",;:—-") + "…"
-        desc = html.escape(desc, quote=True)
+        full = p.get("plain") or p.get("abstract", "")
+        desc = html.escape(full, quote=True)
+        cut = 157
+        while len(desc) > 160:   # search results show about 160 characters (counted as written in the HTML); end on a whole word
+            desc = html.escape(full[:cut].rsplit(" ", 1)[0].rstrip(",;:—-") + "…", quote=True)
+            cut -= 5
         out = PAPER.format(title=e("title"), desc=desc, slug=p["slug"], journal=e("journal"), year=e("year"), doi=e("doi"),
                            detail=e("year_detail"), authors=authors, plain=e("plain"), abstract=e("abstract"), url=e("url"),
-                           citation_authors="\n    ".join(f'<meta name="citation_author" content="{html.escape(n, quote=True)}">' for n in names))
+                           jsonld=paper_jsonld(p, names), citation_authors="\n    ".join(f'<meta name="citation_author" content="{html.escape(n, quote=True)}">' for n in names))
         f = f"pages/papers/{p['slug']}.html"
         keep.add(f)
         old = open(f).read() if os.path.exists(f) else None
