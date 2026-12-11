@@ -280,7 +280,11 @@
   panel.querySelector('.vjw-x').addEventListener('click', closePanel);
   sendBtn.addEventListener('click', function(){ send(field.value); });
   field.addEventListener('keydown', function(e){ if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229){ e.preventDefault(); send(field.value); } });
-  document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && panel.classList.contains('open')) closePanel(); });
+  document.addEventListener('keydown', function(e){
+    if (e.key !== 'Escape' || !panel.classList.contains('open')) return;
+    if (document.querySelector('.spin-lightbox.open')) return;   // that Escape closes the open photo only
+    closePanel();
+  });
 
   /* gentle one-time invite */
   setTimeout(function(){ if (!panel.classList.contains('open')) { tip.style.display = 'block';
