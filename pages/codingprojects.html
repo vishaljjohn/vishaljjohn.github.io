@@ -52,6 +52,9 @@
         .tool-card:hover { box-shadow: 0 6px 22px rgba(0,0,0,0.08); }
         .tool-shot { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top left; border-radius: 10px; background: #f3f5f8; }
         .shot-wrap { position: relative; border-radius: 10px; box-shadow: 0 8px 22px rgba(0,0,0,.12); }
+        .shot-zoom { position: absolute; right: 10px; bottom: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.94); color: #232529; font-size: 18px; cursor: zoom-in; box-shadow: 0 2px 8px rgba(0,0,0,.2); display: flex; align-items: center; justify-content: center; }
+        .shot-zoom:hover, .shot-zoom:focus-visible { background: #fff; color: #0a6db0; }
+        .shot-zoomable { cursor: zoom-in; }
         .shot-tag { position: absolute; right: 10px; bottom: 10px; background: rgba(255,255,255,.94); color: #0a6db0; font: 700 11px/1 system-ui, sans-serif; letter-spacing: .6px; text-transform: uppercase; padding: 7px 11px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
         .pub-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
         .badge { font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.3px; }
@@ -277,8 +280,8 @@
             <!-- 1. VisView -->
             <article class="tool-card" data-tags="photos privacy ai desktop" style="--tc:#3b5bdb" id="visview">
                 <div class="shot-wrap">
-                    <a href="../images/projects/visview.jpg" target="_blank" rel="noopener"><img class="tool-shot" src="../images/projects/visview.jpg" width="1440" height="830" loading="lazy" decoding="async" alt="VisView's photo timeline in dark mode: a sidebar with Photos, Explore, People, Places, Albums and Favorites, and a grid of beach and coast photos grouped by day"></a>
-                    <span class="shot-tag">Open source</span>
+                    <img class="tool-shot shot-zoomable" src="../images/projects/visview.jpg" width="1440" height="830" loading="lazy" decoding="async" alt="VisView's photo timeline in dark mode: a sidebar with Photos, Explore, People, Places, Albums and Favorites, and a grid of beach and coast photos grouped by day">
+                    <button type="button" class="shot-zoom" aria-label="Enlarge the VisView screenshot"><i class="fas fa-search-plus" aria-hidden="true"></i></button>
                 </div>
                 <div class="tool-body">
                     <div class="pub-badges"><span class="badge b-type">Desktop app</span><span class="badge b-free">Free · MIT license</span><span class="badge b-type">Mac · Windows · Linux</span><span class="badge b-lang">Python · Swift · JavaScript</span></div>
@@ -553,6 +556,35 @@
     });
     </script>
     <script>
+    /* Zoom button on a tool screenshot: opens it full size in the site's lightbox (styles in site.css) */
+    (function () {
+        var box = null, img, last = null;
+        function close() { box.classList.remove('open'); document.documentElement.style.overflow = ''; if (last) last.focus({ preventScroll: true }); }
+        function open(src, alt, from) {
+            if (!box) {
+                box = document.createElement('div');
+                box.className = 'spin-lightbox'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', 'Enlarged screenshot');
+                box.innerHTML = '<button type="button" class="spin-lb-close" aria-label="Close">&times;</button><img class="spin-lb-img" alt="">';
+                document.body.appendChild(box);
+                img = box.querySelector('img');
+                box.addEventListener('click', function (e) { if (e.target !== img) close(); });
+                document.addEventListener('keydown', function (e) {
+                    if (!box.classList.contains('open')) return;
+                    if (e.key === 'Escape') close();
+                    else if (e.key === 'Tab') { e.preventDefault(); box.querySelector('.spin-lb-close').focus(); }
+                });
+            }
+            last = from; img.src = src; img.alt = alt || '';
+            box.classList.add('open'); document.documentElement.style.overflow = 'hidden';
+            box.querySelector('.spin-lb-close').focus({ preventScroll: true });
+        }
+        Array.prototype.forEach.call(document.querySelectorAll('.shot-zoom'), function (b) {
+            var pic = b.parentNode.querySelector('.shot-zoomable');
+            if (!pic) return;
+            b.addEventListener('click', function () { open(pic.src, pic.alt, b); });
+            pic.addEventListener('click', function () { open(pic.src, pic.alt, b); });
+        });
+    })();
     /* Tip jar: a Ko-fi button on each tool card marked data-tip (not the White Flag page). Hidden until KOFI is set. */
     (function () {
         var KOFI = 'vishaljjohn'; // Ko-fi username, e.g. 'vishaljohn' -> https://ko-fi.com/vishaljohn
