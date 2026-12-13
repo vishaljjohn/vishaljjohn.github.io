@@ -25,7 +25,7 @@ if [ -z "$CHROME" ]; then
 fi
 [ -n "$CHROME" ] || { echo "Chrome/Chromium not found (set CHROME=/path/to/chrome)"; exit 1; }
 
-python3 -m http.server "$PORT" >/dev/null 2>&1 &
+python3 -m http.server --bind 127.0.0.1 "$PORT" >/dev/null 2>&1 &
 SERVER=$!
 trap 'kill $SERVER 2>/dev/null' EXIT
 sleep 1
@@ -33,7 +33,7 @@ sleep 1
 "$CHROME" --headless=new --no-sandbox --disable-gpu --no-pdf-header-footer --run-all-compositor-stages-before-draw \
   --virtual-time-budget=8000 \
   --print-to-pdf="assets/VishalJohnCV.pdf" \
-  "http://localhost:$PORT/tools/cv-print.html" 2>/dev/null
+  "http://127.0.0.1:$PORT/tools/cv-print.html" 2>/dev/null
 
 # tidy the PDF's document info (optional: needs `pip install pypdf`)
 python3 - <<'PY' || true

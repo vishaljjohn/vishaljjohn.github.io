@@ -90,6 +90,11 @@ def get(url, token=None):
         return json.load(r)
 
 
+def count(v):
+    """API numbers must be non-negative ints (they end up in labels on the site and in the CV); anything else is 0."""
+    return v if type(v) is int and v >= 0 else 0
+
+
 def load(path, default):
     try:
         with open(path) as f:
@@ -105,6 +110,8 @@ def main():
     hist = load(HIST, {})
     try:
         site = get(WORKER).get("total", {})
+        if not isinstance(site, dict):
+            raise ValueError("unexpected /stats shape")
     except Exception as e:  # keep yesterday's numbers if the Worker is unreachable
         print("worker stats unavailable:", e)
         site = None
@@ -117,13 +124,13 @@ def main():
         if repo:
             try:
                 r = get(f"https://api.github.com/repos/{OWNER}/{repo}", gh_token)
-                t["stars"], t["forks"] = r.get("stargazers_count", 0), r.get("forks_count", 0)
+                t["stars"], t["forks"] = count(r.get("stargazers_count")), count(r.get("forks_count"))
             except Exception as e:
                 print(repo, "repo info unavailable:", e)
                 t["stars"], t["forks"] = prev.get("stars", 0), prev.get("forks", 0)
             try:  # real downloads: release zips (counted by GitHub, unlike clones)
                 rel = get(f"https://api.github.com/repos/{OWNER}/{repo}/releases?per_page=100", gh_token)
-                t["release_downloads"] = sum(x.get("download_count", 0) for r in rel for x in r.get("assets", []))
+                t["release_downloads"] = sum(count(x.get("download_count")) for r in rel for x in r.get("assets", []))
             except Exception as e:
                 print(repo, "releases unavailable:", e)
                 if "release_downloads" in prev:
@@ -134,7 +141,7 @@ def main():
                     try:
                         d = get(f"https://api.github.com/repos/{OWNER}/{repo}/traffic/{kind}", traffic_token)
                         for day in d.get(kind, []):
-                            h[kind][day["timestamp"][:10]] = {"count": day["count"], "uniques": day["uniques"]}
+                            h[kind][str(day["timestamp"])[:10]] = {"count": count(day.get("count")), "uniques": count(day.get("uniques"))}
                     except Exception as e:
                         print(repo, kind, "traffic unavailable:", e)
             h = hist.get(repo)
@@ -144,7 +151,7 @@ def main():
                 days = list(h["views"]) + list(h["clones"])
                 if days:
                     t["traffic_since"] = min(days)
-        t["uses"] = sum(site.get(k, 0) for k in cfg["uses"]) if site is not None else prev.get("uses", 0)
+        t["uses"] = sum(count(site.get(k)) for k in cfg["uses"]) if site is not None else prev.get("uses", 0)
         lab = label(t, cfg["what"])
         if lab:
             t["label"] = lab

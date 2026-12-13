@@ -10,3 +10,17 @@ __pycache__/
 new-papers.dois
 *.json.tmp
 .claude/worktrees/
+# secrets and local tooling: never commit these
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials*.json
+.wrangler/
+node_modules/
