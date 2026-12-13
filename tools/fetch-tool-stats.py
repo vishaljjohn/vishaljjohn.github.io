@@ -21,6 +21,7 @@ OWNER = "vishaljjohn"
 # page card id -> GitHub repo (None = no separate repo) and the site click events that count as "uses"
 # cv = start of the tool's title in the CV; what = how its site count is worded
 TOOLS = {
+    "visview": {"repo": "VisView", "uses": [], "cv": "VisView", "what": ""},
     "test-simulator": {"repo": "block-sim", "uses": ["ts:open"], "cv": "Test Simulator", "what": "sessions started"},
     "ankimedref": {"repo": "AnkiMedRef", "uses": ["amr:copy", "amr:ankiweb"], "cv": "AnkiMedRef", "what": "install clicks"},
     "anki-face-control": {"repo": "AnkiFaceControl", "uses": [], "cv": "Anki Face Control", "what": ""},

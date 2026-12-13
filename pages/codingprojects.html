@@ -252,6 +252,7 @@
         </div>
 
         <nav class="cp-jumps" aria-label="Open a tool">
+            <a class="cp-jump" data-track="vv:github" href="https://github.com/vishaljjohn/VisView" target="_blank" rel="noopener" style="--tc:#3b5bdb">VisView</a>
             <a class="cp-jump" href="../owensborowhiteflag.html" target="_blank" rel="noopener" style="--tc:#b3121b">Owensboro White Flag</a>
             <a class="cp-jump" href="https://www.vishaljohn.com/block-sim/" target="_blank" rel="noopener" data-track="ts:open" style="--tc:#0a6db0">Test Simulator</a>
             <a class="cp-jump" href="https://github.com/vishaljjohn/AnkiFaceControl/releases/latest" target="_blank" rel="noopener" data-track="afc:github" style="--tc:#6c3fb5">Anki Face Control</a>
@@ -263,7 +264,7 @@
         <p>A lot of med school is doing the same things over and over: questions, flashcards, looking up terms. When something in my routine bugged me enough, I tried to code a fix. These are the ones that worked well enough to share. They're free, and the code is on GitHub if you want to use or change it.</p>
 
         <h2>The Tools</h2>
-        <p class="cp-count" id="cpCount">5 free tools</p>
+        <p class="cp-count" id="cpCount">6 free tools</p>
         <div class="pub-toolbar" role="search">
             <label class="pub-search">
                 <i class="fas fa-search" aria-hidden="true"></i>
@@ -273,7 +274,36 @@
         <p class="pub-empty" id="cpEmpty" hidden>No tools match that. <button type="button" class="pub-reset" id="cpReset">Show all tools</button></p>
 
         <div id="cpList">
-            <!-- 1. Owensboro White Flag & Help Finder -->
+            <!-- 1. VisView -->
+            <article class="tool-card" data-tags="photos privacy ai desktop" style="--tc:#3b5bdb" id="visview">
+                <div class="shot-wrap">
+                    <a href="../images/projects/visview.jpg" target="_blank" rel="noopener"><img class="tool-shot" src="../images/projects/visview.jpg" width="1440" height="830" loading="lazy" decoding="async" alt="VisView's photo timeline in dark mode: a sidebar with Photos, Explore, People, Places, Albums and Favorites, and a grid of beach and coast photos grouped by day"></a>
+                    <span class="shot-tag">Open source</span>
+                </div>
+                <div class="tool-body">
+                    <div class="pub-badges"><span class="badge b-type">Desktop app</span><span class="badge b-free">Free · MIT license</span><span class="badge b-type">Mac · Windows · Linux</span><span class="badge b-lang">Python · Swift · JavaScript</span></div>
+                    <h3 class="tool-title">VisView</h3>
+                    <p class="tool-tag">Google Photos for any folder, on your own computer, offline</p>
+                    <p class="tool-credit"><b>Inspired by <a href="https://github.com/immich-app/immich" target="_blank" rel="noopener">Immich</a></b>, the open-source self-hosted photo server, and by Google Photos. VisView is my own code, not a fork; it runs open models such as OpenAI CLIP, PaddleOCR and OpenCV's face models. Full credits are in the <a href="https://github.com/vishaljjohn/VisView/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS</a> file.</p>
+                    <p class="tool-desc">My family has decades of photos and videos in folders, and I wanted to search and browse them like Google Photos without uploading them anywhere. VisView points at any folder and turns it into a private photo library on your own computer. It groups faces into people, finds photos by description ("dog on the beach", in 50+ languages), reads text in photos, puts them on a map, and has an editor. It never changes your photos, and everything works offline.</p>
+                    <ul class="tool-feats">
+                        <li>Faces grouped into people automatically, and it learns from your answers</li>
+                        <li>Search by description in 50+ languages, plus text inside photos</li>
+                        <li>Places map that works offline, memories, albums and favorites</li>
+                        <li>Star ratings and captions, saved to XMP files other apps can read</li>
+                        <li>Editor with crop, auto-straighten and one-click subject cut-out</li>
+                        <li>Phone backup over Wi-Fi and view-only family share links</li>
+                        <li>Locked folder with a PIN for hidden photos</li>
+                        <li>No account, no cloud, no tracking: AI runs on your computer</li>
+                    </ul>
+                    <div class="tool-stack"><span>Python</span><span>Swift</span><span>JavaScript</span><span>SQLite</span><span>OpenCV</span><span>ONNX</span><span>Apple Vision</span></div>
+                    <div class="pub-actions">
+                        <a class="pub-link" data-track="vv:github" href="https://github.com/vishaljjohn/VisView" target="_blank" rel="noopener"><i class="fab fa-github" aria-hidden="true"></i> Get VisView on GitHub</a>
+                    </div>
+                </div>
+            </article>
+
+            <!-- 2. Owensboro White Flag & Help Finder -->
             <article class="tool-card" data-tags="access" style="--tc:#b3121b" id="owensboro-white-flag">
                 <div class="mock mock-wf" aria-hidden="true">
                     <div class="wf-lang"><span class="on">English</span><span>Español</span></div>
@@ -308,7 +338,7 @@
                 </div>
             </article>
 
-            <!-- 2. Test Simulator -->
+            <!-- 3. Test Simulator -->
             <article class="tool-card" data-tags="exams" style="--tc:#0a6db0" id="test-simulator" data-tip>
                 <div class="shot-wrap">
                     <img class="tool-shot" src="../images/projects/block-sim.jpg" width="1600" height="775" loading="lazy" alt="Test Simulator's board-style test screen showing a demo question with five answer choices, a question list, Lab Values, Notes and Calculator buttons, and a block timer">
@@ -345,7 +375,7 @@
                 </div>
             </article>
 
-            <!-- 3. Anki Face Control -->
+            <!-- 4. Anki Face Control -->
             <article class="tool-card" data-tags="anki access" style="--tc:#6c3fb5" id="anki-face-control" data-tip>
                 <div class="mock mock-face" aria-hidden="true">
                     <div class="face-cam"><span>🙂</span> Webcam tracks your head</div>
@@ -383,7 +413,7 @@
                 </div>
             </article>
 
-            <!-- 4. QBank2Anki -->
+            <!-- 5. QBank2Anki -->
             <article class="tool-card" data-tags="chrome anki" style="--tc:#2e7d32" id="qbank2anki" data-tip>
                 <div class="mock mock-uw" aria-hidden="true">
                     <div class="uw-top"><span>Item 1 of 37</span><span class="uw-qid">Open in Anki: 104512 (3)</span></div>
@@ -429,7 +459,7 @@
                 </div>
             </article>
 
-            <!-- 5. AnkiMedRef -->
+            <!-- 6. AnkiMedRef -->
             <article class="tool-card" data-tags="anki" style="--tc:#c0392b" id="ankimedref" data-tip>
                 <div class="mock mock-anki" aria-hidden="true">
                     <div class="bar"><i></i><i></i><i></i></div>
