@@ -554,7 +554,7 @@
         </div>
     </div>
 
-    <!-- Now playing (ListenBrainz via the chat Worker) -->
+    <!-- Now playing (Spotify via the chat Worker; ListenBrainz backup) -->
     <button type="button" class="nowplaying" id="nowPlaying" style="display:none;" aria-label="Recently played on Spotify">
         <span class="np-ico"><i class="fas fa-music"></i></span>
         <span class="np-text" id="npText"></span>
@@ -1951,7 +1951,7 @@
             if (reactBar.classList.contains('open') && !reactBar.contains(e.target) && !cReactBtn.contains(e.target)) reactBar.classList.remove('open');
         });
 
-        /* ---- Recently played (ListenBrainz via the Worker /music -> Spotify links) ---- */
+        /* ---- Recently played (Spotify via the Worker /music; ListenBrainz only as backup) ---- */
         (function () {
             var np = document.getElementById('nowPlaying'), npt = document.getElementById('npText');
             var panel = document.getElementById('spPanel'), list = document.getElementById('spList');
@@ -1988,7 +1988,7 @@
             }
             load();
             // keep it current while the page is open
-            setInterval(function () { if (!document.hidden) load(); }, 20000);
+            setInterval(function () { if (!document.hidden) load(); }, 15000);
             document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });   // fresh list when you come back
             np.addEventListener('click', function (e) { e.stopPropagation(); if (!panel.classList.toggle('open')) spPreview.stop(); });
             document.addEventListener('click', function (e) { if (panel.classList.contains('open') && !panel.contains(e.target) && !np.contains(e.target)) { panel.classList.remove('open'); spPreview.stop(); } });
