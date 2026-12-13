@@ -155,6 +155,10 @@ function leaksPrompt(reply) {
 const HIT_KEYS = ["ts:open", "ts:github", "amr:copy", "amr:ankiweb", "amr:github", "afc:github", "q2a:github",
   "wf:view", "wf:dir", "wf:call", "tip"];
 const HIT_SEEN = new Map();   // per-server memory: the same visitor+event counts once per 30 minutes
+// ...and one address can cause at most COUNTER_PER_IP counter writes (/hit + /count) an hour, however
+// many event names it cycles through, so a script can't burn the KV write budget
+const COUNTER_PER_IP = 12, COUNTER_USE = new Map();
+function counterBudgetSpent(ip) { return bump(COUNTER_USE, ip, 3600 * 1000) > COUNTER_PER_IP; }
 async function handleHit(request, env, origin, cors, url, ctx) {
   if (request.method === "GET" && url.pathname === "/stats") {
     if (!env.VISITS) return json({ error: "no KV bound" }, 200, cors);
@@ -166,8 +170,10 @@ async function handleHit(request, env, origin, cors, url, ctx) {
   if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, cors);
   const k = String(url.searchParams.get("k") || "").slice(0, 32);
   if (HIT_KEYS.indexOf(k) < 0) return json({ error: "unknown event" }, 400, cors);
-  const who = (request.headers.get("CF-Connecting-IP") || "?") + "|" + k, now = Date.now();
+  const ip = request.headers.get("CF-Connecting-IP") || "?";
+  const who = ip + "|" + k, now = Date.now();
   if (HIT_SEEN.get(who) > now - 30 * 60 * 1000) return json({ ok: true, counted: false }, 200, cors);
+  if (counterBudgetSpent(ip)) return json({ ok: true, counted: false }, 200, cors);
   HIT_SEEN.set(who, now); if (HIT_SEEN.size > 20000) HIT_SEEN.clear();
   if (!env.VISITS) return json({ ok: true, counted: false }, 200, cors);
   ctx.waitUntil((async function () {
@@ -280,9 +286,70 @@ function corsHeaders(origin) {
   return {
     "Access-Control-Allow-Origin": allow,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Headers": "Content-Type, X-Admin-Key",
+    "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   };
+}
+
+// ---- Request body reading with a hard size cap (Content-Length can be missing or wrong) ----
+const MAX_BODY = 65536;
+async function readCapped(request) {
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader(), parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > MAX_BODY) { try { await reader.cancel(); } catch (e) {} throw new Error("too large"); }
+    parts.push(value);
+  }
+  const out = new Uint8Array(size);
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.byteLength; }
+  return out;
+}
+function bodyError(e, cors) {
+  return e && e.message === "too large" ? json({ error: "too large" }, 413, cors) : json({ error: "invalid json" }, 400, cors);
+}
+async function readJson(request) { return JSON.parse(new TextDecoder().decode(await readCapped(request))); }
+async function readForm(request) {
+  const buf = await readCapped(request);
+  return new Response(buf, { headers: { "Content-Type": request.headers.get("Content-Type") || "" } }).formData();
+}
+
+// Admin key: prefer the X-Admin-Key header (query strings end up in logs and browser history);
+// the old ?key= / body "key" forms still work so the current pages keep working.
+function adminKeyFrom(request, url, body) {
+  return request.headers.get("X-Admin-Key") || (body && typeof body.key === "string" && body.key) || url.searchParams.get("key") || "";
+}
+
+// Small in-memory counters (per Cloudflare server; cost no KV reads or writes).
+// bump(map, id, windowMs) -> how many times `id` was bumped in the current window, including this one.
+function bump(map, id, windowMs) {
+  const now = Date.now();
+  let e = map.get(id);
+  if (!e || now - e.s >= windowMs) { e = { s: now, n: 0 }; map.set(id, e); }
+  e.n += 1;
+  if (map.size > 20000) map.clear();
+  return e.n;
+}
+function peek(map, id, windowMs) {
+  const e = map.get(id);
+  return e && Date.now() - e.s < windowMs ? e.n : 0;
+}
+// Strip control characters (keeping tab/newline) and bidi overrides that can disguise text.
+function cleanText(v) { return String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f‪-‮⁦-⁩]/g, ""); }
+
+// Security headers on every response; nothing private is ever cached unless a route says so.
+function secure(res) {
+  const h = new Headers(res.headers);
+  h.set("X-Content-Type-Options", "nosniff");
+  h.set("Referrer-Policy", "no-referrer");
+  h.set("X-Frame-Options", "DENY");
+  if (!h.has("Cache-Control")) h.set("Cache-Control", "no-store");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers: h });
 }
 
 function json(obj, status, cors) {
@@ -317,24 +384,44 @@ function sseOnce(text, cors) {
 // View the log at:
 //   https://vishal-chat.vishaljjohn.workers.dev/questions?key=YOUR_SECRET
 // Clear it with &clear=1. Without the secret set, /questions is disabled.
+// Scripts should send the key in an "X-Admin-Key" header instead of ?key= (URLs end up in logs).
 const UNANSWERED_RE = /not sure|not certain|don't have|do not have|can't help with that|i don't know|i do not know|outside what i know|couldn't find/i;
 
-function logAsk(env, ctx, q, reply) {
+// Every logged question used to be its own KV write (free tier: 1,000 a day), so one script could use
+// up the day's writes and break the guestbook and contact form. Now: each address logs at most
+// QLOG_PER_IP questions a day, and questions arriving close together share one write.
+const QLOG_PER_IP = 40, QLOG_GAP = 20 * 1000;
+const QLOG_SEEN = new Map();
+let QLOG_BUF = [], QLOG_LAST = 0, QLOG_TIMER = false;
+async function flushAsks(env) {
+  const batch = QLOG_BUF; QLOG_BUF = []; QLOG_LAST = Date.now();
+  if (!batch.length) return;
+  try {
+    const arr = JSON.parse((await env.VISITS.get("qlog")) || "[]");
+    const all = (Array.isArray(arr) ? arr : []).concat(batch);
+    if (all.length > 300) all.splice(0, all.length - 300);
+    await env.VISITS.put("qlog", JSON.stringify(all));
+  } catch (e) {}
+}
+function logAsk(env, ctx, q, reply, ip) {
   if (!env.VISITS || !q) return;
-  const unanswered = !reply || UNANSWERED_RE.test(reply);
+  if (bump(QLOG_SEEN, ip || "?", 86400 * 1000) > QLOG_PER_IP) return;
+  QLOG_BUF.push({ q: String(q).slice(0, 300), t: Date.now(), u: !reply || UNANSWERED_RE.test(reply) });
+  if (QLOG_BUF.length > 300) QLOG_BUF.splice(0, QLOG_BUF.length - 300);
+  if (QLOG_TIMER) return;   // a write is already scheduled; this question rides along
+  const wait = Math.max(0, QLOG_LAST + QLOG_GAP - Date.now());
+  QLOG_TIMER = true;
   ctx.waitUntil((async () => {
-    try {
-      const arr = JSON.parse((await env.VISITS.get("qlog")) || "[]");
-      arr.push({ q: String(q).slice(0, 300), t: Date.now(), u: unanswered });
-      if (arr.length > 300) arr.splice(0, arr.length - 300);
-      await env.VISITS.put("qlog", JSON.stringify(arr));
-    } catch (e) {}
+    if (wait) await new Promise(function (r) { const t = setTimeout(r, wait); if (t && t.unref) t.unref(); });
+    QLOG_TIMER = false;
+    await flushAsks(env);
   })());
 }
 
 // ---- Mac's Big Gulp top 10 (stored in the VISITS KV under "gulp_top") ----
 // Keep nameProblem the same as the copy in assets/immune-game.js.
 const MAX_SCORE = 20000;
+const SCORES_PER_IP = 10, SCORE_USE = new Map();
 function nameProblem(raw) {
   var name = String(raw || "").replace(/\s+/g, " ").trim();
   if (!/^[A-Za-z][A-Za-z0-9 .'-]{1,13}$/.test(name)) return "Use 2 to 14 letters or numbers, starting with a letter.";
@@ -372,8 +459,8 @@ async function handleScores(request, env, origin, cors) {
   if (request.method !== "POST" || !origin) return json({ error: "forbidden" }, 403, cors);
 
   let body;
-  try { body = await request.json(); }
-  catch (e) { return json({ error: "invalid json" }, 400, cors); }
+  try { body = await readJson(request); }
+  catch (e) { return bodyError(e, cors); }
   const name = String(body && body.name || "").replace(/\s+/g, " ").trim();
   const score = Number(body && body.score);
   if (!Number.isInteger(score) || score < 1 || score > MAX_SCORE) return json({ error: "That score doesn't look right." }, 400, cors);
@@ -381,13 +468,16 @@ async function handleScores(request, env, origin, cors) {
   if (problem) return json({ error: problem, field: "name" }, 400, cors);
   if (scores.length >= 10 && score <= scores[scores.length - 1].s) return json({ error: "That score didn't reach the top 10." }, 400, cors);
 
-  const ipKey = "gulp_ip:" + (request.headers.get("CF-Connecting-IP") || "unknown");
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown", ipKey = "gulp_ip:" + ip;
+  // each accepted score is 2 KV writes: cap one address at SCORES_PER_IP a day (in memory)
+  if (peek(SCORE_USE, ip, 86400 * 1000) >= SCORES_PER_IP) return json({ error: "That's a lot of top scores today! Try again tomorrow." }, 429, cors);
   if (await env.VISITS.get(ipKey)) return json({ error: "Please wait a minute and try again." }, 429, cors);
   if (await nameLooksRude(env, name)) return json({ error: "Please pick a kinder name.", field: "name" }, 400, cors);
 
   scores.push({ n: name, s: score, t: Date.now() });
   scores.sort(function (a, b) { return b.s - a.s || a.t - b.t; });
   scores.length = Math.min(scores.length, 10);
+  bump(SCORE_USE, ip, 86400 * 1000);
   await env.VISITS.put(ipKey, "1", { expirationTtl: 60 });
   await env.VISITS.put("gulp_top", JSON.stringify(scores));
   return json({ scores }, 200, cors);
@@ -402,7 +492,7 @@ const GB_API = 3;   // the page warns in moderation mode if the live Worker is o
 const GB_ANYWHERE = ["fuck", "fuk", "shit", "bitch", "cunt", "nigg", "nigr", "fagg", "whore", "slut", "porn", "nazi", "hitler", "asshole", "retard", "pussy", "dildo", "wank", "twat", "jizz", "kkk", "molest", "pedo"];
 const GB_WHOLE = ["ass", "arse", "cock", "dick", "cum", "tits", "fag", "rape", "rapist", "anal", "piss", "negro", "coon", "spic", "chink", "nude", "nudes", "sex"];
 
-function gbClean(v, max) { return String(v || "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max + 1); }
+function gbClean(v, max) { return String(v || "").replace(/[\u202a-\u202e\u2066-\u2069]/g, "").replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max + 1); }
 function gbProblem(name, from, msg) {
   if (name.length < 1 || name.length > 40) return { error: "Please add your name (up to 40 characters).", field: "name" };
   if (from.length > 40) return { error: "Keep \"from\" to 40 characters.", field: "from" };
@@ -442,13 +532,18 @@ async function safeEqual(a, b) {
 }
 async function gbIsAdmin(env, key) { return !!(env.ASK_LOG_KEY && key && await safeEqual(key, env.ASK_LOG_KEY)); }
 // Lock out key guessing: 10 wrong moderation keys from one address in 15 minutes -> wait
+const ADMIN_TRIES = new Map();
 async function gbAdminCheck(env, request, key) {
-  if (!key) return "bad";   // nothing was guessed: don't spend a KV write on it
-  const failKey = "gb_fail:" + (request.headers.get("CF-Connecting-IP") || "unknown");
+  if (!key || typeof key !== "string" || key.length > 512) return "bad";   // nothing real was guessed: don't spend a KV write on it
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  // count the attempt in memory BEFORE any await, so many guesses sent at once can't all get checked
+  // (they would all read the same KV count); a right key gives its attempt back
+  if (bump(ADMIN_TRIES, ip, 900 * 1000) > 10) return "locked";
+  const failKey = "gb_fail:" + ip;
   const fails = parseInt((await env.VISITS.get(failKey)) || "0", 10);
   if (fails >= 10) return "locked";
-  if (await gbIsAdmin(env, key)) return "ok";
-  await env.VISITS.put(failKey, String(fails + 1), { expirationTtl: 900 });
+  if (await gbIsAdmin(env, key)) { const e = ADMIN_TRIES.get(ip); if (e) e.n -= 1; return "ok"; }
+  await env.VISITS.put(failKey, String(Math.max(fails + 1, peek(ADMIN_TRIES, ip, 900 * 1000))), { expirationTtl: 900 });
   return "bad";
 }
 function gbDenied(state, cors) {
@@ -470,13 +565,13 @@ async function handleGuestbook(request, env, origin, cors, url) {
   if (request.method === "GET") {
     const all = await load("gb_notes"), notes = gbPublic(all);
     if (url.searchParams.get("pending") === "1") {
-      const st = await gbAdminCheck(env, request, url.searchParams.get("key"));
+      const st = await gbAdminCheck(env, request, adminKeyFrom(request, url, null));
       if (st !== "ok") return gbDenied(st, cors);
       return json({ api: GB_API, notes, pending: gbPublic(await load("gb_pending")) }, 200, cors);
     }
     // ?mine=id1,id2: which of the visitor's own notes still exist (ids only), so the page
     // stops showing a "waiting" copy of a note that was rejected or deleted
-    const mineQ = (url.searchParams.get("mine") || "").split(",").filter(Boolean).slice(0, 20);
+    const mineQ = (url.searchParams.get("mine") || "").split(",").filter(Boolean).slice(0, 20).map(function (id) { return id.slice(0, 40); });
     if (mineQ.length) {
       const live = all.concat(await load("gb_pending")).map(function (n) { return n.id; });
       return json({ api: GB_API, notes, alive: mineQ.filter(function (id) { return live.indexOf(id) >= 0; }) }, 200, cors);
@@ -485,8 +580,8 @@ async function handleGuestbook(request, env, origin, cors, url) {
   }
   if (request.method !== "POST" || !origin) return json({ error: "forbidden" }, 403, cors);
   let body;
-  try { body = await request.json(); } catch (e) { return json({ error: "invalid json" }, 400, cors); }
-  if (!body || typeof body !== "object") return json({ error: "invalid json" }, 400, cors);
+  try { body = await readJson(request); } catch (e) { return bodyError(e, cors); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid json" }, 400, cors);
 
   // a visitor deletes their own note (published or still waiting), using its delete code
   if (url.pathname === "/guestbook/delete") {
@@ -504,7 +599,7 @@ async function handleGuestbook(request, env, origin, cors, url) {
 
   // moderation: approve one or all waiting notes; reject/delete any note (waiting or published)
   if (url.pathname === "/guestbook/moderate") {
-    const st = await gbAdminCheck(env, request, body.key);
+    const st = await gbAdminCheck(env, request, adminKeyFrom(request, url, body));
     if (st !== "ok") return gbDenied(st, cors);
     const id = String(body.id || ""), action = String(body.action || "");
     let notes = await load("gb_notes"), pending = await load("gb_pending");
@@ -608,7 +703,7 @@ async function handleContact(request, env, origin, cors, url, ctx) {
     return json({ c: head + "." + (await ctHmac(env, head)), bits: CT_POW_BITS }, 200, Object.assign({ "Cache-Control": "no-store" }, cors));
   }
   if (request.method === "GET") {
-    const st = await gbAdminCheck(env, request, url.searchParams.get("key"));
+    const st = await gbAdminCheck(env, request, adminKeyFrom(request, url, null));
     if (st !== "ok") return gbDenied(st, cors);
     return json({ messages: await load() }, 200, cors);
   }
@@ -616,21 +711,21 @@ async function handleContact(request, env, origin, cors, url, ctx) {
   // the page sends JSON; without JavaScript the browser posts the form itself, and gets redirected back
   const isForm = /application\/x-www-form-urlencoded|multipart\/form-data/.test(request.headers.get("Content-Type") || "");
   let body;
-  try { body = isForm ? Object.fromEntries(await request.formData()) : await request.json(); } catch (e) { return json({ error: "invalid json" }, 400, cors); }
-  if (!body || typeof body !== "object") return json({ error: "invalid json" }, 400, cors);
+  try { body = isForm ? Object.fromEntries(await readForm(request)) : await readJson(request); } catch (e) { return bodyError(e, cors); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid json" }, 400, cors);
   const thanks = function () { return Response.redirect("https://www.vishaljohn.com/pages/thanks.html", 303); };
   if (url.pathname === "/contact/delete") {
-    const st = await gbAdminCheck(env, request, body.key);
+    const st = await gbAdminCheck(env, request, adminKeyFrom(request, url, body));
     if (st !== "ok") return gbDenied(st, cors);
-    const msgs = (await load()).filter(function (m) { return m.id !== String(body.id || ""); });
-    await env.VISITS.put("contact_inbox", JSON.stringify(msgs));
+    const all = await load(), msgs = all.filter(function (m) { return m.id !== String(body.id || ""); });
+    if (msgs.length !== all.length) await env.VISITS.put("contact_inbox", JSON.stringify(msgs));
     return json({ messages: msgs }, 200, cors);
   }
   if (body.website || body._gotcha) return isForm ? thanks() : json({ ok: true }, 200, cors);   // bot trap
-  const clean = function (v, max) { return String(v || "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, max); };
+  const clean = function (v, max) { return cleanText(typeof v === "string" ? v : "").trim().slice(0, max); };
   const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), t: Date.now(),
     name: clean(body.name, 100), email: clean(body.email || body._replyto, 200), subject: clean(body.subject, 200), message: clean(body.message, 5000) };
-  if (!msg.name || !msg.message || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(msg.email)) return json({ error: "Please fill in your name, a valid email, and a message." }, 400, cors);
+  if (!msg.name || !msg.message || !/^[^@\s<>"'(),;:?&\\\/]+@[^@\s<>"'(),;:?&\\\/]+\.[^@\s<>"'(),;:?&\\\/]+$/.test(msg.email)) return json({ error: "Please fill in your name, a valid email, and a message." }, 400, cors);
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const ipKey = "ct_ip:" + ip, dayKey = "ct_day:" + ip;
   const recent = parseInt((await env.VISITS.get(ipKey)) || "0", 10), today = parseInt((await env.VISITS.get(dayKey)) || "0", 10);
@@ -733,6 +828,21 @@ async function handleMusic(url, env, cors, ctx) {
 
 export default {
   async fetch(request, env, ctx) {
+    // every reply gets the security headers; an unexpected error (e.g. KV over its daily limit) becomes a
+    // plain 500 with CORS headers instead of Cloudflare's error page, and never shows internal details
+    try {
+      return secure(await route(request, env, ctx));
+    } catch (e) {
+      console.log("worker error:", e && e.message);
+      return secure(json({ error: "server error" }, 500, corsHeaders(request.headers.get("Origin") || "")));
+    }
+  },
+};
+
+// Per-visitor daily chat cap (in memory), on top of the 20-a-minute limit: each answer costs AI usage.
+const CHAT_PER_DAY = 200, CHAT_DAY = new Map();
+
+async function route(request, env, ctx) {
     const origin = request.headers.get("Origin") || "";
     const cors = corsHeaders(origin);
 
@@ -770,7 +880,7 @@ export default {
     if (request.method === "GET" && _url.pathname === "/questions") {
       if (!env.ASK_LOG_KEY) return json({ error: "unauthorized" }, 401, cors);
       if (!env.VISITS) return json({ error: "no KV bound" }, 200, cors);
-      const st = await gbAdminCheck(env, request, _url.searchParams.get("key"));   // same lockout as the guestbook
+      const st = await gbAdminCheck(env, request, adminKeyFrom(request, _url, null));   // same lockout as the guestbook
       if (st !== "ok") return gbDenied(st, cors);
       if (_url.searchParams.get("clear") === "1") {
         ctx.waitUntil(env.VISITS.put("qlog", "[]"));
@@ -783,16 +893,19 @@ export default {
     }
 
     if (request.method !== "POST") return json({ error: "POST only" }, 405, cors);
+    if (_url.pathname !== "/" && _url.pathname !== "/chat") return json({ error: "not found" }, 404, cors);
     // chat is for the website only: browsers always send an Origin, scripts usually don't
     if (!origin || !ALLOWED_ORIGINS.includes(origin)) {
       return json({ error: "forbidden origin" }, 403, cors);
     }
 
     let body;
-    try { body = await request.json(); }
-    catch (e) { return json({ error: "invalid json" }, 400, cors); }
+    try { body = await readJson(request); }
+    catch (e) { return bodyError(e, cors); }
+    if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid json" }, 400, cors);
 
-    const userMsg = String(body && body.message || "").slice(0, 600).trim();
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    const userMsg = cleanText(typeof body.message === "string" ? body.message : "").slice(0, 600).trim();
     if (!userMsg) return json({ reply: "ask me anything about me!" }, 200, cors);
 
     const history = Array.isArray(body.history) ? body.history.slice(-6) : [];
@@ -800,12 +913,12 @@ export default {
 
     const safe = safetyReply(userMsg);
     if (safe) {
-      logAsk(env, ctx, userMsg, safe);
+      logAsk(env, ctx, userMsg, safe, ip);
       return wantStream ? sseOnce(safe, cors) : json({ reply: safe }, 200, cors);
     }
     const canned = (INJECTION_RE.test(userMsg) || JAILBREAK_NAME_RE.test(userMsg)) ? INJECTION_REPLY : looksLikeSpam(userMsg) ? SPAM_REPLY : null;
     if (canned) return wantStream ? sseOnce(canned, cors) : json({ reply: canned }, 200, cors);
-    if (rateLimited(request.headers.get("CF-Connecting-IP") || "unknown")) {
+    if (rateLimited(ip) || bump(CHAT_DAY, ip, 86400 * 1000) > CHAT_PER_DAY) {
       const slow = "you're typing faster than i can drink coffee. give me a minute and ask again.";
       return wantStream ? sseOnce(slow, cors) : json({ reply: slow }, 429, cors);
     }
@@ -826,7 +939,7 @@ export default {
       const hit = await cache.match(cacheKey);
       if (hit) {
         const data = await hit.json();
-        logAsk(env, ctx, userMsg, data.reply);
+        logAsk(env, ctx, userMsg, data.reply, ip);
         return wantStream ? sseOnce(data.reply, cors) : json({ reply: data.reply, cached: true }, 200, cors);
       }
     }
@@ -835,10 +948,10 @@ export default {
       + extra.map(function (c) { return "- [" + c.t + "] (" + c.u + "): " + c.x; }).join("\n") : "");
     const messages = [{ role: "system", content: system + EXAMPLES }];
     for (const h of history) {
-      if (h && (h.role === "user" || h.role === "assistant") && h.content) {   // never accept "system" turns from the browser
+      if (h && (h.role === "user" || h.role === "assistant") && typeof h.content === "string" && h.content) {   // never accept "system" turns from the browser
         messages.push({
           role: h.role === "user" ? "user" : "assistant",
-          content: String(h.content).slice(0, 600),
+          content: cleanText(h.content).slice(0, 600),
         });
       }
     }
@@ -904,7 +1017,7 @@ export default {
               else controller.enqueue(enc.encode(held.join("") + "data: [DONE]\n\n"));
             }
             const reply = blocked ? INJECTION_REPLY : full.trim();
-            logAsk(env, ctx, userMsg, reply);
+            logAsk(env, ctx, userMsg, reply, ip);
             if (cacheKey && reply && !blocked && !UNANSWERED_RE.test(reply)) {
               const toCache = new Response(JSON.stringify({ reply }), {
                 headers: { "Content-Type": "application/json", "Cache-Control": "max-age=" + CACHE_TTL },
@@ -925,9 +1038,9 @@ export default {
       let reply = String(typeof msgC === "string" ? msgC : (out && out.response != null ? out.response : "")).trim();
       reply = noDash(reply);
       if (leaksPrompt(reply)) reply = INJECTION_REPLY;
-      if (!reply) { logAsk(env, ctx, userMsg, ""); return json({ reply: null }, 200, cors); }
+      if (!reply) { logAsk(env, ctx, userMsg, "", ip); return json({ reply: null }, 200, cors); }
 
-      logAsk(env, ctx, userMsg, reply);
+      logAsk(env, ctx, userMsg, reply, ip);
       const unsure = UNANSWERED_RE.test(reply);
       if (cacheKey && !unsure) {
         const toCache = new Response(JSON.stringify({ reply }), {
@@ -939,5 +1052,4 @@ export default {
     } catch (e) {
       return json({ reply: null, error: "ai_unavailable" }, 200, cors);
     }
-  },
-};
+}
