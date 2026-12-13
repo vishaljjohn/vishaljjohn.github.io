@@ -1,6 +1,6 @@
 import worker from '../../cloudflare-worker.js';
 const store = new Map();
-const env = { ASK_LOG_KEY: 'secret123', VISITS: { get: async k => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } } };
+const env = { ASK_LOG_KEY: 'secret123', VISITS: { get: async (k, type) => { const v = store.get(k) ?? null; return v != null && type === 'json' ? JSON.parse(v) : v; }, put: async (k, v) => { store.set(k, v); }, delete: async k => { store.delete(k); } } };
 const ctx = { waitUntil() {} };
 const O = 'https://www.vishaljohn.com';
 let ip = 1;
@@ -207,4 +207,50 @@ globalThis.fetch = realFetch;
   for (const k of keys) if ((await hit(k)).counted) counted++;
   Date.now = now0;
   t('/hit: at most 12 counted writes an hour per address', counted === 12, counted); }
+
+// Spotify: sign-in pages and the /music path that prefers Spotify
+{ const realFetch = globalThis.fetch;
+  const sp = (path, init = {}) => worker.fetch(new Request('https://w.dev' + path, { headers: { 'CF-Connecting-IP': '6.6.6.' + (++ip) }, ...init }), env, { waitUntil() {} });
+  let r = await sp('/spotify/connect'); t('spotify connect page is a form', r.status === 200 && /<form method="post"/.test(await r.text()));
+  r = await sp('/spotify/connect', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': '6.6.7.1' }, body: 'key=wrong' });
+  t('spotify connect needs the admin key', r.status === 401);
+  r = await sp('/spotify/connect', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': '6.6.7.2' }, body: 'key=secret123' });
+  const loc = r.headers.get('Location') || '';
+  t('spotify connect redirects to Spotify with PKCE', r.status === 303 && loc.startsWith('https://accounts.spotify.com/authorize?') && /code_challenge_method=S256/.test(loc) && !/client_secret/.test(loc), loc.slice(0, 60));
+  const st = new URL(loc).searchParams.get('state');
+  r = await sp('/spotify/callback?state=' + 'x'.repeat(30) + '&code=abc'); t('callback rejects unknown state', r.status === 400);
+  globalThis.fetch = async (u, init) => {
+    u = String(u);
+    if (u.startsWith('https://accounts.spotify.com/api/token')) return new Response(JSON.stringify({ access_token: 'AT', refresh_token: 'RT', expires_in: 3600 }));
+    if (u.endsWith('/v1/me')) return new Response(JSON.stringify({ display_name: 'Vishal <b>' }));
+    if (u.includes('/player/currently-playing')) return new Response(JSON.stringify({ is_playing: true, currently_playing_type: 'track', item: { name: 'Now Song', artists: [{ name: 'A' }, { name: 'B' }], album: { images: [{ url: 'https://i.scdn.co/big' }] }, external_urls: { spotify: 'https://open.spotify.com/track/1' }, external_ids: { isrc: 'US1' } } }));
+    if (u.includes('/player/recently-played')) return new Response(JSON.stringify({ items: [{ played_at: '2026-12-13T20:00:00Z', track: { name: 'Old Song', artists: [{ name: 'C' }], album: { images: [] }, external_urls: { spotify: 'javascript:alert(1)' } } }] }));
+    if (u.includes('api.deezer.com')) return new Response(JSON.stringify({ error: {} }));
+    if (u.includes('listenbrainz')) throw new Error('should not reach ListenBrainz');
+    return new Response('{}', { status: 404 });
+  };
+  r = await sp('/spotify/callback?state=' + st + '&code=abc'); const html = await r.text();
+  t('callback stores token and escapes the name', r.status === 200 && /Connected as/.test(html) && !/Vishal <b>/.test(html) && JSON.parse(store.get('sp_auth')).refresh === 'RT');
+  r = await sp('/spotify/callback?state=' + st + '&code=abc'); t('state can only be used once', r.status === 400);
+  globalThis.caches = { default: { match: async () => null, put: async () => {} } };
+  r = await sp('/music?limit=5', { headers: { Origin: O } }); const m = await r.json();
+  const tr = (m.recenttracks && m.recenttracks.track) || [];
+  t('music uses Spotify: now playing first', m.via === 'spotify' && tr[0].name === 'Now Song' && tr[0]['@attr'].nowplaying === 'true' && tr[0].artist['#text'] === 'A, B', m);
+  t('music drops non-https Spotify links', tr[1] && tr[1].name === 'Old Song' && !tr[1].url);
+  // Spotify connected but erroring -> last Spotify list from KV, never ListenBrainz
+  await new Promise(r => setTimeout(r, 5));
+  store.set('music_last', JSON.stringify({ sig: 'x', via: 'spotify', at: '2026-12-13T20:00:00Z', tracks: [{ name: 'Old Song', artist: { '#text': 'C' }, image: [] }] }));
+  let lbCalls = 0;
+  globalThis.fetch = async u => { u = String(u); if (u.includes('listenbrainz')) { lbCalls++; return new Response('{}'); } if (u.includes('accounts.spotify.com')) return new Response('{}', { status: 503 }); return new Response('{}', { status: 502 }); };
+  store.set('sp_auth', JSON.stringify({ refresh: 'RT', access: 'AT', exp: 0 }));
+  r = await sp('/music?limit=4', { headers: { Origin: O } }); let m2 = await r.json();
+  t('Spotify hiccup: shows last Spotify list, ListenBrainz untouched', m2.via === 'spotify' && m2.source === 'backup' && lbCalls === 0 && store.has('sp_auth'), { m2, lbCalls });
+  // sign-in revoked -> disconnected -> ListenBrainz backup
+  globalThis.fetch = async u => { u = String(u); if (u.includes('accounts.spotify.com')) return new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 });
+    if (u.includes('listenbrainz') && u.includes('/listens')) { lbCalls++; return new Response(JSON.stringify({ payload: { listens: [{ listened_at: 1765650000, track_metadata: { track_name: 'LB Song', artist_name: 'D' } }] } })); }
+    if (u.includes('listenbrainz')) return new Response(JSON.stringify({ payload: { listens: [] } }));
+    return new Response(JSON.stringify({ error: {} })); };
+  r = await sp('/music?limit=4', { headers: { Origin: O } }); m2 = await r.json();
+  t('Spotify revoked: ListenBrainz is the backup', m2.via === 'listenbrainz' && m2.recenttracks.track[0].name === 'LB Song' && !store.has('sp_auth'), m2);
+  globalThis.fetch = realFetch; }
 console.log(out.join('\n'));
