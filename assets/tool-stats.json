@@ -1,9 +1,9 @@
 {
  "tools": {
   "anki-face-control": {
-   "downloads": 40,
+   "downloads": 42,
    "forks": 0,
-   "github_views": 3,
+   "github_views": 4,
    "release_downloads": 3,
    "stars": 0,
    "traffic_since": "2026-11-23",
@@ -12,26 +12,26 @@
   "ankimedref": {
    "downloads": 57,
    "forks": 0,
-   "github_views": 7,
+   "github_views": 8,
    "release_downloads": 5,
    "stars": 1,
    "traffic_since": "2026-11-23",
    "uses": 5
   },
   "owensboro-white-flag": {
-   "uses": 1
+   "uses": 2
   },
   "qbank2anki": {
    "downloads": 44,
    "forks": 0,
-   "github_views": 2,
+   "github_views": 3,
    "release_downloads": 2,
    "stars": 0,
    "traffic_since": "2026-11-23",
    "uses": 0
   },
   "test-simulator": {
-   "downloads": 45,
+   "downloads": 54,
    "forks": 0,
    "github_views": 2,
    "release_downloads": 0,
