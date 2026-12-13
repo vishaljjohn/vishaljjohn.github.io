@@ -25,16 +25,19 @@ jobs:
       - name: Skip if the Cloudflare token isn't set up yet
         if: env.HAS_TOKEN != 'true'
         run: echo "::warning::Add the CLOUDFLARE_API_TOKEN repository secret to turn on automatic Worker deploys."
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: env.HAS_TOKEN == 'true'
+        with:
+          persist-credentials: false
       - name: Check the Worker parses
         if: env.HAS_TOKEN == 'true'
         run: node --check cloudflare-worker.js
       - name: Deploy with Wrangler
         if: env.HAS_TOKEN == 'true'
-        uses: cloudflare/wrangler-action@v3
+        uses: cloudflare/wrangler-action@9acf94ace14e7dc412b076f2c5c20b8ce93c79cd # v3.15.0
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          wranglerVersion: "3.114.17"   # exact version, never whatever npm serves today
       - name: Check the live Worker
         if: env.HAS_TOKEN == 'true'
         run: |

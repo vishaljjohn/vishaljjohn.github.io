@@ -1,0 +1,4 @@
+# Changes to CI/workflows and the Worker need the owner's review (enforced once branch protection requires code-owner review).
+/.github/            @vishaljjohn
+/cloudflare-worker.js @vishaljjohn
+/wrangler.toml       @vishaljjohn
