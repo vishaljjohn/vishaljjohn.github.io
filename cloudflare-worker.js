@@ -763,7 +763,7 @@ async function handleContact(request, env, origin, cors, url, ctx) {
 const SP_CLIENT_ID = "6ddd19ce38154fee85f78d72b4adc813";   // public by design (PKCE)
 const SP_REDIRECT = "https://vishal-chat.vishaljjohn.workers.dev/spotify/callback";
 const SP_SCOPES = "user-read-currently-playing user-read-recently-played";
-let SP_MEM = null;   // {access, exp} cached per Cloudflare server
+let SP_MEM = null, SP_PROFILE = "";   // {access, exp} cached per Cloudflare server
 
 async function spConnected(env) { return !!(env.VISITS && await env.VISITS.get("sp_auth").catch(() => null)); }
 function b64url(bytes) { return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
@@ -848,6 +848,11 @@ async function spotifyTracks(env, limit) {
   const get = u => fetch("https://api.spotify.com/v1/me/" + u, { headers: { Authorization: "Bearer " + access } })
     .then(r => r.status === 204 ? {} : r.ok ? r.json() : null).catch(() => null);
   const [now, recent] = await Promise.all([get("player/currently-playing"), get("player/recently-played?limit=" + Math.min(limit + 5, 50))]);
+  if (!SP_PROFILE) {   // Vishal's public profile link, looked up once per server
+    const me = await fetch("https://api.spotify.com/v1/me", { headers: { Authorization: "Bearer " + access } }).then(r => r.ok ? r.json() : null).catch(() => null);
+    const link = me && me.external_urls && me.external_urls.spotify;
+    if (link && /^https:\/\/open\.spotify\.com\/user\/[\w.-]+$/.test(link)) SP_PROFILE = link;
+  }
   if (!recent) { SP_MEM = null; return "down"; }
   const toTrack = (it, playedAt, playing) => {
     const imgs = (it.album && it.album.images) || [];
@@ -862,7 +867,12 @@ async function spotifyTracks(env, limit) {
     return t;
   };
   const tracks = [];
-  if (now && now.is_playing && now.currently_playing_type === "track" && now.item) tracks.push(toTrack(now.item, null, true));
+  if (now && now.is_playing && now.currently_playing_type === "track" && now.item) {
+    const t = toTrack(now.item, null, true);
+    // for the live progress bar: where the song was when Spotify answered (the page counts forward from "at")
+    if (now.item.duration_ms > 0) { t.duration_ms = now.item.duration_ms; t.progress_ms = Math.max(0, Math.min(now.progress_ms || 0, now.item.duration_ms)); t.at = Date.now(); }
+    tracks.push(t);
+  }
   for (const it of recent.items || []) {
     if (tracks.length >= limit) break;
     if (!it.track) continue;
@@ -945,7 +955,7 @@ async function handleMusic(url, env, cors, ctx) {
   if (ok) {
     const sig = tracks.filter(t => !t["@attr"]).map(t => t.name + "|" + t.artist["#text"]).join("\n");   // the playing song changes often; only finished plays cost a KV write
     const newest = tracks.find(t => t.played_at);
-    body = { recenttracks: { track: tracks }, source: "live", via: source, updated: newest ? newest.played_at : new Date().toISOString() };
+    body = { recenttracks: { track: tracks }, source: "live", via: source, profile: source === "spotify" ? SP_PROFILE || undefined : undefined, updated: newest ? newest.played_at : new Date().toISOString() };
     if (kv) {
       const prev = await kv.get("music_last", "json").catch(() => null);
       // previews are signed links that expire, so the backup keeps everything but them
