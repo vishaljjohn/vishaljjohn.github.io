@@ -55,7 +55,6 @@
         .shot-zoom { position: absolute; right: 10px; bottom: 10px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.94); color: #232529; font-size: 18px; cursor: zoom-in; box-shadow: 0 2px 8px rgba(0,0,0,.2); display: flex; align-items: center; justify-content: center; }
         .shot-zoom:hover, .shot-zoom:focus-visible { background: #fff; color: #0a6db0; }
         .shot-zoomable { cursor: zoom-in; }
-        .shot-tag { position: absolute; right: 10px; bottom: 10px; background: rgba(255,255,255,.94); color: #0a6db0; font: 700 11px/1 system-ui, sans-serif; letter-spacing: .6px; text-transform: uppercase; padding: 7px 11px; border-radius: 999px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
         .pub-badges { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
         .badge { font-size: 11px; font-weight: bold; padding: 3px 10px; border-radius: 20px; letter-spacing: 0.3px; }
         .b-type { background: #e7f1fb; color: #0a5a92; }
@@ -344,8 +343,8 @@
             <!-- 3. Test Simulator -->
             <article class="tool-card" data-tags="exams" style="--tc:#0a6db0" id="test-simulator" data-tip>
                 <div class="shot-wrap">
-                    <img class="tool-shot" src="../images/projects/block-sim.jpg" width="1600" height="775" loading="lazy" alt="Test Simulator's board-style test screen showing a demo question with five answer choices, a question list, Lab Values, Notes and Calculator buttons, and a block timer">
-                    <span class="shot-tag">Live now</span>
+                    <img class="tool-shot shot-zoomable" src="../images/projects/block-sim.jpg" width="1600" height="775" loading="lazy" alt="Test Simulator's board-style test screen showing a demo question with five answer choices, a question list, Lab Values, Notes and Calculator buttons, and a block timer">
+                    <button type="button" class="shot-zoom" aria-label="Enlarge the Test Simulator screenshot"><i class="fas fa-search-plus" aria-hidden="true"></i></button>
                 </div>
                 <div class="tool-body">
                     <div class="pub-badges"><span class="badge b-type">Web app</span><span class="badge b-free">Free · no account</span><span class="badge b-lang">TypeScript · React</span></div>
