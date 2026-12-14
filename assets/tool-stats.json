@@ -25,7 +25,7 @@
    "downloads": 44,
    "forks": 0,
    "github_views": 3,
-   "release_downloads": 2,
+   "release_downloads": 8,
    "stars": 0,
    "traffic_since": "2026-11-23",
    "uses": 0
@@ -38,6 +38,15 @@
    "stars": 0,
    "traffic_since": "2026-11-23",
    "uses": 4
+  },
+  "visview": {
+   "downloads": 0,
+   "forks": 0,
+   "github_views": 0,
+   "release_downloads": 4,
+   "stars": 0,
+   "traffic_since": "2026-12-01",
+   "uses": 0
   }
  }
 }
