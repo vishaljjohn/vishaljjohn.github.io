@@ -6,6 +6,7 @@
 (function () {
   var found = {};   // "name|artist" -> promise of a sample url ('' if none)
   var audio = null, playing = '';
+  var subs = [];    // pages that want to know which sample is playing (spPreview.on)
 
   // lower-case, accents removed, any script kept (so non-English titles can still match)
   function norm(s) { return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim(); }
@@ -42,6 +43,7 @@
       b.querySelector('i').className = 'fas ' + (on ? 'fa-pause' : b.dataset.url ? 'fa-play' : 'fa-external-link-alt');
       b.setAttribute('aria-label', (on ? 'Pause ' : b.dataset.url ? 'Play a sample of ' : 'Open on Spotify: ') + b.dataset.label);
     });
+    subs.forEach(function (fn) { try { fn(playing); } catch (e) { /* a listener's bug shouldn't stop the buttons */ } });
   }
 
   function stop() {
@@ -76,5 +78,9 @@
     return b;
   }
 
-  window.spPreview = { button: button, stop: stop, paint: paint };
+  window.spPreview = {
+    button: button, stop: stop, paint: paint,
+    on: function (fn) { subs.push(fn); },              // fn(key of the playing sample, or '') after every repaint
+    audio: function () { return audio; }               // the shared <audio>, for progress displays
+  };
 })();
