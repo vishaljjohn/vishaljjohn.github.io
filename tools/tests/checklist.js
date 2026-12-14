@@ -11,7 +11,7 @@ const check = (name, ok, detail) => results.push((ok ? 'PASS ' : 'FAIL ') + name
 
   // 1. Pipetting caption bigger
   { const ctx = await b.newContext(phone); const p = await ctx.newPage(); await p.goto(U + 'pages/publications.html');
-    const fs_ = await p.evaluate(() => getComputedStyle(document.querySelector('.photo-caption')).fontSize); check('Pipetting caption enlarged', fs_ === '16px', fs_); await ctx.close(); }
+    const fs_ = await p.evaluate(() => getComputedStyle(document.querySelector('.photo-caption')).fontSize); check('Pipetting caption enlarged', parseFloat(fs_) >= 18, fs_); await ctx.close(); }
 
   // 2-5. Video-call chat + filter tip, on phone and desktop
   for (const [n, o] of [['phone', phone], ['desktop', desk]]) {

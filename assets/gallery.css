@@ -1,0 +1,121 @@
+/* Photo gallery (spin carousel), loaded after site.css on every page with a .spin-gallery.
+   Driven by assets/gallery.js, which adds the in-stage arrows, counter, thumbnails and tools. */
+.spin-gallery {
+  --card-w: 500px; --card-h: 360px; --stage-h: 440px;
+  --g-panel: #f4f6f9; --g-border: #e2e7ee; --g-text: #1f2937; --g-muted: #5b6472;
+  --g-stage: radial-gradient(ellipse at 50% 38%, #ffffff 0%, #eef2f7 55%, #dfe5ee 100%);
+  --g-shadow: 0 14px 34px rgba(15, 23, 42, 0.28);
+  --g-btn-bg: rgba(255, 255, 255, 0.82); --g-btn-fg: #111827; --g-btn-border: rgba(15, 23, 42, 0.12);
+  margin: 28px 0; background: var(--g-panel); border: 1px solid var(--g-border);
+  border-radius: 16px; overflow: hidden;
+}
+html.dark .spin-gallery {
+  --g-panel: #161a21; --g-border: #272d37; --g-text: #e6eaf0; --g-muted: #a3acb9;
+  --g-stage: radial-gradient(ellipse at 50% 38%, #313845 0%, #1f242c 55%, #14181e 100%);
+  --g-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+  --g-btn-bg: rgba(10, 12, 16, 0.62); --g-btn-fg: #ffffff; --g-btn-border: rgba(255, 255, 255, 0.42);
+}
+
+/* Stage: lighter, roomier, bigger centre photo */
+.spin-gallery .spin-stage { height: var(--stage-h); margin: 0; border-radius: 0; background: var(--g-stage); perspective: 1400px; }
+.spin-gallery .spin-ring { width: var(--card-w); height: var(--card-h); margin: calc(var(--card-h) / -2) 0 0 calc(var(--card-w) / -2); }
+.spin-gallery .spin-card { width: var(--card-w); height: var(--card-h); transition: opacity 0.45s ease, filter 0.45s ease; }
+.spin-gallery .spin-card img { border-radius: 12px; box-shadow: var(--g-shadow); }
+.spin-gallery .spin-card.dim { opacity: 0.6; filter: saturate(0.85) brightness(0.96); }
+html.dark .spin-gallery .spin-card.dim { opacity: 0.5; filter: brightness(0.72); }
+html .spin-gallery .spin-card.dim.far { opacity: 0; pointer-events: none; }
+.spin-gallery.is-single .spin-card img { cursor: zoom-in; }
+
+/* Caption and footer, joined to the stage */
+.spin-gallery .spin-caption, html.dark .spin-gallery .spin-caption {
+  color: var(--g-text); font-size: 15px; font-weight: 500; line-height: 1.45;
+  min-height: 22px; margin: 0; padding: 12px 16px 4px; text-align: center;
+}
+.spin-gallery.is-enhanced .spin-hint, .spin-gallery.is-enhanced .spin-controls { display: none; }
+
+/* Frosted round buttons over the photos */
+.spin-gallery .spin-stage .spin-btn, .spin-tool {
+  position: absolute; z-index: 5; width: 48px; height: 48px; padding: 0; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--g-btn-bg); color: var(--g-btn-fg); border: 1px solid var(--g-btn-border);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.22); transition: opacity 0.2s ease, background 0.2s ease, transform 0.12s ease;
+}
+.spin-gallery .spin-stage .spin-btn { top: 50%; transform: translateY(-50%); }
+.spin-gallery .spin-stage .spin-prev { left: 14px; }
+.spin-gallery .spin-stage .spin-next { right: 14px; }
+.spin-gallery .spin-stage .spin-btn:hover, .spin-tool:hover { background: #fff; color: #0a6db0; }
+html.dark .spin-gallery .spin-stage .spin-btn:hover, html.dark .spin-tool:hover { background: rgba(40, 46, 56, 0.95); color: #9cc9ff; }
+.spin-gallery .spin-stage .spin-btn:active { transform: translateY(-50%) scale(0.92); }
+.spin-tool:active { transform: scale(0.92); }
+.spin-gallery .spin-btn svg, .spin-tool svg { width: 22px; height: 22px; display: block; pointer-events: none; }
+.spin-gallery .spin-stage .spin-btn:focus-visible, .spin-tool:focus-visible, .spin-thumb:focus-visible {
+  outline: 3px solid #0a6db0; outline-offset: 2px;
+}
+html.dark .spin-gallery .spin-stage .spin-btn:focus-visible, html.dark .spin-tool:focus-visible, html.dark .spin-thumb:focus-visible { outline-color: #9cc9ff; }
+
+.spin-gallery.is-single .spin-tools { opacity: 1; }
+.spin-tools { position: absolute; top: 12px; right: 12px; z-index: 5; display: flex; gap: 8px; }
+.spin-tool { position: static; width: 44px; height: 44px; }
+.spin-tool svg { width: 20px; height: 20px; }
+.spin-counter {
+  position: absolute; top: 14px; left: 14px; z-index: 5; padding: 5px 11px; border-radius: 999px;
+  background: rgba(17, 24, 39, 0.72); color: #fff; font-size: 13px; font-weight: 600;
+  letter-spacing: 0.04em; font-variant-numeric: tabular-nums; pointer-events: none;
+}
+
+/* Desktop with a mouse: arrows and tools fade in on hover or keyboard focus */
+@media (hover: hover) and (pointer: fine) {
+  .spin-gallery .spin-stage .spin-btn, .spin-tools { opacity: 0; }
+  .spin-gallery:hover .spin-stage .spin-btn, .spin-gallery:focus-within .spin-stage .spin-btn,
+  .spin-gallery:hover .spin-tools, .spin-gallery:focus-within .spin-tools { opacity: 1; }
+}
+
+/* Thumbnails: tap one to jump to it */
+.spin-thumbs { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 14px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.spin-thumbs::before, .spin-thumbs::after { content: ""; margin: auto; }   /* centre when it fits, scroll when not */
+.spin-thumb {
+  flex: 0 0 auto; width: 60px; height: 44px; padding: 0; border: 2px solid transparent; border-radius: 8px;
+  overflow: hidden; background: var(--g-border); cursor: pointer; opacity: 0.6; transition: opacity 0.2s, border-color 0.2s, transform 0.2s;
+}
+.spin-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.spin-thumb:hover { opacity: 0.9; }
+.spin-thumb[aria-current="true"] { opacity: 1; border-color: #0a6db0; }
+html.dark .spin-thumb[aria-current="true"] { border-color: #9cc9ff; }
+
+.spin-sr { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+@media screen and (max-width: 768px) {
+  .spin-gallery { --card-w: 420px; --card-h: 320px; --stage-h: 390px; }
+}
+@media screen and (max-width: 560px) {
+  .spin-gallery { --card-w: 300px; --card-h: 260px; --stage-h: 320px; border-radius: 14px; }
+  .spin-gallery .spin-stage .spin-btn { width: 44px; height: 44px; }
+  .spin-gallery .spin-stage .spin-prev { left: 8px; }
+  .spin-gallery .spin-stage .spin-next { right: 8px; }
+  .spin-tools { top: 8px; right: 8px; }
+  .spin-counter { top: 12px; left: 10px; }
+  .spin-gallery .spin-caption { font-size: 14px; padding: 10px 12px 2px; }
+  .spin-thumbs { padding: 8px 10px 12px; }
+  .spin-thumb { width: 52px; }
+}
+@media screen and (max-width: 400px) {
+  .spin-gallery { --card-w: 250px; --card-h: 230px; --stage-h: 290px; }
+}
+@media screen and (max-width: 340px) {
+  .spin-gallery { --card-w: 222px; --card-h: 210px; --stage-h: 270px; }
+}
+
+/* Lightbox polish */
+.spin-lb-img { transition: opacity 0.22s ease; }
+.spin-lb-img.is-swapping { opacity: 0; }
+.spin-lb-nav, .spin-lb-close { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(255, 255, 255, 0.22); }
+.spin-lb-nav:focus-visible, .spin-lb-close:focus-visible { outline: 3px solid #9cc9ff; outline-offset: 2px; }
+.spin-lb-counter { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-gallery .spin-card, .spin-thumb, .spin-lb-img, .spin-gallery .spin-stage .spin-btn, .spin-tool { transition: none; }
+}
+
+/* Lightbox backdrop: near-opaque and blurred so the page behind doesn't compete with the photo */
+.spin-lightbox { background: rgba(8, 10, 14, 0.96); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
