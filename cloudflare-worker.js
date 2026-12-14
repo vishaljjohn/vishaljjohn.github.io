@@ -762,7 +762,7 @@ async function handleContact(request, env, origin, cors, url, ctx) {
 // to ListenBrainz, so the widget never goes blank.
 const SP_CLIENT_ID = "6ddd19ce38154fee85f78d72b4adc813";   // public by design (PKCE)
 const SP_REDIRECT = "https://vishal-chat.vishaljjohn.workers.dev/spotify/callback";
-const SP_SCOPES = "user-read-currently-playing user-read-recently-played user-top-read";   // all read-only: the site can never control playback
+const SP_SCOPES = "user-read-currently-playing user-read-recently-played user-top-read playlist-modify-private";   // all read-only: the site can never control playback
 let SP_MEM = null;   // {access, exp} cached per Cloudflare server
 
 async function spConnected(env) { return !!(env.VISITS && await env.VISITS.get("sp_auth").catch(() => null)); }
