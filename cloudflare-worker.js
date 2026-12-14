@@ -901,7 +901,7 @@ async function spotifyTracks(env, limit) {
 }
 // Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
 async function handleMusicTop(env, cors, ctx) {
-  const cache = caches.default, key = new Request("https://music.cache/top/v8");
+  const cache = caches.default, key = new Request("https://music.cache/top/v9");
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
   const access = await spAccess(env).catch(() => null);
@@ -931,6 +931,15 @@ async function handleMusicTop(env, cors, ctx) {
 
 // Fun listening stats from the top lists (50 each) and the last 50 plays. Every field is optional: Spotify leaves some
 // details (genres, popularity) out for some apps, and a missing one just isn't shown.
+// a small song card for the stats: cover (64px, or 300px when big), title, all artists, link and ISRC for the sample button
+const spLink = o => { const l = o && o.external_urls && o.external_urls.spotify; return l && /^https:\/\/open\.spotify\.com\//.test(l) ? l : undefined; };
+const spCover = (t, big) => { const im = (t && t.album && t.album.images) || []; return ((big ? (im[1] || im[0]) : (im[2] || im[1] || im[0])) || {}).url || ""; };
+function spMini(t, big) {
+  const o = { name: t.name || "", artist: (t.artists || []).map(a => a && a.name).filter(Boolean).join(", "), image: spCover(t, big) };
+  const u = spLink(t); if (u) o.url = u;
+  if (t.external_ids && t.external_ids.isrc) o.isrc = t.external_ids.isrc;
+  return o;
+}
 function spStats(res, recent) {
   const [tS, aS, tM, aM, tL, aL] = res.map(r => (r && r.items) || []);
   const st = {};
@@ -984,6 +993,9 @@ function spStats(res, recent) {
     if (dated.length >= 5) st.fresh = pct(dated.filter(t => now - Date.parse(t.album.release_date) < 365 * 864e5).length, dated.length);
     const ys = tM.map(year).filter(y => y > 1900);
     if (ys.length >= 5) st.avg_year = Math.round(ys.reduce((a, b) => a + b, 0) / ys.length);
+    // one dot per 6-month top song on the Time machine axis: [year, title, first artist], in rank order
+    const yrs = tM.filter(t => year(t) > 1900).map(t => [year(t), (t.name || "").slice(0, 60), (((t.artists || [])[0] || {}).name || "").slice(0, 40)]);
+    if (yrs.length >= 5) st.years = yrs;
     const albums = {};
     for (const t of tM) { const al = t.album; if (al && al.id && al.album_type !== "single") { const e = albums[al.id] || (albums[al.id] = { n: 0, al, artist: ((t.artists || [])[0] || {}).name || "" }); e.n++; } }
     const topAl = Object.values(albums).sort((x, y) => y.n - x.n)[0];
@@ -993,7 +1005,7 @@ function spStats(res, recent) {
         url: link && /^https:\/\/open\.spotify\.com\//.test(link) ? link : undefined };
     }
   }
-  const pick = t => t && { name: t.name || "", artist: ((t.artists || [])[0] || {}).name || "", year: year(t) };
+  const pick = t => t && { ...spMini(t), artist: ((t.artists || [])[0] || {}).name || "", year: year(t) };
   const allT = [...tL, ...tM].filter(t => year(t) > 1900);
   if (allT.length >= 5) {
     st.oldest = pick(allT.reduce((a, b) => year(b) < year(a) ? b : a));
@@ -1014,21 +1026,43 @@ function spStats(res, recent) {
     judged++; if (gap < 0.6 * seq[i].track.duration_ms) skipped++;
   }
   if (judged >= 10) st.skips = pct(skipped, judged);
-  // binge: the longest run of the same artist back to back in the last 50 plays
-  let run = { artist: "", n: 0 }, cur = { artist: "", n: 0 };
-  for (const it of seq) { const a = ((it.track.artists || [])[0] || {}).name || ""; cur = a && a === cur.artist ? { artist: a, n: cur.n + 1 } : { artist: a, n: 1 }; if (cur.n > run.n) run = cur; }
-  if (run.n >= 3) st.binge = run;
-  // day-one fan: plays of songs released in the last 14 days
+  // binge: the longest run of the same artist back to back in the last 50 plays, with the songs in it (in play order;
+  // a song played twice in a row shows once with x: 2) and the album when the whole run came from one
+  let run = { artist: "", n: 0, at: 0 }, cur = { artist: "", n: 0, at: 0 };
+  seq.forEach((it, i) => { const a = ((it.track.artists || [])[0] || {}).name || ""; cur = a && a === cur.artist ? { artist: a, n: cur.n + 1, at: cur.at } : { artist: a, n: 1, at: i }; if (cur.n > run.n) run = cur; });
+  if (run.n >= 3) {
+    const plays = seq.slice(run.at, run.at + run.n), songs = [];
+    for (const it of plays) { const last = songs[songs.length - 1]; if (last && last.id === it.track.id) last.x++; else songs.push({ id: it.track.id, t: it.track, x: 1 }); }
+    st.binge = { artist: run.artist, n: run.n, tracks: songs.slice(0, 10).map(s => ({ ...spMini(s.t), ...(s.x > 1 ? { x: s.x } : {}) })) };
+    const mins = Math.round((Date.parse(plays[plays.length - 1].played_at) - Date.parse(plays[0].played_at)) / 60000);
+    if (mins > 0) st.binge.minutes = mins;
+    const al = plays[0].track.album;
+    if (al && al.id && al.album_type !== "single" && plays.every(it => it.track.album && it.track.album.id === al.id)) {
+      const im = al.images || [];
+      st.binge.album = { name: al.name || "", image: ((im[2] || im[1] || im[0]) || {}).url || "", url: spLink(al) };
+    }
+  }
+  // day-one fan: songs released in the last 14 days that I've played; the one I played most (newest play breaks ties),
+  // with its release date and when I played it (the last 50 plays only)
   const fresh14 = items.filter(it => { const d = Date.parse((it.track.album && it.track.album.release_date) || ""); return /^\d{4}-\d{2}-\d{2}$/.test((it.track.album || {}).release_date || "") && Date.now() - d < 14 * 864e5; });
-  if (fresh14.length) st.day_one = { plays: fresh14.length, song: fresh14[0].track.name || "", artist: ((fresh14[0].track.artists || [])[0] || {}).name || "" };
+  if (fresh14.length) {
+    const by = new Map();
+    for (const it of fresh14) { const k = it.track.id || it.track.name; (by.get(k) || by.set(k, []).get(k)).push(it); }
+    const best = [...by.values()].sort((x, y) => y.length - x.length)[0], tr = best[0].track;
+    const played = best.map(it => new Date(it.played_at).toISOString()).sort();
+    st.day_one = { plays: best.length, song: tr.name || "", artist: ((tr.artists || [])[0] || {}).name || "", image: spCover(tr, true),
+      url: spLink(tr), isrc: (tr.external_ids && tr.external_ids.isrc) || undefined, release: tr.album.release_date, played: played.slice(-20),
+      songs: by.size, total: fresh14.length };
+  }
   // deep cuts: top songs that aren't among the first 3 tracks of a full album
   const onAlbums = tM.filter(t => t.album && t.album.album_type === "album" && t.track_number > 0);
   if (onAlbums.length >= 5) st.deep_cuts = pct(onAlbums.filter(t => t.track_number > 3).length, onAlbums.length);
   // feature magnet: the artist who shows up on the most of my top songs (lead or featured)
-  const appear = {};
-  for (const t of [...tM, ...tL]) for (const a of (t.artists || [])) if (a && a.name) appear[a.name] = (appear[a.name] || new Set()).add(t.id);
-  const mag = Object.entries(appear).map(([n, set]) => [n, set.size]).sort((x, y) => y[1] - x[1])[0];
-  if (mag && mag[1] >= 3) st.magnet = { artist: mag[0], songs: mag[1] };
+  // (songs stays the count, for older pages; tracks lists them, 6-month favourites first)
+  const appear = {}, byId = new Map();
+  for (const t of [...tM, ...tL]) { if (!byId.has(t.id)) byId.set(t.id, t); for (const a of (t.artists || [])) if (a && a.name) appear[a.name] = (appear[a.name] || new Set()).add(t.id); }
+  const mag = Object.entries(appear).map(([n, set]) => [n, set.size, set]).sort((x, y) => y[1] - x[1])[0];
+  if (mag && mag[1] >= 3) st.magnet = { artist: mag[0], songs: mag[1], tracks: [...mag[2]].slice(0, 12).map(id => spMini(byId.get(id))) };
   // the whole 6-month top 50 played back to back
   const runtime = tM.reduce((n, t) => n + (t.duration_ms || 0), 0);
   if (runtime) st.top50_ms = runtime;

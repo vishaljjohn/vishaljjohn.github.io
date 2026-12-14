@@ -6,8 +6,8 @@
 .sp-rec .sp-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 @keyframes sp-rec-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* the "Recommend a song" toggle */
-.sp-rec-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: var(--sp-green, #1DB954); color: #fff; font: inherit; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 14px -6px rgba(29,185,84,.8); transition: transform .15s, background-color .2s; }
-.sp-rec-btn:hover { background: #1ed760; transform: translateY(-1px); }
+.sp-rec-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: #117a3a; color: #fff; font: inherit; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 14px -6px rgba(29,185,84,.8); transition: transform .15s, background-color .2s; }
+.sp-rec-btn:hover { background: #0e6b34; transform: translateY(-1px); }   /* dark greens keep white text above 4.5:1 */
 .sp-rec-btn svg { width: 16px; height: 16px; flex-shrink: 0; transition: transform .25s ease; }
 .sp-rec-btn[aria-expanded="true"] svg { transform: rotate(45deg); }
 .sp-rec-btn:focus-visible { outline: 3px solid var(--sp-focus, #0a6db0); outline-offset: 2px; }
