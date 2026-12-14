@@ -506,7 +506,8 @@ html.dark .paper-page .ph-role { color: #cdd4de; }
 .cv-cite a { text-decoration: underline; text-underline-offset: 2px; }   /* DOI links must stand out from the citation text (about.html sets the same) */
 html.dark .ph-link, html.dark .stat-number { color: #6cb6ff; }
 html.dark .stat-label, html.dark .flip-counter, html.dark .cv-dates, html.dark .cv-loc, html.dark .step-desc, html.dark .gg-board-note,
-html.dark #pub-count, html.dark #pres-count, html.dark .photo-caption { color: #9aa4b2 !important; }   /* beats inline / !important light colors */
+html.dark #pub-count, html.dark #pres-count { color: #9aa4b2 !important; }
+html.dark .photo-caption { color: #e6e9ee !important; }   /* beats inline / !important light colors */
 
 /* phones: the video-call and chat buttons are stacked (about 126px tall), so the
    footer needs more room at the bottom for the copyright line to clear them */
