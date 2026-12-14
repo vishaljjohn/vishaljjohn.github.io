@@ -898,13 +898,13 @@ async function spotifyTracks(env, limit) {
   tracks.stats = { today_songs: todays.length, today_ms: todays.reduce((n, it) => n + (it.track.duration_ms || 0), 0),
     capped: items.length >= 50 && todays.length === items.length, on_repeat: topA && topA[1] >= 3 ? { artist: topA[0], plays: topA[1] } : undefined,
     day: today, binge: spBinge(spSeq(todays)), session: spSession(todays) };   // today's binge and longest session (Louisville day)
-  // [ISRC, ms] of each play today, for "Music in heartbeats" (handleMusic adds the tempo once the Deezer matches are in)
-  tracks.plays = todays.map(it => [(it.track.external_ids && it.track.external_ids.isrc) || "", it.track.duration_ms || 0]);
+  // [Spotify ID, ISRC, ms] of each play today, for "Music in heartbeats" (handleMusic adds the tempo once the Deezer matches are in)
+  tracks.plays = todays.map(it => [it.track.id || "", (it.track.external_ids && it.track.external_ids.isrc) || "", it.track.duration_ms || 0]);
   return tracks;
 }
 // Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
 async function handleMusicTop(env, cors, ctx) {
-  const cache = caches.default, key = new Request("https://music.cache/top/v12");
+  const cache = caches.default, key = new Request("https://music.cache/top/v13");
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), "cache-control": "public, max-age=600", ...cors } });
   const access = await spAccess(env).catch(() => null);
@@ -926,14 +926,15 @@ async function handleMusicTop(env, cors, ctx) {
       });
       try { body.stats = spStats(res, recent); } catch (e) { /* stats are a bonus; the lists still go out */ }
       try { const lk = await spLowKey((res[3] && res[3].items) || []); if (lk && body.stats) body.stats.lowkey = lk; } catch (e) { /* optional */ }
-      // each top song's tempo (Deezer BPM by ISRC); a few new lookups per refresh, so while some are missing the copy
-      // is kept only 15 minutes and the next refresh fills more
+      // each top song's tempo (ReccoBeats, then Deezer); while some are still missing an answer the copy is kept only
+      // 15 minutes, so the next refresh fills more
       try {
-        const songs = body.stats && body.stats.songs;
-        if (songs && songs.length) {
-          const map = await bpmFill(env, ctx, songs.map(o => o.s), 15), tm = bpmTempo(songs, map);
+        const songs = body.stats && body.stats.songs, tM = ((res[2] && res[2].items) || []).slice(0, 50);
+        if (songs && songs.length === tM.length) {
+          const ids = tM.map(t => t.id), map = await bpmFill(env, ctx, tM.map(t => ({ id: t.id, isrc: t.external_ids && t.external_ids.isrc })), 12);
+          const tm = bpmTempo(songs, ids, map);
           if (tm) body.stats.tempo = tm;
-          if (songs.some(o => o.s && !(o.s.toUpperCase() in map))) ttl = 900;
+          if (ids.some(id => spIdOk(id) && !(id in map))) ttl = 900;
         }
         await spAudioFeaturesCheck(env, ctx, access, (res[2] && res[2].items) || []);
       } catch (e) { /* optional */ }
@@ -1319,12 +1320,10 @@ async function handleMusic(url, env, cors, ctx) {
   }
   // Exact 30-second samples (and missing album art) from Deezer's free API, matched by ISRC (the recording's ID), so the
   // sample is always the right song. Songs without a match fall back to the Apple search in assets/sp-preview.js.
-  const seenBpm = {};
   await Promise.all(tracks.map(async t => {
     try {
       const d = await deezerMatch(t.isrc, t.name, t.artist["#text"]);
       if (!d) return;
-      if (t.isrc && d.isrc && String(d.isrc).toUpperCase() === String(t.isrc).toUpperCase() && typeof d.bpm === "number") seenBpm[t.isrc] = d.bpm;
       if (d.preview) t.preview = d.preview;
       const cover = d.album && (d.album.cover_big || d.album.cover_medium);
       if (cover && !t.image[0]["#text"]) t.image = t.image.map(() => ({ "#text": cover }));
@@ -1333,7 +1332,7 @@ async function handleMusic(url, env, cors, ctx) {
 
   // today's heartbeats at each song's real tempo (a few new BPM lookups per request; the 15-second cache spreads the rest)
   if (tracks.stats && tracks.plays && tracks.plays.length) {
-    try { const hb = spBeats(tracks.plays, await bpmFill(env, ctx, tracks.plays.map(p => p[0]), 12, seenBpm)); if (hb) tracks.stats.heartbeats = hb; } catch (e) { /* optional */ }
+    try { const hb = spBeats(tracks.plays, await bpmFill(env, ctx, tracks.plays.map(p => ({ id: p[0], isrc: p[1] })), 10)); if (hb) tracks.stats.heartbeats = hb; } catch (e) { /* optional */ }
   }
   // Backup: the last good list is kept in KV, so if ListenBrainz (or its Spotify import) breaks, the site keeps showing
   // the last songs instead of going blank. "updated" (when the newest song was played) lets the daily check in
@@ -1374,29 +1373,52 @@ async function deezerMatch(isrc, name, artists) {
   }
   return null;
 }
-// ---- song tempo: Deezer's BPM by ISRC. Spotify's audio-features endpoint is closed to this app (spAudioFeaturesCheck
-// asked once and kept the answer in KV "sp_af"), so it isn't used. BPM never changes, so every answer (0 = Deezer
-// doesn't know) is kept for good in one KV entry, "bpm" ({ISRC: bpm}). Each request looks up at most `cap` new songs
-// (Workers allow 50 subrequests) and later requests fill the rest.
+// ---- song tempo (BPM). Spotify's audio-features endpoint is closed to this app (spAudioFeaturesCheck asked once and
+// kept the answer in KV "sp_af"), so ReccoBeats' free audio-features API (by Spotify track ID, up to 40 per request)
+// is the main source and Deezer's BPM by ISRC the fallback. One KV entry, "bpm", keeps {Spotify track ID: value}:
+// a BPM (> 0) for good, or -day (days since 1970) for "no source knows it yet", asked again after 14 days.
+// Each request makes at most 2 ReccoBeats calls and `cap` Deezer calls (Workers allow 50 subrequests); later requests
+// fill the rest. A failed or rate-limited answer stores nothing, so it's simply asked again.
 let BPM_MEM = null;   // {map, at}: this server's copy, re-read from KV every 5 minutes
 const bpmOk = n => typeof n === "number" && n >= 40 && n <= 250;
 const isrcOk = i => typeof i === "string" && /^[A-Z0-9]{12}$/i.test(i);
+const spIdOk = i => typeof i === "string" && /^[A-Za-z0-9]{22}$/.test(i);
+const bpmDay = () => Math.floor(Date.now() / 864e5);
 async function bpmMap(env) {
   if (BPM_MEM && Date.now() - BPM_MEM.at < 300000) return BPM_MEM.map;
-  const kv = env.VISITS ? await env.VISITS.get("bpm", "json").catch(() => null) : null;
-  BPM_MEM = { map: { ...(kv && typeof kv === "object" ? kv : {}), ...(BPM_MEM ? BPM_MEM.map : {}) }, at: Date.now() };
-  return BPM_MEM.map;
+  const kv = env.VISITS ? await env.VISITS.get("bpm", "json").catch(() => null) : null, map = {};
+  // only Spotify-ID keys: the older ISRC-keyed Deezer answers are dropped, so they don't block a ReccoBeats lookup
+  for (const [k, v] of Object.entries({ ...(kv && typeof kv === "object" ? kv : {}), ...(BPM_MEM ? BPM_MEM.map : {}) })) if (spIdOk(k) && typeof v === "number") map[k] = v;
+  BPM_MEM = { map, at: Date.now() };
+  return map;
 }
-// known: {ISRC: bpm} already fetched by deezerMatch in this request (free)
-async function bpmFill(env, ctx, isrcs, cap, known) {
-  const map = await bpmMap(env);
+const bpmOf = (map, id) => (map[id] > 0 ? map[id] : 0);
+const bpmDue = (map, id) => !(id in map) || (map[id] <= 0 && bpmDay() + map[id] >= 14);
+// songs: [{id: Spotify track ID, isrc}] -> the map, with new answers added (and saved)
+async function bpmFill(env, ctx, songs, cap) {
+  const map = await bpmMap(env), seen = new Set();
+  const due = (songs || []).filter(o => o && spIdOk(o.id) && !seen.has(o.id) && seen.add(o.id) && bpmDue(map, o.id)).slice(0, 80);
   let added = 0;
-  for (const [i, b] of Object.entries(known || {})) if (isrcOk(i) && !(i.toUpperCase() in map) && typeof b === "number") { map[i.toUpperCase()] = bpmOk(b) ? Math.round(b) : 0; added++; }
-  const miss = [...new Set((isrcs || []).filter(isrcOk).map(i => i.toUpperCase()))].filter(i => !(i in map)).slice(0, cap);
-  await Promise.all(miss.map(async i => {
-    const d = await fetch("https://api.deezer.com/track/isrc:" + i, { cf: { cacheTtl: 30 * 86400, cacheEverything: true } }).then(r => r.ok ? r.json() : null).catch(() => null);
+  const put = (id, v) => { map[id] = v; added++; };
+  const ask = [];   // ReccoBeats answered but had no tempo: try Deezer
+  for (let k = 0; k < due.length; k += 40) {
+    const part = due.slice(k, k + 40);
+    const j = await fetch("https://api.reccobeats.com/v1/audio-features?ids=" + part.map(o => o.id).join(","), { headers: { Accept: "application/json" } })
+      .then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!j) continue;   // failed or rate-limited: nothing stored, asked again later
+    const list = Array.isArray(j) ? j : Array.isArray(j.content) ? j.content : Array.isArray(j.data) ? j.data : [];
+    const got = {};
+    for (const x of list) {
+      const m = x && String(x.href || "").match(/track\/([A-Za-z0-9]{22})/), id = m ? m[1] : part.length === 1 && list.length === 1 ? part[0].id : "";
+      if (id && bpmOk(+x.tempo)) got[id] = Math.round(+x.tempo);
+    }
+    for (const o of part) if (got[o.id]) put(o.id, got[o.id]); else ask.push(o);
+  }
+  await Promise.all(ask.slice(0, cap).map(async o => {
+    if (!isrcOk(o.isrc)) return put(o.id, -bpmDay());
+    const d = await fetch("https://api.deezer.com/track/isrc:" + o.isrc.toUpperCase(), { cf: { cacheTtl: 30 * 86400, cacheEverything: true } }).then(r => r.ok ? r.json() : null).catch(() => null);
     if (!d || (d.error && d.error.code !== 800)) return;   // network trouble or Deezer's rate limit: try again later (800 = no such song)
-    map[i] = !d.error && bpmOk(d.bpm) ? Math.round(d.bpm) : 0; added++;
+    put(o.id, !d.error && bpmOk(d.bpm) ? Math.round(d.bpm) : -bpmDay());
   }));
   if (added && env.VISITS) {
     const keys = Object.keys(map); if (keys.length > 4000) keys.slice(0, keys.length - 4000).forEach(k => delete map[k]);
@@ -1404,15 +1426,15 @@ async function bpmFill(env, ctx, isrcs, cap, known) {
   }
   return map;
 }
-// the top songs get their BPM as .b; summary: average of the known ones and how many are known
-function bpmTempo(songs, map) {
+// the top songs (same order as `ids`) get their BPM as .b; summary: average of the known ones and how many are known
+function bpmTempo(songs, ids, map) {
   let n = 0, sum = 0;
-  for (const o of songs) { const b = o.s ? map[o.s.toUpperCase()] : 0; if (b > 0) { o.b = b; n++; sum += b; } }
+  songs.forEach((o, k) => { const b = bpmOf(map, ids[k]); if (b > 0) { o.b = b; n++; sum += b; } });
   return n ? { avg: Math.round(sum / n), known: n, of: songs.length } : undefined;
 }
 // "Music in heartbeats": today's minutes x each song's BPM; unknown songs count at the average of the known ones (120 if none)
 function spBeats(plays, map) {
-  const rows = (plays || []).filter(p => p && p[1] > 0).map(([i, ms]) => ({ ms, b: isrcOk(i) ? map[i.toUpperCase()] || 0 : 0 }));
+  const rows = (plays || []).filter(p => p && p[2] > 0).map(([id, , ms]) => ({ ms, b: bpmOf(map, id) }));
   if (!rows.length) return undefined;
   const kn = rows.filter(r => r.b > 0), fill = kn.length ? kn.reduce((a, r) => a + r.b, 0) / kn.length : 120;
   const min = rows.reduce((a, r) => a + r.ms, 0) / 6e4, beats = rows.reduce((a, r) => a + r.ms / 6e4 * (r.b || fill), 0);
