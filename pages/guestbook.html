@@ -4,6 +4,8 @@
 <head>
 <script>(function(){try{if(localStorage.getItem("vj-theme")==="dark")document.documentElement.classList.add("dark");}catch(e){}})();</script>
     <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>/* Content-Security-Policy, skipped on Google Translate's copy (it adds its own scripts) */(function(){if(/\.translate\.goog$/.test(location.hostname))return;var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://vishal-chat.vishaljjohn.workers.dev; frame-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://vishal-chat.vishaljjohn.workers.dev";document.head.appendChild(m);})();</script>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
     <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
     <link rel="manifest" href="../site.webmanifest">
@@ -507,20 +509,31 @@
                 amsg.appendChild(w);
             }
         }
+        // the moderation key lives only for this tab (sessionStorage); an older copy left in localStorage moves over once
+        function adminKeyStore(v) {
+            try {
+                if (v !== undefined) { sessionStorage.setItem('vj_gb_key', JSON.stringify(v)); return v; }
+                var k = sessionStorage.getItem('vj_gb_key'), old = localStorage.getItem('vj_gb_key');
+                if (old !== null) { localStorage.removeItem('vj_gb_key'); if (!k) { k = old; sessionStorage.setItem('vj_gb_key', k); } }
+                return JSON.parse(k || '""') || '';
+            } catch (e) { return ''; }
+        }
         if (isAdmin) {
+            // never let another site frame the moderation view (clickjacking): break out, or stay hidden
+            if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = location.href; } catch (e) {} }
             var panel = document.getElementById('gbAdmin'), keyIn = document.getElementById('gbKey'), amsg = document.getElementById('gbAdminMsg');
             panel.classList.add('on');
-            keyIn.value = store('vj_gb_key') || '';
+            keyIn.value = adminKeyStore();
             document.getElementById('gbAdminForm').addEventListener('submit', function (e) {
                 e.preventDefault(); adminKey = keyIn.value.trim(); amsg.textContent = 'Loading\u2026';
-                load().then(function (d) { store('vj_gb_key', adminKey); adminStatus(d); })
+                load().then(function (d) { adminKeyStore(adminKey); adminStatus(d); })
                     .catch(function (err) {
                         adminKey = ''; document.getElementById('gbApproveAll').hidden = true;
                         amsg.textContent = err.message === 'key' ? 'That key didn\u2019t work.' : err.message === 'locked' ? 'Too many wrong keys. Try again in 15 minutes.' : 'Couldn\u2019t reach the guestbook. Is the Worker deployed?';
                     });
             });
             document.getElementById('gbApproveAll').addEventListener('click', function () { moderate('', 'approve_all'); });
-            // this device already used the key: open straight into moderation
+            // this tab already used the key: open straight into moderation
             if (keyIn.value) setTimeout(function () { document.getElementById('gbAdminForm').requestSubmit ? document.getElementById('gbAdminForm').requestSubmit() : document.querySelector('#gbAdminForm button[type=submit]').click(); }, 0);
         }
 
