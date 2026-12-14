@@ -762,7 +762,7 @@ async function handleContact(request, env, origin, cors, url, ctx) {
 // to ListenBrainz, so the widget never goes blank.
 const SP_CLIENT_ID = "6ddd19ce38154fee85f78d72b4adc813";   // public by design (PKCE)
 const SP_REDIRECT = "https://vishal-chat.vishaljjohn.workers.dev/spotify/callback";
-const SP_SCOPES = "user-read-currently-playing user-read-recently-played";
+const SP_SCOPES = "user-read-currently-playing user-read-recently-played user-read-playback-state user-top-read";   // all read-only: the site can never control playback
 let SP_MEM = null;   // {access, exp} cached per Cloudflare server
 
 async function spConnected(env) { return !!(env.VISITS && await env.VISITS.get("sp_auth").catch(() => null)); }
@@ -842,40 +842,88 @@ async function handleSpotifyAuth(request, env, url) {
 }
 // Spotify -> the widget's Last.fm-shaped tracks. Returns null if Spotify isn't connected, or "down" if it is
 // connected but didn't answer this time (then /music shows the last Spotify list, not ListenBrainz).
+function spTrack(it, playedAt, playing) {
+  const imgs = (it.album && it.album.images) || [];
+  const big = (imgs[0] && imgs[0].url) || "", mid = (imgs[1] && imgs[1].url) || big, small = (imgs[2] && imgs[2].url) || mid;
+  const t = { name: it.name || "", artist: { "#text": (it.artists || []).map(a => a.name).filter(Boolean).join(", ") },
+    image: [{ "#text": small }, { "#text": mid }, { "#text": big }, { "#text": big }] };
+  const link = it.external_urls && it.external_urls.spotify;
+  if (link && /^https:\/\/open\.spotify\.com\//.test(link)) t.url = link;
+  if (it.external_ids && it.external_ids.isrc) t.isrc = it.external_ids.isrc;
+  if (it.duration_ms > 0) t.duration_ms = it.duration_ms;
+  if (playedAt) t.played_at = new Date(playedAt).toISOString();
+  if (playing) t["@attr"] = { nowplaying: "true" };
+  return t;
+}
+function spGetter(access) {
+  return u => fetch("https://api.spotify.com/v1/me/" + u, { headers: { Authorization: "Bearer " + access } })
+    .then(r => r.status === 204 ? {} : r.ok ? r.json() : null).catch(() => null);
+}
+const SP_TZ = "America/New_York";   // Louisville time, for "today"
+const dayOf = ms => new Date(ms).toLocaleDateString("en-CA", { timeZone: SP_TZ });
+// Spotify -> the widget's Last.fm-shaped tracks (plus .queue, .stats). Returns null if Spotify isn't connected, or
+// "down" if it is connected but didn't answer this time (then /music shows the last Spotify list, not ListenBrainz).
 async function spotifyTracks(env, limit) {
   const access = await spAccess(env);
   if (!access) return (await spConnected(env)) ? "down" : null;
-  const get = u => fetch("https://api.spotify.com/v1/me/" + u, { headers: { Authorization: "Bearer " + access } })
-    .then(r => r.status === 204 ? {} : r.ok ? r.json() : null).catch(() => null);
-  const [now, recent] = await Promise.all([get("player/currently-playing"), get("player/recently-played?limit=" + Math.min(limit + 5, 50))]);
+  const get = spGetter(access);
+  // /me/player also says what kind of device is playing; it needs a newer permission, so fall back if refused
+  let [now, recent, queue] = await Promise.all([get("player"), get("player/recently-played?limit=50"), get("player/queue")]);
+  if (now === null) now = await get("player/currently-playing");
   if (!recent) { SP_MEM = null; return "down"; }
-  const toTrack = (it, playedAt, playing) => {
-    const imgs = (it.album && it.album.images) || [];
-    const big = (imgs[0] && imgs[0].url) || "", mid = (imgs[1] && imgs[1].url) || big, small = (imgs[2] && imgs[2].url) || mid;
-    const t = { name: it.name || "", artist: { "#text": (it.artists || []).map(a => a.name).filter(Boolean).join(", ") },
-      image: [{ "#text": small }, { "#text": mid }, { "#text": big }, { "#text": big }] };
-    const link = it.external_urls && it.external_urls.spotify;
-    if (link && /^https:\/\/open\.spotify\.com\//.test(link)) t.url = link;
-    if (it.external_ids && it.external_ids.isrc) t.isrc = it.external_ids.isrc;
-    if (playedAt) t.played_at = new Date(playedAt).toISOString();
-    if (playing) t["@attr"] = { nowplaying: "true" };
-    return t;
-  };
   const tracks = [];
-  if (now && now.is_playing && now.currently_playing_type === "track" && now.item) {
-    const t = toTrack(now.item, null, true);
+  const playing = !!(now && now.is_playing && now.currently_playing_type === "track" && now.item);
+  if (playing) {
+    const t = spTrack(now.item, null, true);
     // for the live progress bar: where the song was when Spotify answered (the page counts forward from "at")
-    if (now.item.duration_ms > 0) { t.duration_ms = now.item.duration_ms; t.progress_ms = Math.max(0, Math.min(now.progress_ms || 0, now.item.duration_ms)); t.at = Date.now(); }
+    if (t.duration_ms) { t.progress_ms = Math.max(0, Math.min(now.progress_ms || 0, t.duration_ms)); t.at = Date.now(); }
+    const dev = now.device && now.device.type;   // only the TYPE ("Smartphone", "Computer"...), never the device's name
+    if (dev && /^[A-Za-z]{2,20}$/.test(dev)) t.device = dev;
     tracks.push(t);
   }
-  for (const it of recent.items || []) {
+  const items = (recent.items || []).filter(it => it.track);
+  for (const it of items) {
     if (tracks.length >= limit) break;
-    if (!it.track) continue;
-    const t = toTrack(it.track, it.played_at, false), last = tracks[tracks.length - 1];
+    const t = spTrack(it.track, it.played_at, false), last = tracks[tracks.length - 1];
     if (last && last.name === t.name && last.artist["#text"] === t.artist["#text"]) continue;
     tracks.push(t);
   }
+  if (playing && queue && Array.isArray(queue.queue)) {
+    tracks.queue = queue.queue.filter(q => q && q.type === "track").slice(0, 3).map(q => spTrack(q, null, false));
+  }
+  // today's listening, from Spotify's last 50 plays
+  const today = dayOf(Date.now()), todays = items.filter(it => dayOf(Date.parse(it.played_at)) === today);
+  const counts = {};
+  for (const it of todays) { const a = it.track.artists && it.track.artists[0] && it.track.artists[0].name; if (a) counts[a] = (counts[a] || 0) + 1; }
+  const topA = Object.entries(counts).sort((x, y) => y[1] - x[1])[0];
+  tracks.stats = { today_songs: todays.length, today_ms: todays.reduce((n, it) => n + (it.track.duration_ms || 0), 0),
+    capped: items.length >= 50 && todays.length === items.length, on_repeat: topA && topA[1] >= 3 ? { artist: topA[0], plays: topA[1] } : undefined };
   return tracks;
+}
+// Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
+async function handleMusicTop(env, cors, ctx) {
+  const cache = caches.default, key = new Request("https://music.cache/top/v1");
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
+  const access = await spAccess(env).catch(() => null);
+  let body = { error: "not available" }, status = 404, ttl = 300;
+  if (access) {
+    const get = spGetter(access), ranges = { short: "short_term", medium: "medium_term", long: "long_term" };
+    const res = await Promise.all(Object.values(ranges).flatMap(r => [get("top/tracks?limit=10&time_range=" + r), get("top/artists?limit=10&time_range=" + r)]));
+    if (res.every(Boolean)) {
+      body = { tracks: {}, artists: {}, updated: new Date().toISOString() }; status = 200; ttl = 6 * 3600;
+      Object.keys(ranges).forEach((k, i) => {
+        body.tracks[k] = (res[2 * i].items || []).map(it => spTrack(it, null, false));
+        body.artists[k] = (res[2 * i + 1].items || []).map(a => {
+          const im = a.images || [], link = a.external_urls && a.external_urls.spotify;
+          return { name: a.name || "", image: ((im[1] || im[0]) || {}).url || "", url: link && /^https:\/\/open\.spotify\.com\//.test(link) ? link : undefined };
+        });
+      });
+    }
+  }
+  const out = new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=" + ttl } });
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return new Response(out.body, { status: out.status, headers: { ...Object.fromEntries(out.headers), ...cors } });
 }
 
 const LB_USER = "vishaljjohn";   // ListenBrainz username
@@ -950,7 +998,7 @@ async function handleMusic(url, env, cors, ctx) {
   if (ok) {
     const sig = tracks.filter(t => !t["@attr"]).map(t => t.name + "|" + t.artist["#text"]).join("\n");   // the playing song changes often; only finished plays cost a KV write
     const newest = tracks.find(t => t.played_at);
-    body = { recenttracks: { track: tracks }, source: "live", via: source, updated: newest ? newest.played_at : new Date().toISOString() };
+    body = { recenttracks: { track: tracks }, source: "live", via: source, queue: tracks.queue, stats: tracks.stats, updated: newest ? newest.played_at : new Date().toISOString() };
     if (kv) {
       const prev = await kv.get("music_last", "json").catch(() => null);
       // previews are signed links that expire, so the backup keeps everything but them
@@ -1013,6 +1061,7 @@ async function route(request, env, ctx) {
     // plays automatically). Last.fm's API needs a paid Pro account since Dec 2026. The reply keeps Last.fm's JSON shape
     // ({recenttracks:{track:[{name, artist:{"#text"}, image:[{"#text"}], "@attr":{nowplaying}}]}}) so the pages didn't change.
     if (request.method === "GET" && _url.pathname === "/music") return handleMusic(_url, env, cors, ctx);
+    if (request.method === "GET" && _url.pathname === "/music/top") return handleMusicTop(env, cors, ctx);
     if (_url.pathname === "/spotify/connect" || _url.pathname === "/spotify/callback") return handleSpotifyAuth(request, env, _url);
 
     if (_url.pathname === "/hit" || _url.pathname === "/stats") return handleHit(request, env, origin, cors, _url, ctx);
