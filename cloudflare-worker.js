@@ -762,7 +762,7 @@ async function handleContact(request, env, origin, cors, url, ctx) {
 // to ListenBrainz, so the widget never goes blank.
 const SP_CLIENT_ID = "6ddd19ce38154fee85f78d72b4adc813";   // public by design (PKCE)
 const SP_REDIRECT = "https://vishal-chat.vishaljjohn.workers.dev/spotify/callback";
-const SP_SCOPES = "user-read-currently-playing user-read-recently-played user-read-playback-state user-top-read";   // all read-only: the site can never control playback
+const SP_SCOPES = "user-read-currently-playing user-read-recently-played user-top-read";   // all read-only: the site can never control playback
 let SP_MEM = null;   // {access, exp} cached per Cloudflare server
 
 async function spConnected(env) { return !!(env.VISITS && await env.VISITS.get("sp_auth").catch(() => null)); }
@@ -861,15 +861,13 @@ function spGetter(access) {
 }
 const SP_TZ = "America/New_York";   // Louisville time, for "today"
 const dayOf = ms => new Date(ms).toLocaleDateString("en-CA", { timeZone: SP_TZ });
-// Spotify -> the widget's Last.fm-shaped tracks (plus .queue, .stats). Returns null if Spotify isn't connected, or
+// Spotify -> the widget's Last.fm-shaped tracks (plus .stats). Returns null if Spotify isn't connected, or
 // "down" if it is connected but didn't answer this time (then /music shows the last Spotify list, not ListenBrainz).
 async function spotifyTracks(env, limit) {
   const access = await spAccess(env);
   if (!access) return (await spConnected(env)) ? "down" : null;
   const get = spGetter(access);
-  // /me/player also says what kind of device is playing; it needs a newer permission, so fall back if refused
-  let [now, recent, queue] = await Promise.all([get("player"), get("player/recently-played?limit=50"), get("player/queue")]);
-  if (now === null) now = await get("player/currently-playing");
+  const [now, recent] = await Promise.all([get("player/currently-playing"), get("player/recently-played?limit=50")]);
   if (!recent) { SP_MEM = null; return "down"; }
   const tracks = [];
   const playing = !!(now && now.is_playing && now.currently_playing_type === "track" && now.item);
@@ -877,8 +875,6 @@ async function spotifyTracks(env, limit) {
     const t = spTrack(now.item, null, true);
     // for the live progress bar: where the song was when Spotify answered (the page counts forward from "at")
     if (t.duration_ms) { t.progress_ms = Math.max(0, Math.min(now.progress_ms || 0, t.duration_ms)); t.at = Date.now(); }
-    const dev = now.device && now.device.type;   // only the TYPE ("Smartphone", "Computer"...), never the device's name
-    if (dev && /^[A-Za-z]{2,20}$/.test(dev)) t.device = dev;
     tracks.push(t);
   }
   const items = (recent.items || []).filter(it => it.track);
@@ -887,9 +883,6 @@ async function spotifyTracks(env, limit) {
     const t = spTrack(it.track, it.played_at, false), last = tracks[tracks.length - 1];
     if (last && last.name === t.name && last.artist["#text"] === t.artist["#text"]) continue;
     tracks.push(t);
-  }
-  if (playing && queue && Array.isArray(queue.queue)) {
-    tracks.queue = queue.queue.filter(q => q && q.type === "track").slice(0, 3).map(q => spTrack(q, null, false));
   }
   // today's listening, from Spotify's last 50 plays
   const today = dayOf(Date.now()), todays = items.filter(it => dayOf(Date.parse(it.played_at)) === today);
@@ -998,7 +991,7 @@ async function handleMusic(url, env, cors, ctx) {
   if (ok) {
     const sig = tracks.filter(t => !t["@attr"]).map(t => t.name + "|" + t.artist["#text"]).join("\n");   // the playing song changes often; only finished plays cost a KV write
     const newest = tracks.find(t => t.played_at);
-    body = { recenttracks: { track: tracks }, source: "live", via: source, queue: tracks.queue, stats: tracks.stats, updated: newest ? newest.played_at : new Date().toISOString() };
+    body = { recenttracks: { track: tracks }, source: "live", via: source, stats: tracks.stats, updated: newest ? newest.played_at : new Date().toISOString() };
     if (kv) {
       const prev = await kv.get("music_last", "json").catch(() => null);
       // previews are signed links that expire, so the backup keeps everything but them
