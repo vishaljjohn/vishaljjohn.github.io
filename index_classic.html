@@ -1312,7 +1312,6 @@
             c.appendChild(songList(ends.map(o => ({ name: o.n, artist: o.a, image: o.i, url: o.u, isrc: o.s, b: posInt(o.b) })), (li, o, i) => tagIn(li, (i ? 'Slowest ' : 'Fastest ') + o.b + ' bpm', i ? 'old' : 'ft')));
             const top = zc.indexOf(Math.max(...zc));
             c.appendChild(txt(['My top songs average ', { b: avg + ' bpm' }, '; most are ' + ZONES[top][0].toLowerCase() + ' (' + ZONES[top][1] + ' bpm, ' + Math.round(100 * zc[top] / bs.length) + '%). ' + ZONES.map((z, k) => z[0] + ': ' + zc[k]).join(', ') + '.']));
-            const note = el('p', 'sp-st-txt', 'BPM known for ' + bs.length + ' of ' + of + ' songs.'); note.style.cssText = 'margin-top:4px;font-size:12px;color:var(--sp-muted)'; c.appendChild(note);
             return c;
         }
         // "Time machine": one dot per top song, stacked by release year, with the average year marked; tap or arrow keys to read a song
