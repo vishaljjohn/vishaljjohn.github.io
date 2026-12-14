@@ -176,7 +176,7 @@
             proofAt = Date.now();
             proof = (window.crypto && crypto.subtle ? fetch(INBOX + '/challenge').then(function (r) { return r.json(); }) : Promise.reject())
                 .then(function (ch) { return solve(ch.c, ch.bits).then(function (n) { return { c: ch.c, n: n }; }); })
-                .catch(function () { return {}; });   // still sends; it's saved for Vishal, just not emailed
+                .catch(function () { proof = null; return {}; });   // still sends (saved for Vishal, just not emailed); the next send asks again
             return proof;
         }
         getProof();

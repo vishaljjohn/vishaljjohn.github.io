@@ -2133,7 +2133,10 @@
                     nowBox.hidden = false;
                     list.replaceChildren.apply(list, tr.slice(1).map(function (t) { return row(t, 0, t.played_at || ''); }));
                     spPreview.paint();
-                } else list.querySelectorAll('.sp-when').forEach(function (w) { w.textContent = ago(w.dataset.ts) ? ' · ' + ago(w.dataset.ts) : ''; });
+                } else {
+                    list.querySelectorAll('.sp-when').forEach(function (w) { w.textContent = ago(w.dataset.ts) ? ' · ' + ago(w.dataset.ts) : ''; });
+                    if (!live) document.getElementById('spNowLabel').textContent = 'Last played' + (ago(t0.played_at) ? ' · ' + ago(t0.played_at) : '');   // keep "· 5 min ago" current
+                }
                 tick();
             }
             function load() {

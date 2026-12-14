@@ -82,7 +82,10 @@
       audio.src = b.dataset.url;
       playing = key; paint();
       var p = audio.play();
-      if (p && p.catch) p.catch(function () {
+      if (p && p.catch) p.catch(function (err) {
+        // paused or switched to another sample before this one started: not a broken link, so don't retry (a retry
+        // would start this sample again after the visitor stopped it)
+        if (err && err.name === 'AbortError') return;
         if (playing === key) stop();
         // sample links expire (Deezer's after ~15 minutes): fetch a fresh one and try once more
         if (b.dataset.retried) return;

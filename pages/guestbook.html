@@ -472,7 +472,9 @@
                 lab2.textContent = 'On the wall'; wall.appendChild(lab2);
             }
             wall.appendChild(noteEl(WELCOME, { i: i++ }));
-            mine().forEach(function (n) { wall.appendChild(noteEl(n, { pending: true, i: i++ })); });
+            // (in moderation, a note pinned from this device is already in the waiting list above: don't show it twice)
+            mine().filter(function (n) { return !pendingAdmin.some(function (p) { return p.id === n.id; }); })
+                .forEach(function (n) { wall.appendChild(noteEl(n, { pending: true, i: i++ })); });
             approved.forEach(function (n) {
                 wall.appendChild(noteEl(n, { i: Math.min(i++, 20), mod: isAdmin && adminKey ? [{ label: 'Delete', action: 'delete', no: true }] : null }));
             });

@@ -965,7 +965,7 @@
         }
         function relTimes() {
             sec.querySelectorAll('[data-ts]').forEach(n => { const a = ago(n.dataset.ts); n.textContent = n.classList.contains('sp-when-sm') ? (a ? ' · ' + a : '') : a; });
-            if (heroTrack && !np) label.textContent = 'Last played' + (ago(heroTrack.played_at) ? ' · ' + ago(heroTrack.played_at) : '');
+            if (heroTrack && !heroLive) label.textContent = 'Last played' + (ago(heroTrack.played_at) ? ' · ' + ago(heroTrack.played_at) : '');
         }
 
         function row(t) {
@@ -986,7 +986,7 @@
             return li;
         }
 
-        let heroTrack = null, heroKey = '', shown = '', loaded = false;
+        let heroTrack = null, heroKey = '', shown = '', loaded = false, heroLive = false;   // heroLive: playing now (ListenBrainz sends no duration, so np can be null)
         function renderHero(t, isLive) {
             const k = keyOf(t), changed = k !== heroKey, first = !heroKey;
             heroTrack = t;
@@ -1013,7 +1013,7 @@
             const tracks = (Array.isArray(raw) ? raw : (raw ? [raw] : [])).filter(t => t && t.name).slice(0, 8);
             if (!tracks.length) throw new Error('no tracks');
             const t0 = tracks[0], isLive = t0['@attr']?.nowplaying === 'true';
-            np = null;
+            np = null; heroLive = isLive;
             if (isLive && +t0.duration_ms > 0) {
                 const at = +t0.at, now = Date.now();
                 np = { dur: +t0.duration_ms, base: +t0.progress_ms || 0, at: at && Math.abs(now - at) < 6e5 ? at : now };
@@ -1072,7 +1072,7 @@
         const pctOk = v => v != null && v !== '' && Number.isFinite(+v) && +v >= 0 && +v <= 100;
         const str = v => typeof v === 'string' && v.trim() ? v.trim() : '';
         const posInt = v => Number.isFinite(+v) && +v > 0 ? Math.round(+v) : 0;
-        const hm = min => { const h = Math.floor(min / 60), m = Math.round(min % 60); return (h ? h + ' h ' : '') + m + ' m'; };
+        const hm = min => { const t = Math.round(min), h = Math.floor(t / 60), m = t % 60; return (h ? h + ' h ' : '') + m + ' m'; };   // rounded first, so 59.7 is 1 h 0 m, not 60 m
         const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
         function card(title, cls) { const c = el('div', 'sp-st' + (cls ? ' ' + cls : '')); c.setAttribute('role', 'group'); c.setAttribute('aria-label', title); c.appendChild(el('h4', '', title)); return c; }
         function txt(parts) { const p = el('p', 'sp-st-txt'); parts.forEach(x => p.appendChild(typeof x === 'string' ? document.createTextNode(x) : el('b', '', x.b))); return p; }
@@ -1776,7 +1776,7 @@
             drawTop(); topPanel.classList.remove('fade');
             $('spTopHead').hidden = false;
             const st = d.stats && typeof d.stats === 'object' ? d.stats : null;
-            views[1].hidden = !(st && ['clock', 'decades', 'loyalty', 'recent_artists', 'genres', 'movers', 'spotlight', 'top_album', 'session', 'fresh', 'collabs', 'singles', 'avg_year', 'skips', 'top50_ms'].some(k => st[k] != null));
+            views[1].hidden = !(st && ['clock', 'decades', 'loyalty', 'recent_artists', 'genres', 'movers', 'spotlight', 'top_album', 'session', 'fresh', 'collabs', 'singles', 'avg_year', 'skips', 'top50_ms', 'rising', 'obsession', 'binge', 'magnet', 'lowkey', 'deep_cuts', 'oldest'].some(k => st[k] != null));
             showView('lists');
         }
         function loadTop() {
