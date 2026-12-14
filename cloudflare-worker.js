@@ -901,7 +901,7 @@ async function spotifyTracks(env, limit) {
 }
 // Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
 async function handleMusicTop(env, cors, ctx) {
-  const cache = caches.default, key = new Request("https://music.cache/top/v3");
+  const cache = caches.default, key = new Request("https://music.cache/top/v4");
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
   const access = await spAccess(env).catch(() => null);
@@ -957,7 +957,55 @@ function spStats(res, recent) {
     st.clock = hours; st.peak_hour = hours.indexOf(Math.max(...hours));
     st.recent_artists = new Set(items.map(it => it.track && it.track.artists && it.track.artists[0] && it.track.artists[0].id).filter(Boolean)).size;
     st.recent_plays = items.length;
+    // obsession: the artist with the biggest share of the last 50 plays
+    const ac = {};
+    for (const it of items) { const a = it.track.artists && it.track.artists[0]; if (a && a.name) ac[a.name] = (ac[a.name] || 0) + 1; }
+    const ob = Object.entries(ac).sort((x, y) => y[1] - x[1])[0];
+    if (ob && ob[1] >= 3) st.obsession = { artist: ob[0], share: pct(ob[1], items.length), plays: ob[1] };
+    // longest listening session in the last 50 plays (gaps under 15 minutes keep a session going)
+    const times = items.map(it => Date.parse(it.played_at)).filter(n => n > 0).sort((a, b) => a - b);
+    let best = { songs: 0, ms: 0 }, start = 0;
+    for (let i = 1; i <= times.length; i++) {
+      if (i === times.length || times[i] - times[i - 1] > 15 * 60 * 1000) {
+        const songs = i - start, ms = times[i - 1] - times[start];
+        if (songs > best.songs) best = { songs, ms };
+        start = i;
+      }
+    }
+    if (best.songs >= 3) st.session = { songs: best.songs, minutes: Math.max(1, Math.round(best.ms / 60000)) };
   }
+  // 6-month top songs: features, singles, how new the music is, the favourite album, oldest and newest picks
+  const year = t => parseInt(((t.album && t.album.release_date) || "").slice(0, 4), 10);
+  if (tM.length >= 5) {
+    st.collabs = pct(tM.filter(t => (t.artists || []).length > 1).length, tM.length);
+    const typed = tM.filter(t => t.album && t.album.album_type);
+    if (typed.length) st.singles = pct(typed.filter(t => t.album.album_type === "single").length, typed.length);
+    const now = Date.now(), dated = tM.filter(t => t.album && /^\d{4}-\d{2}-\d{2}$/.test(t.album.release_date || ""));
+    if (dated.length >= 5) st.fresh = pct(dated.filter(t => now - Date.parse(t.album.release_date) < 365 * 864e5).length, dated.length);
+    const ys = tM.map(year).filter(y => y > 1900);
+    if (ys.length >= 5) st.avg_year = Math.round(ys.reduce((a, b) => a + b, 0) / ys.length);
+    const albums = {};
+    for (const t of tM) { const al = t.album; if (al && al.id && al.album_type !== "single") { const e = albums[al.id] || (albums[al.id] = { n: 0, al, artist: ((t.artists || [])[0] || {}).name || "" }); e.n++; } }
+    const topAl = Object.values(albums).sort((x, y) => y.n - x.n)[0];
+    if (topAl && topAl.n >= 2) {
+      const im = topAl.al.images || [], link = topAl.al.external_urls && topAl.al.external_urls.spotify;
+      st.top_album = { name: topAl.al.name || "", artist: topAl.artist, songs: topAl.n, image: ((im[1] || im[0]) || {}).url || "",
+        url: link && /^https:\/\/open\.spotify\.com\//.test(link) ? link : undefined };
+    }
+  }
+  const pick = t => t && { name: t.name || "", artist: ((t.artists || [])[0] || {}).name || "", year: year(t) };
+  const allT = [...tL, ...tM].filter(t => year(t) > 1900);
+  if (allT.length >= 5) {
+    st.oldest = pick(allT.reduce((a, b) => year(b) < year(a) ? b : a));
+    st.newest = pick(allT.reduce((a, b) => (b.album.release_date || "") > (a.album.release_date || "") ? b : a));
+  }
+  // rising: in this month's top 10 artists but not in the 6-month top 50
+  const medIds = new Set(aM.map(a => a.id));
+  const rising = aS.slice(0, 10).filter(a => !medIds.has(a.id)).slice(0, 3).map(a => a.name);
+  if (rising.length) st.rising = rising;
+  // spotlight: this month's #1 artist
+  const sp = aS[0];
+  if (sp) { const im = sp.images || []; st.spotlight = { name: sp.name || "", image: ((im[1] || im[0]) || {}).url || "" }; }
   return st;
 }
 
