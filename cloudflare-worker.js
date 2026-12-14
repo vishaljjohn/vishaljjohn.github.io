@@ -901,7 +901,7 @@ async function spotifyTracks(env, limit) {
 }
 // Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
 async function handleMusicTop(env, cors, ctx) {
-  const cache = caches.default, key = new Request("https://music.cache/top/v5");
+  const cache = caches.default, key = new Request("https://music.cache/top/v6");
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
   const access = await spAccess(env).catch(() => null);
@@ -1003,6 +1003,41 @@ function spStats(res, recent) {
   const medIds = new Set(aM.map(a => a.id));
   const rising = aS.slice(0, 10).filter(a => !medIds.has(a.id)).slice(0, 3).map(a => a.name);
   if (rising.length) st.rising = rising;
+  // ---- playful extras ----
+  // skip-o-meter (estimate): Spotify logs a play when it ends, so if the next song was logged well before it could
+  // have finished, it was probably skipped partway
+  const seq = items.slice().filter(it => it.track && it.track.duration_ms > 0).sort((x, y) => Date.parse(x.played_at) - Date.parse(y.played_at));
+  let judged = 0, skipped = 0;
+  for (let i = 1; i < seq.length; i++) {
+    const gap = Date.parse(seq[i].played_at) - Date.parse(seq[i - 1].played_at);
+    if (gap > 20 * 60 * 1000) continue;   // a break between sessions says nothing
+    judged++; if (gap < 0.6 * seq[i].track.duration_ms) skipped++;
+  }
+  if (judged >= 10) st.skips = pct(skipped, judged);
+  // binge: the longest run of the same artist back to back in the last 50 plays
+  let run = { artist: "", n: 0 }, cur = { artist: "", n: 0 };
+  for (const it of seq) { const a = ((it.track.artists || [])[0] || {}).name || ""; cur = a && a === cur.artist ? { artist: a, n: cur.n + 1 } : { artist: a, n: 1 }; if (cur.n > run.n) run = cur; }
+  if (run.n >= 3) st.binge = run;
+  // day-one fan: plays of songs released in the last 14 days
+  const fresh14 = items.filter(it => { const d = Date.parse((it.track.album && it.track.album.release_date) || ""); return /^\d{4}-\d{2}-\d{2}$/.test((it.track.album || {}).release_date || "") && Date.now() - d < 14 * 864e5; });
+  if (fresh14.length) st.day_one = { plays: fresh14.length, song: fresh14[0].track.name || "", artist: ((fresh14[0].track.artists || [])[0] || {}).name || "" };
+  // deep cuts: top songs that aren't among the first 3 tracks of a full album
+  const onAlbums = tM.filter(t => t.album && t.album.album_type === "album" && t.track_number > 0);
+  if (onAlbums.length >= 5) st.deep_cuts = pct(onAlbums.filter(t => t.track_number > 3).length, onAlbums.length);
+  // feature magnet: the artist who shows up on the most of my top songs (lead or featured)
+  const appear = {};
+  for (const t of [...tM, ...tL]) for (const a of (t.artists || [])) if (a && a.name) appear[a.name] = (appear[a.name] || new Set()).add(t.id);
+  const mag = Object.entries(appear).map(([n, set]) => [n, set.size]).sort((x, y) => y[1] - x[1])[0];
+  if (mag && mag[1] >= 3) st.magnet = { artist: mag[0], songs: mag[1] };
+  // title words: the word that shows up most in my top song titles
+  const STOPW = new Set("the a an of in on to and or for my me you your i it is at feat ft with remix version edit remastered mix original from live by be no up out".split(" "));
+  const wc = {};
+  for (const t of [...tS, ...tM, ...tL]) for (const w of String(t.name || "").toLowerCase().replace(/\(.*?\)|\[.*?\]| - .*$/g, "").split(/[^\p{L}\p{N}']+/u)) if (w.length > 2 && !STOPW.has(w)) wc[w] = (wc[w] || 0) + 1;
+  const tw = Object.entries(wc).sort((x, y) => y[1] - x[1])[0];
+  if (tw && tw[1] >= 3) st.title_word = { word: tw[0], count: tw[1] };
+  // the whole 6-month top 50 played back to back
+  const runtime = tM.reduce((n, t) => n + (t.duration_ms || 0), 0);
+  if (runtime) st.top50_ms = runtime;
   // movers: this month's top 10 artists with their rank over 6 months and all time (null = outside that top 50),
   // for the animated "climbing the charts" chart
   const rankIn = (list, id) => { const i = list.findIndex(a => a.id === id); return i < 0 ? null : i + 1; };
