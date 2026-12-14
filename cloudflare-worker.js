@@ -898,11 +898,13 @@ async function spotifyTracks(env, limit) {
   tracks.stats = { today_songs: todays.length, today_ms: todays.reduce((n, it) => n + (it.track.duration_ms || 0), 0),
     capped: items.length >= 50 && todays.length === items.length, on_repeat: topA && topA[1] >= 3 ? { artist: topA[0], plays: topA[1] } : undefined,
     day: today, binge: spBinge(spSeq(todays)), session: spSession(todays) };   // today's binge and longest session (Louisville day)
+  // [ISRC, ms] of each play today, for "Music in heartbeats" (handleMusic adds the tempo once the Deezer matches are in)
+  tracks.plays = todays.map(it => [(it.track.external_ids && it.track.external_ids.isrc) || "", it.track.duration_ms || 0]);
   return tracks;
 }
 // Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
 async function handleMusicTop(env, cors, ctx) {
-  const cache = caches.default, key = new Request("https://music.cache/top/v11");
+  const cache = caches.default, key = new Request("https://music.cache/top/v12");
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), "cache-control": "public, max-age=600", ...cors } });
   const access = await spAccess(env).catch(() => null);
@@ -924,6 +926,17 @@ async function handleMusicTop(env, cors, ctx) {
       });
       try { body.stats = spStats(res, recent); } catch (e) { /* stats are a bonus; the lists still go out */ }
       try { const lk = await spLowKey((res[3] && res[3].items) || []); if (lk && body.stats) body.stats.lowkey = lk; } catch (e) { /* optional */ }
+      // each top song's tempo (Deezer BPM by ISRC); a few new lookups per refresh, so while some are missing the copy
+      // is kept only 15 minutes and the next refresh fills more
+      try {
+        const songs = body.stats && body.stats.songs;
+        if (songs && songs.length) {
+          const map = await bpmFill(env, ctx, songs.map(o => o.s), 15), tm = bpmTempo(songs, map);
+          if (tm) body.stats.tempo = tm;
+          if (songs.some(o => o.s && !(o.s.toUpperCase() in map))) ttl = 900;
+        }
+        await spAudioFeaturesCheck(env, ctx, access, (res[2] && res[2].items) || []);
+      } catch (e) { /* optional */ }
     }
   }
   const out = new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=" + ttl } });
@@ -999,10 +1012,6 @@ function spStats(res, recent) {
   const [tS, aS, tM, aM, tL, aL] = res.map(r => (r && r.items) || []);
   const st = {};
   const pct = (n, d) => d ? Math.round(100 * n / d) : 0;
-  const dec = {};
-  for (const t of tL) { const y = parseInt(((t.album && t.album.release_date) || "").slice(0, 4), 10); if (y > 1900) { const d = Math.floor(y / 10) * 10; dec[d] = (dec[d] || 0) + 1; } }
-  const decs = Object.entries(dec).sort((x, y) => x[0] - y[0]);
-  if (decs.length) { st.decades = decs.map(([d, n]) => ({ decade: d + "s", share: pct(n, tL.length) })); st.favorite_decade = decs.slice().sort((x, y) => y[1] - x[1])[0][0] + "s"; }
   const g = {};
   [...aM, ...aL].forEach((a, i, all) => (a.genres || []).forEach(x => { g[x] = (g[x] || 0) + (1 + (all.length - i) / all.length); }));
   const gs = Object.entries(g).sort((x, y) => y[1] - x[1]).slice(0, 5), gTot = gs.reduce((n, x) => n + x[1], 0);
@@ -1037,6 +1046,14 @@ function spStats(res, recent) {
   const year = t => parseInt(((t.album && t.album.release_date) || "").slice(0, 4), 10);
   if (tM.length >= 5) {
     st.collabs = pct(tM.filter(t => (t.artists || []).length > 1).length, tM.length);
+    // one entry per 6-month top song, in rank order, for the collabs dots and the tempo chart:
+    // n title, a all artists, i small cover, u Spotify link, s ISRC, c 1 = collab or feature (b, the BPM, is added later)
+    st.songs = tM.slice(0, 50).map(t => {
+      const o = { n: (t.name || "").slice(0, 80), a: (t.artists || []).map(a => a && a.name).filter(Boolean).join(", ").slice(0, 120) };
+      const i = spCover(t), u = spLink(t), s = t.external_ids && t.external_ids.isrc;
+      if (i) o.i = i; if (u) o.u = u; if (s) o.s = String(s).slice(0, 12); if ((t.artists || []).length > 1) o.c = 1;
+      return o;
+    });
     const typed = tM.filter(t => t.album && t.album.album_type);
     if (typed.length) st.singles = pct(typed.filter(t => t.album.album_type === "single").length, typed.length);
     const now = Date.now(), dated = tM.filter(t => t.album && /^\d{4}-\d{2}-\d{2}$/.test(t.album.release_date || ""));
@@ -1063,6 +1080,13 @@ function spStats(res, recent) {
   if (allT.length >= 5) {
     st.oldest = pick(allT.reduce((a, b) => year(b) < year(a) ? b : a));
     st.newest = pick(allT.reduce((a, b) => (b.album.release_date || "") > (a.album.release_date || "") ? b : a));
+  }
+  // evergreens: this month's top 50 songs that are also in my 6-month and all-time top 50 (r = all-time rank),
+  // with the funnel counts (month -> also 6 months -> also all time)
+  if (tS.length >= 5) {
+    const mIds = new Set(tM.map(t => t.id)), lRank = new Map(tL.map((t, i) => [t.id, i + 1]));
+    const six = tS.filter(t => mIds.has(t.id)), all = six.filter(t => lRank.has(t.id));
+    st.evergreen = { month: tS.length, six: six.length, all: all.length, tracks: all.slice(0, 12).map(t => ({ ...spMini(t), r: lRank.get(t.id) })) };
   }
   // rising: in this month's top 10 artists but not in the 6-month top 50
   const medIds = new Set(aM.map(a => a.id));
@@ -1295,16 +1319,22 @@ async function handleMusic(url, env, cors, ctx) {
   }
   // Exact 30-second samples (and missing album art) from Deezer's free API, matched by ISRC (the recording's ID), so the
   // sample is always the right song. Songs without a match fall back to the Apple search in assets/sp-preview.js.
+  const seenBpm = {};
   await Promise.all(tracks.map(async t => {
     try {
       const d = await deezerMatch(t.isrc, t.name, t.artist["#text"]);
       if (!d) return;
+      if (t.isrc && d.isrc && String(d.isrc).toUpperCase() === String(t.isrc).toUpperCase() && typeof d.bpm === "number") seenBpm[t.isrc] = d.bpm;
       if (d.preview) t.preview = d.preview;
       const cover = d.album && (d.album.cover_big || d.album.cover_medium);
       if (cover && !t.image[0]["#text"]) t.image = t.image.map(() => ({ "#text": cover }));
     } catch (e) { /* no sample: the page falls back to Apple's search */ }
   }));
 
+  // today's heartbeats at each song's real tempo (a few new BPM lookups per request; the 15-second cache spreads the rest)
+  if (tracks.stats && tracks.plays && tracks.plays.length) {
+    try { const hb = spBeats(tracks.plays, await bpmFill(env, ctx, tracks.plays.map(p => p[0]), 12, seenBpm)); if (hb) tracks.stats.heartbeats = hb; } catch (e) { /* optional */ }
+  }
   // Backup: the last good list is kept in KV, so if ListenBrainz (or its Spotify import) breaks, the site keeps showing
   // the last songs instead of going blank. "updated" (when the newest song was played) lets the daily check in
   // refresh-data.yml notice when Spotify -> ListenBrainz stops importing.
@@ -1343,6 +1373,57 @@ async function deezerMatch(isrc, name, artists) {
     if (hit) return hit;
   }
   return null;
+}
+// ---- song tempo: Deezer's BPM by ISRC. Spotify's audio-features endpoint is closed to this app (spAudioFeaturesCheck
+// asked once and kept the answer in KV "sp_af"), so it isn't used. BPM never changes, so every answer (0 = Deezer
+// doesn't know) is kept for good in one KV entry, "bpm" ({ISRC: bpm}). Each request looks up at most `cap` new songs
+// (Workers allow 50 subrequests) and later requests fill the rest.
+let BPM_MEM = null;   // {map, at}: this server's copy, re-read from KV every 5 minutes
+const bpmOk = n => typeof n === "number" && n >= 40 && n <= 250;
+const isrcOk = i => typeof i === "string" && /^[A-Z0-9]{12}$/i.test(i);
+async function bpmMap(env) {
+  if (BPM_MEM && Date.now() - BPM_MEM.at < 300000) return BPM_MEM.map;
+  const kv = env.VISITS ? await env.VISITS.get("bpm", "json").catch(() => null) : null;
+  BPM_MEM = { map: { ...(kv && typeof kv === "object" ? kv : {}), ...(BPM_MEM ? BPM_MEM.map : {}) }, at: Date.now() };
+  return BPM_MEM.map;
+}
+// known: {ISRC: bpm} already fetched by deezerMatch in this request (free)
+async function bpmFill(env, ctx, isrcs, cap, known) {
+  const map = await bpmMap(env);
+  let added = 0;
+  for (const [i, b] of Object.entries(known || {})) if (isrcOk(i) && !(i.toUpperCase() in map) && typeof b === "number") { map[i.toUpperCase()] = bpmOk(b) ? Math.round(b) : 0; added++; }
+  const miss = [...new Set((isrcs || []).filter(isrcOk).map(i => i.toUpperCase()))].filter(i => !(i in map)).slice(0, cap);
+  await Promise.all(miss.map(async i => {
+    const d = await fetch("https://api.deezer.com/track/isrc:" + i, { cf: { cacheTtl: 30 * 86400, cacheEverything: true } }).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (!d || (d.error && d.error.code !== 800)) return;   // network trouble or Deezer's rate limit: try again later (800 = no such song)
+    map[i] = !d.error && bpmOk(d.bpm) ? Math.round(d.bpm) : 0; added++;
+  }));
+  if (added && env.VISITS) {
+    const keys = Object.keys(map); if (keys.length > 4000) keys.slice(0, keys.length - 4000).forEach(k => delete map[k]);
+    ctx.waitUntil(env.VISITS.put("bpm", JSON.stringify(map)).catch(() => {}));
+  }
+  return map;
+}
+// the top songs get their BPM as .b; summary: average of the known ones and how many are known
+function bpmTempo(songs, map) {
+  let n = 0, sum = 0;
+  for (const o of songs) { const b = o.s ? map[o.s.toUpperCase()] : 0; if (b > 0) { o.b = b; n++; sum += b; } }
+  return n ? { avg: Math.round(sum / n), known: n, of: songs.length } : undefined;
+}
+// "Music in heartbeats": today's minutes x each song's BPM; unknown songs count at the average of the known ones (120 if none)
+function spBeats(plays, map) {
+  const rows = (plays || []).filter(p => p && p[1] > 0).map(([i, ms]) => ({ ms, b: isrcOk(i) ? map[i.toUpperCase()] || 0 : 0 }));
+  if (!rows.length) return undefined;
+  const kn = rows.filter(r => r.b > 0), fill = kn.length ? kn.reduce((a, r) => a + r.b, 0) / kn.length : 120;
+  const min = rows.reduce((a, r) => a + r.ms, 0) / 6e4, beats = rows.reduce((a, r) => a + r.ms / 6e4 * (r.b || fill), 0);
+  return { beats: Math.round(beats), bpm: Math.round(beats / min), known: kn.length, of: rows.length, fill: Math.round(fill) };
+}
+// asks Spotify's audio-features endpoint once ever and keeps the HTTP status in KV "sp_af" (403 = closed to this app)
+async function spAudioFeaturesCheck(env, ctx, access, tracks) {
+  const id = tracks[0] && tracks[0].id;
+  if (!env.VISITS || !id || await env.VISITS.get("sp_af").catch(() => "?")) return;
+  const r = await spApi(access, "audio-features?ids=" + encodeURIComponent(id));
+  ctx.waitUntil(env.VISITS.put("sp_af", r.status + " " + new Date().toISOString().slice(0, 10)).catch(() => {}));
 }
 // GET /music/preview?isrc=&name=&artist= -> a fresh 30-second sample link (Deezer's links expire after ~15 minutes,
 // so lists that are cached for hours, like the top songs, ask for one only when a visitor presses play).
