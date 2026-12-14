@@ -35,7 +35,10 @@ for it in root.iter("item"):
     image = next((u for u in re.findall(r'<img[^>]+src="([^"]+)"', body) if "/_/stat" not in u), "")
     # readable text: drop figures and headings, keep paragraphs
     paras = re.findall(r"<p[^>]*>(.*?)</p>", re.sub(r"<figure.*?</figure>", " ", body, flags=re.S), re.S)
-    text = " ".join(html.unescape(re.sub(r"<[^>]+>", "", p)).strip() for p in paras).strip()
+    # a paragraph with no closing punctuation is Medium's subtitle: separate it from the next paragraph
+    pieces = [html.unescape(re.sub(r"<[^>]+>", "", p)).strip() for p in paras]
+    pieces = [x + " —" if x and x[-1] not in ".!?…:;\"'”’)" else x for x in pieces if x]
+    text = " ".join(pieces).strip()
     words = text.split()
     preview = " ".join(words[:PREVIEW_WORDS]).rstrip(",;:—-") + ("…" if len(words) > PREVIEW_WORDS else "")
     items.append({

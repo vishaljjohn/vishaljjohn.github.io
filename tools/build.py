@@ -133,12 +133,14 @@ PAPER = """<!DOCTYPE html>
 <div class="paper-summary"><p class="paper-label">For scientists</p><p>{abstract}</p></div>
 <div class="paper-actions">
 <a class="pub-link" href="{url}" target="_blank" rel="noopener">Read the paper</a>
+<button type="button" class="btn-secondary" id="copyCite" data-cite="{cite}">Copy citation</button>
 <a class="btn-secondary" href="../publications.html">See all publications</a>
 </div>
 </div>
 </div>
 <!-- site:footer -->
 <!-- /site:footer -->
+<script src="../../assets/paper-cite.js" defer></script>
 <script src="../../assets/site.js" defer></script>
 <script src="../../assets/chat-widget.js" defer></script>
 <script src="../../assets/theme.js"></script>
@@ -164,6 +166,26 @@ def paper_jsonld(p, names):
     return s
 
 
+def ama_name(n):
+    """'Rebecca W. Gao' -> 'Gao RW'; names already written 'Wadden J' are left alone (same rule as the Publications page)."""
+    parts = n.replace(".", " ").split()
+    if len(parts) < 2 or re.fullmatch(r"[A-Z]{1,3}", parts[-1]):
+        return n
+    return parts[-1] + " " + "".join(w[0].upper() for w in parts[:-1])
+
+
+def cite_paper(p):
+    """The AMA-style citation the Publications page copies (first 3 authors + et al. when there are more than 6)."""
+    plain = lambda t: re.sub(r"\s+", " ", str(t or "").replace("**", "").replace("†", "")).strip()
+    raw = re.sub(r"\.\s*$", "", plain(p["authors"]))
+    raw = re.sub(r"\s*\(\d+ authors\)", "", raw)
+    names = [ama_name(a) for a in re.split(r",\s*", raw) if a and a not in ("…", "et al")]
+    if len(names) > 6:
+        names = names[:3] + ["et al"]
+    journal = re.sub(r"\s*\(Nature\)$", "", p["journal"])
+    return ", ".join(names) + ". " + plain(p["title"]) + ". " + journal + ". " + str(p.get("year_detail", "")) + "." + (" doi:" + p["doi"] if p.get("doi") else "")
+
+
 def paper_pages():
     path = "assets/publications.json"
     data = json.load(open(path))
@@ -184,7 +206,7 @@ def paper_pages():
             desc = html.escape(full[:cut].rsplit(" ", 1)[0].rstrip(",;:—-") + "…", quote=True)
             cut -= 5
         out = PAPER.format(title=e("title"), desc=desc, slug=p["slug"], journal=e("journal"), year=e("year"), doi=e("doi"),
-                           detail=e("year_detail"), authors=authors, plain=e("plain"), abstract=e("abstract"), url=e("url"),
+                           detail=e("year_detail"), authors=authors, plain=e("plain"), abstract=e("abstract"), url=e("url"), cite=html.escape(cite_paper(p), quote=True),
                            jsonld=paper_jsonld(p, names), security=HEAD_SECURITY, citation_authors="\n    ".join(f'<meta name="citation_author" content="{html.escape(n, quote=True)}">' for n in names))
         f = f"pages/papers/{p['slug']}.html"
         keep.add(f)
