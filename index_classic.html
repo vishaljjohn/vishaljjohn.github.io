@@ -196,11 +196,43 @@
 
         .sp-top { margin-top: 32px; padding-top: 8px; border-top: 1px solid var(--sp-line); }
         .spotify-section .sp-top-h { margin: 0; font-size: 18px; }
-        .sp-top-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 4px; border: 0; border-radius: 10px; background: transparent; color: var(--sp-ink); font: inherit; font-size: 17px; font-weight: 700; text-align: left; cursor: pointer; }
-        .sp-top-toggle:hover { color: var(--sp-green-text); }
-        .sp-top-toggle:focus-visible { outline: 3px solid var(--sp-focus); outline-offset: 2px; }
-        .sp-top-toggle svg { width: 22px; height: 22px; flex-shrink: 0; padding: 7px; box-sizing: content-box; border-radius: 50%; background: var(--sp-hover); border: 1px solid var(--sp-line); color: var(--sp-green-text); transition: transform .3s ease; }
-        .sp-top-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+        /* the "My top" row is one big button card: teaser faces + chips, and an Explore / Hide pill */
+        .sp-top-toggle { --tt-bg: rgba(255,255,255,.82); position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px 18px; width: 100%; min-height: 88px; padding: 16px 16px 16px 18px; border: 2px solid transparent; border-radius: 22px;
+            background: linear-gradient(var(--tt-bg), var(--tt-bg)) padding-box, linear-gradient(115deg, #1DB954, var(--sp-l2, #ffb46b) 55%, var(--sp-l3, #f07bd0)) border-box;
+            box-shadow: 0 14px 34px -20px rgba(18,24,33,.5); color: var(--sp-ink); font: inherit; text-align: left; cursor: pointer; transition: transform .25s cubic-bezier(.3,1.3,.5,1), box-shadow .25s ease; }
+        html.dark .sp-top-toggle { --tt-bg: rgba(20,24,30,.84); box-shadow: 0 14px 34px -18px rgba(0,0,0,.8); }
+        .sp-top-toggle:hover { transform: translateY(-3px); box-shadow: 0 22px 40px -20px rgba(18,24,33,.55); }
+        .sp-top-toggle:active { transform: translateY(-1px) scale(.995); }
+        .sp-top-toggle:focus-visible { outline: 3px solid var(--sp-focus); outline-offset: 3px; transform: translateY(-3px); }
+        .sp-tt-faces { position: relative; display: flex; align-items: center; width: 104px; height: 52px; }
+        .sp-tt-faces > * { position: absolute; top: 2px; width: 48px; height: 48px; border-radius: 50%; border: 3px solid var(--tt-bg); background: var(--sp-skel); object-fit: cover; box-shadow: 0 6px 14px -8px rgba(0,0,0,.5); transition: transform .3s cubic-bezier(.3,1.3,.5,1), opacity .5s ease; }
+        .sp-tt-faces > :nth-child(1) { left: 0; z-index: 3; } .sp-tt-faces > :nth-child(2) { left: 28px; z-index: 2; } .sp-tt-faces > :nth-child(3) { left: 56px; z-index: 1; }
+        .sp-tt-faces > span { display: flex; align-items: center; justify-content: center; color: var(--sp-green-text); }
+        .sp-tt-faces > span svg { width: 20px; height: 20px; }
+        .sp-tt-faces img { opacity: 0; } .sp-tt-faces img.in { opacity: 1; }
+        .sp-top-toggle:hover .sp-tt-faces > :nth-child(2) { transform: translateX(6px); } .sp-top-toggle:hover .sp-tt-faces > :nth-child(3) { transform: translateX(12px); }
+        .sp-tt-main { min-width: 0; }
+        .sp-tt-title { display: block; font-size: 18px; font-weight: 800; letter-spacing: -.01em; line-height: 1.25; }
+        .sp-tt-sub { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; font-size: 13px; color: var(--sp-muted); font-weight: 500; }
+        .sp-tt-sub b { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 3px 10px; border-radius: 999px; background: var(--sp-hover); border: 1px solid var(--sp-line); color: var(--sp-ink); font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: sp-in .5s ease both; }
+        .sp-tt-sub b:nth-child(2) { animation-delay: .08s; }
+        .sp-tt-sub b svg { width: 12px; height: 12px; flex-shrink: 0; color: var(--sp-green-text); }
+        .sp-tt-cta { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 8px 0 20px; border-radius: 999px; background: linear-gradient(135deg, #1ed760, #1DB954); color: #04220f; font-size: 14.5px; font-weight: 800; white-space: nowrap; box-shadow: 0 8px 18px -8px rgba(29,185,84,.85); transition: background .3s ease; }
+        .sp-tt-cta svg { width: 30px; height: 30px; padding: 6px; box-sizing: border-box; border-radius: 50%; background: rgba(4,34,15,.14); transition: transform .35s cubic-bezier(.3,1.3,.5,1); }
+        .sp-top-toggle.sp-tt-new .sp-tt-cta svg { animation: sp-nudge 1.8s ease-in-out infinite; }
+        .sp-top-toggle.sp-tt-new .sp-tt-cta { animation: sp-glowp 2.4s ease-out infinite; }
+        @keyframes sp-nudge { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(4px); } 45% { transform: translateY(-1px); } }
+        @keyframes sp-glowp { 0% { box-shadow: 0 8px 18px -8px rgba(29,185,84,.85), 0 0 0 0 rgba(29,185,84,.45); } 70%, 100% { box-shadow: 0 8px 18px -8px rgba(29,185,84,.85), 0 0 0 12px rgba(29,185,84,0); } }
+        .sp-top-toggle[aria-expanded="true"] .sp-tt-cta { background: var(--sp-hover); color: var(--sp-ink); box-shadow: inset 0 0 0 1.5px var(--sp-line); }
+        .sp-top-toggle[aria-expanded="true"] .sp-tt-cta svg { transform: rotate(180deg); background: var(--sp-line); }
+        @media screen and (max-width: 560px) {
+            .sp-top-toggle { grid-template-columns: auto minmax(0, 1fr); padding: 14px; gap: 12px 14px; border-radius: 20px; }
+            .sp-tt-faces { width: 76px; height: 44px; }
+            .sp-tt-faces > * { width: 40px; height: 40px; top: 2px; }
+            .sp-tt-faces > :nth-child(2) { left: 18px; } .sp-tt-faces > :nth-child(3) { left: 36px; }
+            .sp-tt-title { font-size: 16.5px; }
+            .sp-tt-cta { grid-column: 1 / -1; justify-content: center; padding: 0 8px 0 18px; }
+        }
         .sp-top-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .4s ease, visibility 0s linear .4s; }
         .sp-top-body.open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .4s ease; }
         .sp-top-clip { min-height: 0; overflow: hidden; }
@@ -237,12 +269,26 @@
         /* ---- groovy pass: lava blobs, grain, spinning vinyl, wavy divider, sliding pill tabs ---- */
         .spotify-section { --sp-glow: #1DB954; isolation: isolate; }
         .sp-blobs { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
-        .sp-blobs i { position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 50%, var(--sp-glow) 0%, transparent 68%); opacity: .13; transition: background 1.2s ease; animation: sp-lava 26s ease-in-out infinite alternate; }
-        .sp-blobs i:nth-child(1) { left: -12%; top: -18%; }
-        .sp-blobs i:nth-child(2) { right: -14%; top: 22%; width: 38%; opacity: .1; animation-duration: 32s; animation-delay: -9s; }
-        .sp-blobs i:nth-child(3) { left: 30%; bottom: -26%; width: 34%; opacity: .08; animation-duration: 38s; animation-delay: -17s; background: radial-gradient(circle, #ff9f43 0%, transparent 68%); }
-        html.dark .sp-blobs i { opacity: .16; }
-        html.dark .sp-blobs i:nth-child(3) { opacity: .07; }
+        /* no-WebGL fallback: soft blobs in the lava colours (set by assets/lava.js); hidden once the shader runs */
+        .sp-blobs i { position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 50%, var(--sp-l1, var(--sp-glow)) 0%, transparent 66%); opacity: .75; transition: background 2s ease; animation: sp-lava 26s ease-in-out infinite alternate; }
+        .sp-blobs i:nth-child(1) { left: -12%; top: -10%; }
+        .sp-blobs i:nth-child(2) { right: -14%; top: 22%; width: 40%; animation-duration: 32s; animation-delay: -9s; background: radial-gradient(circle, var(--sp-l2, #ff9f43) 0%, transparent 66%); }
+        .sp-blobs i:nth-child(3) { left: 26%; bottom: -16%; width: 38%; animation-duration: 38s; animation-delay: -17s; background: radial-gradient(circle, var(--sp-l3, #f07bd0) 0%, transparent 66%); }
+        .sp-blobs i:nth-child(4) { left: 4%; top: 48%; width: 30%; animation-duration: 44s; animation-delay: -23s; background: radial-gradient(circle, var(--sp-l2, #ff9f43) 0%, transparent 66%); }
+        .sp-blobs i:nth-child(5) { right: 8%; top: -14%; width: 30%; animation-duration: 36s; animation-delay: -5s; background: radial-gradient(circle, var(--sp-l3, #f07bd0) 0%, transparent 66%); }
+        html.dark .sp-blobs i { opacity: .55; }
+        .sp-gl .sp-blobs i { display: none; }
+        /* the header strip stays calm; text sits on frosted panels so it keeps its contrast over the wax */
+        .sp-blobs canvas.sp-lava { -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.25) 0, rgba(0,0,0,.25) 90px, #000 200px); mask-image: linear-gradient(180deg, rgba(0,0,0,.25) 0, rgba(0,0,0,.25) 90px, #000 200px); }
+        .spotify-section { --sp-muted: #59606a; --sp-green-text: #117a3c; }
+        html.dark .spotify-section { --sp-muted: #a3acb9; }
+        .spotify-section .spotify-sub { color: #545b65 !important; }
+        html.dark .spotify-section .spotify-sub { color: #a3acb9 !important; }
+        .sp-tracks { padding: 14px 16px 12px; border-radius: 20px; background: rgba(255,255,255,.72); box-shadow: 0 10px 30px -24px rgba(18,24,33,.6); }
+        html.dark .sp-tracks { background: rgba(18,22,28,.74); }
+        @media screen and (max-width: 480px) { .sp-tracks { padding: 12px 12px 10px; } }
+        .sp-blobs canvas.sp-lava { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.6s ease; }
+        .sp-blobs canvas.sp-lava.in { opacity: 1; }
         @keyframes sp-lava { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(8%, 10%) scale(1.12); } 66% { transform: translate(-6%, 4%) scale(.92); } 100% { transform: translate(4%, -8%) scale(1.06); } }
         .sp-blobs::after { content: ""; position: absolute; inset: 0; opacity: .05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
         html.dark .sp-blobs::after { opacity: .07; }
@@ -266,23 +312,29 @@
         /* pill tabs with a sliding indicator */
         .sp-tabs, .sp-seg { position: relative; }
         .sp-tabs .sp-tab, .sp-seg .sp-tab { position: relative; z-index: 1; }
-        .sp-tabs .sp-tab[aria-selected="true"], .sp-seg .sp-tab[aria-selected="true"] { background: transparent; box-shadow: none; color: #fff; }
+        .sp-tabs .sp-tab[aria-selected="true"], .sp-seg .sp-tab[aria-selected="true"] { background: transparent; box-shadow: none; color: #04220f; }
         .sp-ind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px; background: var(--sp-green); box-shadow: 0 4px 12px -4px rgba(29,185,84,.7); transition: transform .35s cubic-bezier(.3,1.3,.5,1), width .35s ease; }
         .sp-top-head { gap: 10px 14px; }
         .sp-seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: var(--sp-hover); border: 1px solid var(--sp-line); }
         .sp-top-head[hidden], .sp-tabs[hidden], #spStatsView[hidden] { display: none; }
 
-        /* ---- listening stats (from /music/top "stats"; every part optional) ---- */
-        .sp-st-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-bottom: 6px; }
-        .sp-st { position: relative; min-width: 0; padding: 18px; border-radius: 18px; background: var(--sp-hover); border: 1px solid var(--sp-line); overflow: hidden; animation: sp-in .5s ease both; }
-        .sp-st h4 { margin: 0 0 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sp-muted); }
+        /* ---- listening stats (from /music/top "stats"; every part optional): bento sections of frosted cards ---- */
+        .sp-st-sec { margin: 0 0 26px; }
+        .sp-st-sec:last-child { margin-bottom: 6px; }
+        .spotify-section .sp-st-sh { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sp-ink); }
+        .sp-st-sh::after { content: ""; flex: 1; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--sp-line), transparent); }
+        .sp-st-sh svg { width: 18px; height: 18px; color: var(--sp-green-text); }
+        .sp-st-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: row dense; gap: 14px; }
+        .sp-st { --card: rgba(255,255,255,.86); position: relative; min-width: 0; padding: 18px; border-radius: 20px; background: var(--card); border: 1px solid rgba(18,24,33,.07); box-shadow: 0 10px 28px -22px rgba(18,24,33,.6); overflow: hidden; opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .6s cubic-bezier(.3,1.2,.5,1); }
+        html.dark .sp-st { --card: rgba(20,24,30,.8); border-color: rgba(255,255,255,.07); box-shadow: 0 12px 30px -20px rgba(0,0,0,.9); }
+        .sp-st.in { opacity: 1; transform: none; }
+        .sp-st.w2 { grid-column: span 2; } .sp-st.w4 { grid-column: 1 / -1; } .sp-st.h2 { grid-row: span 2; }
+        .spotify-section .sp-st h4 { margin: 0 0 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sp-muted); }
         .sp-st-txt { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--sp-ink); }
         .sp-st-txt b { color: var(--sp-green-text); }
         .sp-st svg { display: block; width: 100%; height: auto; overflow: visible; }
-        .sp-st-clock { grid-row: span 2; display: flex; flex-direction: column; }
-        .sp-st-wide { grid-column: span 2; }
-        .sp-st-wide .sp-st-tiles { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
-        .sp-st-clock svg { max-width: 300px; margin: 4px auto 0; }
+        .sp-st-clock { display: flex; flex-direction: column; }
+        .sp-st-clock svg { max-width: 290px; margin: 4px auto 0; }
         .sp-st-face { fill: var(--sp-field); stroke: var(--sp-line); }
         .sp-st-groove { fill: none; stroke: var(--sp-line); }
         .sp-st-hr { fill: var(--sp-muted); font-size: 9px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
@@ -292,15 +344,15 @@
         .sp-st-bar.peak { opacity: 1; stroke: #ff9f43; }
         .sp-st-bar.zero { stroke: var(--sp-line); opacity: 1; }
         .sp-st-draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s cubic-bezier(.3,.8,.3,1); }
-        .sp-st-grid.drawn .sp-st-draw { stroke-dashoffset: 0; }
-        .sp-st-ring { fill: none; stroke-width: 12; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 60px 60px; stroke-dasharray: 0 100; transition: stroke-dasharray 1s cubic-bezier(.3,.8,.3,1); }
-        .sp-st-grid.drawn .sp-st-ring { stroke-dasharray: var(--len) 100; }
+        .sp-st.in .sp-st-draw { stroke-dashoffset: 0; }
+        .sp-st-ring { fill: none; stroke-width: 12; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 60px 60px; stroke-dasharray: 0 100; transition: stroke-dasharray 1.1s cubic-bezier(.3,.8,.3,1) .15s; }
+        .sp-st.in .sp-st-ring { stroke-dasharray: var(--len) 100; }
         .sp-st-track { fill: none; stroke: var(--sp-line); stroke-width: 12; }
         .sp-st-dec { display: flex; align-items: flex-end; gap: 10px; height: 120px; padding-top: 18px; }
         .sp-st-dec div { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
-        .sp-st-dec span { width: 100%; max-width: 54px; height: calc(var(--h) * 1%); min-height: 4px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #1ed760, #138a43); transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.3,1.2,.5,1); position: relative; }
+        .sp-st-dec span { width: 100%; max-width: 54px; height: calc(var(--h) * 1%); min-height: 4px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #1ed760, #138a43); transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.3,1.2,.5,1) .15s; }
         .sp-st-dec div.top span { background: linear-gradient(180deg, #ffb46b, #ff7a30); }
-        .sp-st-grid.drawn .sp-st-dec span { transform: scaleY(1); }
+        .sp-st.in .sp-st-dec span { transform: scaleY(1); }
         .sp-st-dec em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--sp-ink); font-variant-numeric: tabular-nums; }
         .sp-st-dec small { font-size: 11.5px; font-weight: 700; color: var(--sp-muted); }
         .sp-st-ringbox { display: flex; align-items: center; gap: 16px; }
@@ -309,31 +361,146 @@
         .sp-st-legend li { display: flex; align-items: center; gap: 7px; margin: 3px 0; }
         .sp-st-legend li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex-shrink: 0; }
         .sp-st-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-        .sp-st-chips span { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--sp-ink); background: var(--sp-field); border: 1px solid var(--sp-line); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sp-st-chips span { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--sp-ink); background: var(--sp-field); border: 1px solid var(--sp-line); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .sp-st-num { display: block; font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -.02em; color: var(--sp-ink); font-variant-numeric: tabular-nums; }
         .sp-st-num small { font-size: 15px; font-weight: 700; color: var(--sp-muted); letter-spacing: 0; }
         .sp-st-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
         .sp-st-tiles > div { display: flex; align-items: center; gap: 12px; }
-        .sp-st-tiles .sp-st-ico { flex: 0 0 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(29,185,84,.14); color: var(--sp-green-text); }
-        .sp-st-tiles .sp-st-ico svg { width: 20px; height: 20px; }
+        .sp-st-ico { flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(29,185,84,.14); color: var(--sp-green-text); }
+        .sp-st .sp-st-ico svg { width: 20px; height: 20px; }
         .sp-st-tiles p { margin: 0; font-size: 12.5px; color: var(--sp-muted); line-height: 1.35; }
         .sp-st-tiles b { display: block; font-size: 18px; color: var(--sp-ink); }
-        .sp-st-gauge text { font-variant-numeric: tabular-nums; }
         .sp-st-bub { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-        .sp-st-bub span { display: inline-flex; align-items: center; justify-content: center; padding: .45em .9em; border-radius: 999px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #1DB954, #138a43); font-size: calc(11px + var(--s) * .14px); }
-        .sp-st-bub span:nth-child(3n+2) { background: linear-gradient(135deg, #ff9f43, #e2622b); }
-        .sp-st-bub span:nth-child(3n) { background: linear-gradient(135deg, #8e6cf0, #5b3fc4); }
-        @media screen and (max-width: 1099px) { .sp-st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        .sp-st-bub span { display: inline-flex; align-items: center; justify-content: center; padding: .45em .9em; border-radius: 999px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #138a43, #0e6b34); font-size: calc(11px + var(--s) * .14px); }
+        /* artist of the month: photo hero */
+        .sp-st-spot { min-height: 300px; display: flex; flex-direction: column; justify-content: flex-end; color: #fff; background: #1b1f26; border: 0; }
+        .sp-st-spot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scale(1.12); transition: transform 2.4s cubic-bezier(.2,.7,.2,1); }
+        .sp-st-spot.in img { transform: scale(1); }
+        .sp-st-spot::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(8,10,14,0) 30%, rgba(8,10,14,.55) 62%, rgba(8,10,14,.9) 100%); }
+        .sp-st-spot > :not(img) { position: relative; z-index: 2; }
+        .spotify-section .sp-st-spot h4 { color: #fff; display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; padding: 5px 11px; border-radius: 999px; background: rgba(8,10,14,.6); }
+        .sp-st-spot h4 svg { width: 13px; height: 13px; color: #ffd36b; }
+        .sp-st-spot-name { margin: 6px 0 0; font-size: clamp(28px, 4vw, 40px); font-weight: 900; line-height: 1.02; letter-spacing: -.03em; overflow-wrap: anywhere; }
+        .spotify-section a.sp-st-spot-name { color: #fff; text-decoration: none; display: block; } .spotify-section a.sp-st-spot-name:hover { text-decoration: underline; text-underline-offset: 4px; }
+        .sp-st-spot .sp-st-txt { color: rgba(255,255,255,.9); }
+        /* album on repeat */
+        .sp-st-alb { display: flex; align-items: center; gap: 18px; }
+        .sp-st-cover { position: relative; flex: 0 0 104px; height: 104px; margin-right: 26px; }
+        .sp-st-cover img, .sp-st-cover .sp-noimg { position: relative; z-index: 1; width: 104px; height: 104px; border-radius: 10px; object-fit: cover; display: block; background: var(--sp-skel); box-shadow: 0 12px 24px -12px rgba(0,0,0,.6); }
+        .sp-st-cover i { position: absolute; top: 6px; left: 6px; width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle, #ffd36b 0 14%, #0b0b0b 15% 17%, transparent 18%), repeating-radial-gradient(circle, #141414 0 1.2px, #232323 1.2px 2.6px); transition: transform 1.2s cubic-bezier(.2,.8,.2,1) .2s; }
+        .sp-st.in .sp-st-cover i { transform: translateX(34px) rotate(200deg); }
+        .sp-st-alb-name { margin: 0; font-size: 19px; font-weight: 800; line-height: 1.2; color: var(--sp-ink); overflow-wrap: anywhere; }
+        .spotify-section a.sp-st-alb-name { color: var(--sp-ink); text-decoration: none; display: block; } .spotify-section a.sp-st-alb-name:hover { text-decoration: underline; }
+        .sp-st-alb p { margin: 3px 0 0; font-size: 13.5px; color: var(--sp-muted); }
+        .sp-st-pill { display: inline-flex; align-items: center; gap: 5px; margin-top: 10px; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; color: var(--sp-ink); background: rgba(29,185,84,.15); }
+        /* climbing the charts (bump chart) */
+        .sp-st-mv { --sp-mv-hot: var(--sp-glow, #1DB954); --sp-mv-hot-b: #12773a; }
+        .sp-st-mv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+        .sp-st-replay { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--sp-line); background: var(--sp-field); color: var(--sp-ink); font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .sp-st-replay:hover { background: var(--sp-hover); } .sp-st-replay:focus-visible { outline: 3px solid var(--sp-focus); outline-offset: 2px; }
+        .sp-st-replay svg { width: 14px; height: 14px; }
+        .sp-mv svg { margin-top: 4px; }
+        .sp-mv-col { fill: var(--sp-muted); font-size: 10.5px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; text-anchor: middle; }
+        .sp-mv-guide { stroke: var(--sp-line); stroke-width: 1.5; stroke-dasharray: 2 5; stroke-linecap: round; }
+        .sp-mv-floor { fill: var(--sp-hover); }
+        .sp-mv-floor-t { fill: var(--sp-muted); font-size: 10.5px; font-weight: 700; text-anchor: middle; }
+        .sp-mv-line { fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; stroke: var(--c); opacity: .38; stroke-dasharray: 1; stroke-dashoffset: 1; }
+        .sp-mv-line.hot { opacity: .95; stroke-width: 5; }
+        .sp-mv-line.new { opacity: .9; stroke-width: 4; filter: drop-shadow(0 0 3px rgba(224,72,154,.6)); }
+        .sp-mv-dot { fill: var(--card); stroke: var(--c); stroke-width: 2.5; }
+        .sp-mv-rk { fill: var(--sp-muted); font-size: 10px; font-weight: 800; text-anchor: middle; }
+        .sp-mv-bub .bob { animation: none; }
+        .sp-mv.idle .sp-mv-bub .bob { animation: sp-bob 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.37s); }
+        @keyframes sp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+        .sp-mv-ring { fill: none; stroke: var(--c); stroke-width: 3; }
+        .sp-mv-ini { fill: #fff; font-size: 13px; font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+        .sp-mv-name { fill: var(--sp-ink); font-size: 13.5px; font-weight: 700; dominant-baseline: central; }
+        .sp-mv-name tspan.n { fill: var(--sp-muted); font-weight: 800; }
+        .sp-mv-badge rect { fill: var(--c); } .sp-mv-badge text { fill: #fff; font-size: 10.5px; font-weight: 900; text-anchor: middle; dominant-baseline: central; }
+        .sp-mv-badge { opacity: 0; transition: opacity .4s ease; } .sp-mv.done .sp-mv-badge { opacity: 1; }
+        .sp-mv-spark { fill: #ffd36b; opacity: 0; transform-box: fill-box; transform-origin: center; }
+        .sp-mv.go .sp-mv-spark { animation: sp-spark 1.1s ease-out both; animation-delay: var(--d); }
+        @keyframes sp-spark { 0% { opacity: 0; transform: scale(.2) rotate(0); } 30% { opacity: 1; transform: scale(1.2) rotate(40deg); } 100% { opacity: 0; transform: scale(.4) rotate(120deg) translateY(10px); } }
+        .sp-st .sp-more { display: block; margin-top: 8px; }
+        .sp-st .sp-more[hidden] { display: none; }
+        /* time machine */
+        .sp-tm-axis { stroke: var(--sp-line); stroke-width: 6; stroke-linecap: round; }
+        .sp-tm-fill { stroke: url(#spTmGrad); stroke-width: 6; stroke-linecap: round; }
+        .sp-tm-tick { fill: var(--sp-muted); font-size: 10px; font-weight: 700; text-anchor: middle; }
+        .sp-tm-end { fill: var(--card); stroke-width: 4; }
+        .sp-tm-pin { fill: #ff7a30; } .sp-tm-pin-t { fill: var(--sp-ink); font-size: 11px; font-weight: 800; text-anchor: middle; }
+        .sp-tm-pin-g { opacity: 0; transition: opacity .4s ease .8s; } .sp-st.in .sp-tm-pin-g { opacity: 1; }
+        .sp-tm-ends { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; font-size: 12.5px; line-height: 1.35; color: var(--sp-muted); }
+        .sp-tm-ends div { min-width: 0; max-width: 48%; } .sp-tm-ends div:last-child { text-align: right; }
+        .sp-tm-ends b { display: block; color: var(--sp-ink); font-size: 13.5px; overflow-wrap: anywhere; }
+        /* split bar (singles vs album tracks) */
+        .sp-split { display: flex; height: 34px; gap: 4px; margin-top: 6px; }
+        .sp-split span { position: relative; display: flex; align-items: center; padding: 0 12px; border-radius: 10px; color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; transform-origin: left; transform: scaleX(0); transition: transform 1s cubic-bezier(.3,1,.4,1) .15s; }
+        .sp-split span:first-child { background: linear-gradient(135deg, #138a43, #0e6b34); } .sp-split span:last-child { background: linear-gradient(135deg, #7652d6, #5b3fc4); transform-origin: right; justify-content: flex-end; }
+        .sp-st.in .sp-split span { transform: none; }
+        .sp-split-l { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12.5px; font-weight: 700; color: var(--sp-ink); }
+        /* waffle (collabs), gauges, waveform, binge, word, ECG, road */
+        .sp-waf { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 12px 0 2px; max-width: 220px; }
+        .sp-waf i { aspect-ratio: 1; border-radius: 50%; background: var(--sp-line); transform: scale(.3); opacity: .5; transition: transform .45s cubic-bezier(.3,1.6,.5,1), opacity .3s ease, background-color .3s; transition-delay: calc(var(--i) * 22ms); }
+        .sp-st.in .sp-waf i { transform: scale(1); opacity: 1; }
+        .sp-waf i.on { background: linear-gradient(135deg, #ff8a3d, #e0489a); }
+        .sp-gauge .sp-g-arc { fill: none; stroke-width: 14; stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray 1.2s cubic-bezier(.3,.8,.3,1) .15s; }
+        .sp-st.in .sp-gauge .sp-g-arc { stroke-dasharray: var(--len) 100; }
+        .sp-gauge .sp-g-trk { fill: none; stroke: var(--sp-line); stroke-width: 14; stroke-linecap: round; }
+        .sp-gauge .sp-g-needle { transform-origin: 70px 70px; transform: rotate(-90deg); transition: transform 1.6s cubic-bezier(.3,1.5,.5,1) .2s; }
+        .sp-st.in .sp-gauge .sp-g-needle { transform: rotate(var(--rot)); }
+        .sp-g-n { fill: var(--sp-ink); } .sp-g-hub { fill: var(--sp-ink); }
+        .sp-g-tick { stroke: var(--sp-muted); stroke-width: 1.5; }
+        .sp-gauge { max-width: 210px; margin: 0 auto; }
+        .sp-wave { display: flex; align-items: center; gap: 3px; height: 54px; margin: 12px 0 4px; }
+        .sp-wave i { flex: 1; max-width: 9px; height: calc(var(--h) * 1%); border-radius: 4px; background: linear-gradient(180deg, #1ed760, #0e9d48); transform: scaleY(.08); transition: transform .5s cubic-bezier(.3,1.5,.5,1); transition-delay: calc(var(--i) * 25ms); }
+        .sp-st.in .sp-wave i { transform: none; }
+        .sp-st-row { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+        .sp-binge { display: flex; align-items: center; margin: 10px 0 2px; }
+        .sp-binge span { width: 46px; height: 46px; border-radius: 50%; margin-right: -12px; border: 3px solid var(--card); background: radial-gradient(circle, #fff 0 8%, var(--c) 9% 34%, #111 35% 38%, transparent 39%), repeating-radial-gradient(circle, #141414 0 1.3px, #262626 1.3px 2.7px); transform: translateX(-30px); opacity: 0; transition: transform .6s cubic-bezier(.3,1.4,.5,1), opacity .4s ease; transition-delay: calc(var(--i) * 140ms); }
+        .sp-st.in .sp-binge span { transform: none; opacity: 1; }
+        html.dark .sp-binge span { box-shadow: 0 0 0 1px rgba(255,255,255,.18), 0 6px 14px -6px rgba(0,0,0,.8); }
+        .sp-binge b { margin-left: 22px; font-size: 13px; color: var(--sp-ink); }
+        .sp-ecg path { fill: none; stroke: #e0365f; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+        .sp-st.in .sp-ecg path { animation: sp-ecg 2.6s linear infinite; }
+        @keyframes sp-ecg { 0% { stroke-dashoffset: 1; } 70% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+        .sp-ecg .flat { stroke: var(--sp-line); stroke-width: 1.5; stroke-dasharray: none; stroke-dashoffset: 0; animation: none !important; }
+        html.dark .sp-ecg path:not(.flat) { stroke: #ff6b8b; }
+        .sp-heart { color: #e0365f; animation: sp-beat .83s ease-in-out infinite; } html.dark .sp-heart { color: #ff6b8b; }
+        @keyframes sp-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(.96); } 45% { transform: scale(1.08); } }
+        .sp-road .rd { stroke: var(--sp-line); stroke-width: 10; stroke-linecap: round; fill: none; }
+        .sp-road .ln { stroke: var(--card); stroke-width: 1.6; stroke-dasharray: 6 7; fill: none; }
+        .sp-road .end { fill: var(--sp-ink); } .sp-road text { fill: var(--sp-muted); font-size: 11px; font-weight: 700; }
+        .sp-road .car { transform: translateX(0); transition: transform 2.2s cubic-bezier(.45,.05,.3,1) .2s; }
+        .sp-st.in .sp-road .car { transform: translateX(var(--dx)); }
+        .sp-badge { display: inline-flex; align-items: center; gap: 10px; }
+        .sp-badge .sp-st-ico { flex-basis: 52px; width: 52px; height: 52px; border-radius: 16px; }
+        .sp-badge .sp-st-ico svg { width: 28px; height: 28px; }
+        .sp-badge strong { font-size: 21px; font-weight: 900; color: var(--sp-ink); letter-spacing: -.01em; }
+        .sp-mag { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+        .sp-mag .sp-st-ico { background: rgba(224,72,154,.14); color: #b8236f; } html.dark .sp-mag .sp-st-ico { color: #ff7ec0; }
+        .sp-mag .sp-st-ico svg { animation: none; } .sp-st.in .sp-mag .sp-st-ico svg { animation: sp-pull 2.4s ease-in-out infinite; }
+        .sp-pull { display: flex; flex-wrap: wrap; gap: 4px; margin-left: 6px; color: #b8236f; } html.dark .sp-pull { color: #ff7ec0; }
+        .sp-pull span { display: flex; width: 22px; height: 22px; border-radius: 50%; background: rgba(224,72,154,.12); align-items: center; justify-content: center; transform: translateX(60px); opacity: 0; transition: transform .7s cubic-bezier(.3,1.4,.5,1), opacity .4s; transition-delay: calc(var(--i) * 80ms + .2s); }
+        .sp-pull svg { width: 13px; height: 13px; }
+        .sp-st.in .sp-pull span { transform: none; opacity: 1; }
+        @keyframes sp-pull { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+        @media screen and (max-width: 1099px) {
+            .sp-st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sp-st.w2, .sp-st.w4 { grid-column: 1 / -1; }
+            .sp-st.h2 { grid-row: auto; }
+        }
         @media screen and (max-width: 640px) {
             .sp-st-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-            .sp-st-clock { grid-row: auto; }
-            .sp-st-wide { grid-column: auto; }
             .sp-st { padding: 16px; }
+            .sp-st-spot { min-height: 260px; }
             .sp-top-head { flex-direction: column; align-items: stretch; }
             .sp-seg { width: 100%; }
             .sp-seg .sp-tab { flex: 1; min-height: 44px; }
+            .sp-st-replay { min-height: 44px; }
         }
-        @media screen and (max-width: 360px) { .sp-st-ringbox { flex-direction: column; align-items: flex-start; } }
+        @media screen and (max-width: 360px) { .sp-st-ringbox { flex-direction: column; align-items: flex-start; } .sp-st-cover { margin-right: 14px; flex-basis: 84px; height: 84px; } .sp-st-cover img, .sp-st-cover .sp-noimg { width: 84px; height: 84px; } .sp-st-cover i { width: 74px; height: 74px; } .sp-st.in .sp-st-cover i { transform: translateX(22px) rotate(200deg); } }
+        @media (prefers-reduced-motion: reduce) { .sp-st { opacity: 1; transform: none; } }
         @media screen and (max-width: 1099px) {
             .sp-songs { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
         }
@@ -507,7 +674,7 @@
     </div>
 
     <section class="spotify-section sp-loading" aria-labelledby="spHeading">
-        <div class="sp-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="sp-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="sp-head">
             <div>
                 <h2 id="spHeading"><i class="fab fa-spotify" style="color:#1DB954;" aria-hidden="true"></i> What I'm Listening To</h2>
@@ -558,7 +725,7 @@
             </div>
         </div>
         <div class="sp-top" id="spTop">
-            <h3 class="sp-top-h" id="spTopH"><button type="button" class="sp-top-toggle" id="spTopToggle" aria-expanded="false" aria-controls="spTopBody">My top artists, songs &amp; stats<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+            <h3 class="sp-top-h" id="spTopH"><button type="button" class="sp-top-toggle sp-tt-new" id="spTopToggle" aria-expanded="false" aria-controls="spTopBody"><span class="sp-tt-faces" id="spTtFaces" aria-hidden="true"><span></span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span></span></span><span class="sp-tt-main"><span class="sp-tt-title">My top artists, songs &amp; stats</span><span class="sp-tt-sub" id="spTtSub" aria-hidden="true">Top artists, top songs, a moving chart and fun stats</span></span><span class="sp-tt-cta"><span id="spTtCta">Explore</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button></h3>
             <div class="sp-top-body" id="spTopBody"><div class="sp-top-clip">
             <div class="sp-top-load" id="spTopLoad" hidden aria-hidden="true"><span class="sp-shim"></span><span class="sp-shim"></span><span class="sp-shim"></span><span class="sp-shim"></span><span class="sp-shim"></span></div>
             <p class="sp-top-na" id="spTopNa" hidden>My top artists, songs and stats aren't available right now. Try again later.</p>
@@ -579,7 +746,7 @@
                 <div id="spTopArtistsWrap"><h4 class="sp-sub-h">Artists</h4><ol class="sp-artists" id="spTopArtists"></ol></div>
                 <div id="spTopSongsWrap"><h4 class="sp-sub-h">Songs</h4><ol class="sp-songs" id="spTopSongs"></ol><button type="button" class="sp-more" id="spMore" aria-controls="spTopSongs" hidden>Show all 10</button></div>
             </div>
-            <div id="spStatsView" role="tabpanel" aria-labelledby="spView-stats" hidden><div class="sp-st-grid" id="spStatsGrid"></div></div>
+            <div id="spStatsView" role="tabpanel" aria-labelledby="spView-stats" hidden><div class="sp-st-wrap" id="spStatsGrid"></div></div>
             </div></div>
         </div>
         <div class="sp-sr" aria-live="polite" id="spLive"></div>
@@ -597,11 +764,13 @@
 <!-- /site:footer -->
 
     <script src="assets/sp-preview.js"></script>
+    <script src="assets/lava.js"></script>
     <script>
     // "What I'm Listening To": the chat Worker's /music (Spotify, ListenBrainz as backup) in Last.fm's JSON shape
     (function () {
         const sec = document.querySelector('.spotify-section');
         if (!sec || !window.spPreview) return;
+        if (window.spLava) spLava.init(sec);
         const $ = id => document.getElementById(id);
         const hero = $('spHero'), art = $('spArt'), bg = $('spBg'), tint = $('spTint'), meta = $('spMeta'), label = $('spLabel'),
             titleA = $('spTitle'), artistEl = $('spArtist'), fill = $('spFill'), elapsedEl = $('spElapsed'), durEl = $('spDur'),
@@ -654,6 +823,7 @@
             tint.style.backgroundColor = bgc;
             hero.style.setProperty('--sp-hi', hi);
             sec.style.setProperty('--sp-glow', rgb ? hi : '#1DB954');
+            if (window.spLava) spLava.color(rgb);   // the lava lamp follows the album colours
         }
         function sampleTint(src) {
             const my = ++tintToken;
@@ -795,9 +965,31 @@
         const NS = 'http://www.w3.org/2000/svg';
         const svgEl = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
         const hourName = h => (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM');
-        const pctOk = v => Number.isFinite(+v) && +v >= 0 && +v <= 100;
+        const pctOk = v => v != null && v !== '' && Number.isFinite(+v) && +v >= 0 && +v <= 100;
+        const str = v => typeof v === 'string' && v.trim() ? v.trim() : '';
+        const posInt = v => Number.isFinite(+v) && +v > 0 ? Math.round(+v) : 0;
+        const hm = min => { const h = Math.floor(min / 60), m = Math.round(min % 60); return (h ? h + ' h ' : '') + m + ' m'; };
+        const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
         function card(title, cls) { const c = el('div', 'sp-st' + (cls ? ' ' + cls : '')); c.setAttribute('role', 'group'); c.setAttribute('aria-label', title); c.appendChild(el('h4', '', title)); return c; }
         function txt(parts) { const p = el('p', 'sp-st-txt'); parts.forEach(x => p.appendChild(typeof x === 'string' ? document.createTextNode(x) : el('b', '', x.b))); return p; }
+        function svgHtml(paths, cls) { const s = el('span', cls || 'sp-st-ico'); s.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>'; return s; }
+        const ICO = {
+            mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+            note: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+            star: '<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="currentColor" stroke="none"/>',
+            up: '<path d="M7 17L17 7M9 7h8v8"/>',
+            pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+            disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+            spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+            cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M9 15l2 2 4-4"/>',
+            mag: '<path d="M6 3v8a6 6 0 0 0 12 0V3h-4v8a2 2 0 0 1-4 0V3z"/><path d="M6 7h4M14 7h4"/>',
+            sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+            moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
+            heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z" fill="currentColor"/>',
+            replay: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+            now: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 18.4a9 9 0 0 0 0-12.8M8.5 8.5a4.5 4.5 0 0 0 0 7M15.5 15.5a4.5 4.5 0 0 0 0-7"/>',
+            taste: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
+        };
         function ring(pcts, colors, center, sub) {   // donut: segments in order, starting at 12 o'clock
             const s = svgEl('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' });
             s.appendChild(svgEl('circle', { class: 'sp-st-track', cx: 60, cy: 60, r: 46 }));
@@ -806,7 +998,7 @@
                 if (!(p > 0)) return;
                 const c = svgEl('circle', { class: 'sp-st-ring', cx: 60, cy: 60, r: 46, pathLength: 100, stroke: colors[i] });
                 c.style.setProperty('--len', Math.max(p - (pcts.length > 1 ? 4 : 0), 1)); c.style.strokeDashoffset = -at - (pcts.length > 1 ? 2 : 0);
-                c.style.transitionDelay = (i * 250) + 'ms'; s.appendChild(c); at += p;
+                c.style.transitionDelay = (150 + i * 250) + 'ms'; s.appendChild(c); at += p;
             });
             s.appendChild(svgEl('text', { x: 60, y: 62, class: 'sp-st-big' }, center));
             if (sub) s.appendChild(svgEl('text', { x: 60, y: 80, class: 'sp-st-small' }, sub));
@@ -831,38 +1023,286 @@
             s.appendChild(svgEl('text', { x: C, y: C + 18, class: 'sp-st-big' }, peak >= 0 ? hourName(peak) : '—'));
             return s;
         }
-        const ICO = {
-            mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
-            note: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
-        };
         function tile(icon, big, small) {
-            const d = el('div'), i = el('span', 'sp-st-ico');
-            i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[icon] + '</svg>';
-            const p = el('p'); p.appendChild(el('b', '', big)); p.appendChild(document.createTextNode(small));
-            d.appendChild(i); d.appendChild(p); return d;
+            const d = el('div'), p = el('p');
+            p.appendChild(el('b', '', big)); p.appendChild(document.createTextNode(small));
+            d.appendChild(svgHtml(ICO[icon])); d.appendChild(p); return d;
         }
+        // half-circle gauge with optional needle; v is 0-100
+        function gauge(v, color, center, sub, needle) {
+            const s = svgEl('svg', { viewBox: '0 0 140 92', class: 'sp-gauge', 'aria-hidden': 'true' }), d = 'M14 70 A56 56 0 0 1 126 70';
+            s.appendChild(svgEl('path', { d, class: 'sp-g-trk' }));
+            const a = svgEl('path', { d, class: 'sp-g-arc', pathLength: 100, stroke: color }); a.style.setProperty('--len', Math.max(1, v)); s.appendChild(a);
+            if (needle) {
+                for (let i = 0; i <= 10; i++) { const t = Math.PI * (1 - i / 10); s.appendChild(svgEl('line', { class: 'sp-g-tick', x1: (70 + Math.cos(t) * 40).toFixed(1), y1: (70 - Math.sin(t) * 40).toFixed(1), x2: (70 + Math.cos(t) * (i % 5 ? 44 : 47)).toFixed(1), y2: (70 - Math.sin(t) * (i % 5 ? 44 : 47)).toFixed(1) })); }
+                const g = svgEl('g', { class: 'sp-g-needle' }); g.style.setProperty('--rot', (v / 100 * 180 - 90) + 'deg');
+                g.appendChild(svgEl('path', { d: 'M67 70 L70 22 L73 70 Z', class: 'sp-g-n' })); s.appendChild(g);
+                s.appendChild(svgEl('circle', { cx: 70, cy: 70, r: 6, class: 'sp-g-hub' }));
+                s.appendChild(svgEl('text', { x: 70, y: 90, class: 'sp-st-big', style: 'font-size:17px' }, center));
+            } else {
+                s.appendChild(svgEl('text', { x: 70, y: 64, class: 'sp-st-big' }, center));
+                if (sub) s.appendChild(svgEl('text', { x: 70, y: 82, class: 'sp-st-small' }, sub));
+            }
+            return s;
+        }
+        const statImg = (u, cls) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; if (cls) im.className = cls; im.onerror = () => im.remove(); im.src = u; return im; };
+
+        // "Climbing the charts": a bump chart All time -> 6 months -> This month; photo bubbles ride their lines up
+        function moversCard(movers, artistsNow) {
+            const list = movers.map(m => ({ name: str(m && m.name), image: https(m && m.image), now: posInt(m && m.now), six: posInt(m && m.six) || null, all: posInt(m && m.all) || null }))
+                .filter(m => m.name && m.now >= 1 && m.now <= 10).sort((a, b) => a.now - b.now).slice(0, 10);
+            if (list.length < 3) return null;
+            list.forEach(m => { const from = m.six || m.all; m.isNew = !m.six && !m.all; m.climb = from ? from - m.now : 0; m.hot = !m.isNew && m.climb >= 10; });
+            const c = card('Climbing the charts', 'sp-st-mv w4'), head = el('div', 'sp-st-mv-head');
+            head.appendChild(c.firstChild);
+            const rp = el('button', 'sp-st-replay'); rp.type = 'button'; rp.appendChild(svgHtml(ICO.replay, 'sp-ri')); rp.lastChild.className = ''; rp.appendChild(document.createTextNode('Replay'));
+            rp.querySelector('span').replaceWith(...rp.querySelector('span').childNodes);
+            head.appendChild(rp); c.appendChild(head);
+            const box = el('div', 'sp-mv'); c.appendChild(box);
+            const more = el('button', 'sp-more', 'Show all ' + list.length); more.type = 'button'; c.appendChild(more);
+            const climbers = list.filter(m => m.climb > 0).sort((a, b) => b.climb - a.climb).slice(0, 4), news = list.filter(m => m.isNew);
+            const sum = ['My top ' + list.length + ' artists this month, and where they ranked over 6 months and all time. '];
+            if (climbers.length) sum.push('Biggest climbers: ', { b: climbers.map(m => m.name + ' +' + m.climb).join(', ') }, '. ');
+            if (news.length) sum.push('New to my charts: ', { b: news.map(m => m.name).join(', ') }, '.');
+            c.appendChild(txt(sum));
+            let showAll = false, anim = 0, built = null;
+            function build() {
+                const w = Math.max(280, Math.min(760, Math.round(box.clientWidth || 600))), narrow = w < 520;
+                const rows = narrow && !showAll ? list.slice(0, 6) : list;
+                more.hidden = !narrow || list.length <= 6; more.textContent = showAll ? 'Show fewer' : 'Show all ' + list.length; more.setAttribute('aria-expanded', showAll);
+                const rowH = narrow ? 38 : 40, top = 34, R = narrow ? 13 : 16, nameW = narrow ? w * .52 : Math.min(240, w * .34);
+                const cols = [0, 1, 2].map(i => R + 6 + i * (w - nameW - 2 * R - 18) / 2);
+                const floorY = top + rows.length * rowH + 22, h = floorY + 30;
+                const s = svgEl('svg', { viewBox: '0 0 ' + w + ' ' + h, 'aria-hidden': 'true', width: w, height: h });
+                const ord = key => { const ranked = rows.filter(m => m[key]).sort((a, b) => a[key] - b[key]); const map = new Map(); ranked.forEach((m, i) => map.set(m, i)); return map; };
+                const oAll = ord('all'), oSix = ord('six');
+                const yAt = i => top + rowH * i + rowH / 2;
+                (narrow ? ['All', '6 mo', 'Now'] : ['All time', '6 months', 'This month']).forEach((t, i) => { s.appendChild(svgEl('text', { x: cols[i], y: 14, class: 'sp-mv-col' }, t)); s.appendChild(svgEl('line', { x1: cols[i], x2: cols[i], y1: top - 4, y2: floorY - 10, class: 'sp-mv-guide' })); });
+                s.appendChild(svgEl('rect', { x: 0, y: floorY - 4, width: cols[2] + R + 4, height: 30, rx: 10, class: 'sp-mv-floor' }));
+                s.appendChild(svgEl('text', { x: (cols[0] + cols[2]) / 2, y: floorY + 20, class: 'sp-mv-floor-t' }, 'not in my top 50'));
+                const lineG = svgEl('g'), bubG = svgEl('g'), labG = svgEl('g');
+                s.appendChild(lineG); s.appendChild(labG); s.appendChild(bubG);
+                const items = rows.map((m, i) => {
+                    const col = m.isNew ? '#e0489a' : m.hot ? 'var(--sp-mv-hot)' : ['#1DB954', '#7652d6', '#ff9f43', '#3aa0ff'][i % 4];
+                    const yN = yAt(m.now - 1), yS = oSix.has(m) ? yAt(oSix.get(m)) : floorY + 5, yA = oAll.has(m) ? yAt(oAll.get(m)) : floorY + 5;
+                    const dx = (cols[1] - cols[0]) / 2;
+                    const d = `M${cols[0]} ${yA} C${cols[0] + dx} ${yA} ${cols[1] - dx} ${yS} ${cols[1]} ${yS} S${cols[2] - dx} ${yN} ${cols[2]} ${yN}`;
+                    const p = svgEl('path', { d, class: 'sp-mv-line' + (m.hot ? ' hot' : '') + (m.isNew ? ' new' : ''), pathLength: 1 }); p.style.setProperty('--c', col); lineG.appendChild(p);
+                    [[0, yA, m.all], [1, yS, m.six]].forEach(([ci, y, rk]) => { if (!rk) return; const dot = svgEl('circle', { cx: cols[ci], cy: y, r: 4, class: 'sp-mv-dot' }); dot.style.setProperty('--c', col); lineG.appendChild(dot); });
+                    // label: rank, name, +N / NEW badge
+                    const lx = cols[2] + R + (narrow ? 8 : 12), t = svgEl('text', { x: lx, y: yN, class: 'sp-mv-name', style: narrow ? 'font-size:12.5px' : '' });
+                    const n = svgEl('tspan', { class: 'n' }, m.now + '  '); t.appendChild(n);
+                    let nm = m.name; const cw = narrow ? 6.9 : 7.4, maxCh = Math.floor((nameW - R - 22 - (m.isNew || m.climb >= 3 ? 40 : 0)) / cw); if (nm.length > maxCh) nm = nm.slice(0, Math.max(3, maxCh - 1)) + '…';
+                    t.appendChild(svgEl('tspan', {}, nm)); labG.appendChild(t);
+                    if (m.isNew || m.climb >= 3) {
+                        const b = svgEl('g', { class: 'sp-mv-badge' }), lbl = m.isNew ? 'NEW' : '+' + m.climb, bw = lbl.length * 7 + 12;
+                        b.style.setProperty('--c', m.isNew ? '#c22d7f' : m.hot ? 'var(--sp-mv-hot-b)' : '#5f6b78');
+                        const bx = Math.min(w - bw - 2, lx + (narrow ? 18 : 22) + nm.length * (narrow ? 7.1 : 7.6));
+                        b.appendChild(svgEl('rect', { x: bx, y: yN - 9, width: bw, height: 18, rx: 9 })); b.appendChild(svgEl('text', { x: bx + bw / 2, y: yN + .5 }, lbl));
+                        labG.appendChild(b);
+                    }
+                    // bubble
+                    const g = svgEl('g', { class: 'sp-mv-bub' }), bob = svgEl('g', { class: 'bob' }); g.style.setProperty('--i', i); bob.style.setProperty('--c', col);
+                    const id = 'spMvC' + i + '_' + Math.random().toString(36).slice(2, 7), cp = svgEl('clipPath', { id }); cp.appendChild(svgEl('circle', { cx: 0, cy: 0, r: R })); bob.appendChild(cp);
+                    bob.appendChild(svgEl('circle', { cx: 0, cy: 0, r: R, fill: m.isNew ? '#c22d7f' : '#3b4450' }));
+                    bob.appendChild(svgEl('text', { x: 0, y: 0, class: 'sp-mv-ini' }, m.name.charAt(0).toUpperCase()));
+                    if (m.image) { const im = svgEl('image', { href: m.image, x: -R, y: -R, width: 2 * R, height: 2 * R, 'clip-path': 'url(#' + id + ')', preserveAspectRatio: 'xMidYMid slice' }); bob.appendChild(im); }
+                    bob.appendChild(svgEl('circle', { cx: 0, cy: 0, r: R, class: 'sp-mv-ring' }));
+                    g.appendChild(bob); bubG.appendChild(g);
+                    if (m.isNew) for (let k = 0; k < 4; k++) {   // sparkles where a new entry takes off
+                        const sg = svgEl('g', { transform: `translate(${(cols[0] + 14 + k * 16 + (i % 2) * 8).toFixed(1)} ${(floorY + 2 - (k % 2) * 10).toFixed(1)})` });
+                        const sp = svgEl('path', { class: 'sp-mv-spark', d: 'M0 -5 L1.3 -1.3 L5 0 L1.3 1.3 L0 5 L-1.3 1.3 L-5 0 L-1.3 -1.3 Z' });
+                        sp.style.setProperty('--d', (i * 70 + 150 + k * 140) + 'ms'); sg.appendChild(sp); s.appendChild(sg);
+                    }
+                    return { p, g, i };
+                });
+                box.replaceChildren(s);
+                built = { s, items, len: items.map(it => it.p.getTotalLength()) };
+                place(1);
+            }
+            const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+            function place(T) {   // T: 0..1 overall progress; each artist starts a little after the one above
+                if (!built) return;
+                built.items.forEach((it, k) => {
+                    const e = ease(Math.max(0, Math.min(1, (T * 2600 - k * 90) / 1700))), pt = it.p.getPointAtLength(built.len[k] * e);
+                    it.g.setAttribute('transform', 'translate(' + pt.x.toFixed(1) + ' ' + pt.y.toFixed(1) + ')');
+                    it.p.style.strokeDashoffset = (1 - e).toFixed(4);
+                });
+            }
+            function play() {
+                if (!built) build();
+                cancelAnimationFrame(anim);
+                const svg = built.s; svg.parentNode.classList.remove('idle', 'done', 'go');
+                if (reduced()) { place(1); svg.parentNode.classList.add('done'); return; }
+                void svg.parentNode.offsetWidth; svg.parentNode.classList.add('go');
+                const t0 = performance.now(), dur = 2600 + built.items.length * 90;
+                const step = now => { const T = Math.min(1, (now - t0) / dur); place(T * dur / 2600); if (T < 1) anim = requestAnimationFrame(step); else svg.parentNode.classList.add('done', 'idle'); };
+                place(0); anim = requestAnimationFrame(step);
+            }
+            more.addEventListener('click', () => { showAll = !showAll; build(); play(); });
+            rp.addEventListener('click', play);
+            let hoverAt = 0;
+            box.addEventListener('mouseenter', () => { if (box.classList.contains('done') && performance.now() - hoverAt > 4000) { hoverAt = performance.now(); play(); } });
+            box.addEventListener('click', () => { if (box.classList.contains('done')) play(); });
+            let lastW = 0;
+            if ('ResizeObserver' in window) new ResizeObserver(() => { const w = box.clientWidth; if (!w || Math.abs(w - lastW) < 24) return; const first = !lastW; lastW = w; build(); if (!first) { place(1); box.classList.add('done', 'idle'); } }).observe(box);
+            c._reveal = play;   // called when the card scrolls into view
+            c._hide = () => { cancelAnimationFrame(anim); if (built) { place(0); box.classList.remove('done', 'idle', 'go'); } };
+            return c;
+        }
+
         function drawStats(st) {
-            const grid = $('spStatsGrid'), cards = [];
+            const grid = $('spStatsGrid'), secs = { now: [], taste: [], fun: [] };
             st = st && typeof st === 'object' ? st : {};
+            const add = (k, c) => { if (c) secs[k].push(c); };
+            const rp = posInt(st.recent_plays) || 50;
+            const short = top && top.artists && Array.isArray(top.artists.short) ? top.artists.short : [];
+
+            // ---- right now ----
+            const spot = st.spotlight && str(st.spotlight.name) ? st.spotlight : null;
+            if (spot) {
+                const c = card('Artist of the month', 'sp-st-spot w2 h2'), u = https(spot.image), match = short.find(a => a && a.name === spot.name), link = match && https(match.url);
+                c.firstChild.insertBefore(svgHtml(ICO.star, '').firstChild, c.firstChild.firstChild);
+                if (u) c.insertBefore(statImg(u), c.firstChild);
+                const nm = el(link ? 'a' : 'p', 'sp-st-spot-name', spot.name);
+                if (link) { nm.href = link; nm.target = '_blank'; nm.rel = 'noopener'; nm.setAttribute('aria-label', spot.name + ', open on Spotify'); }
+                c.appendChild(nm); c.appendChild(txt(['My most-played artist over the last 4 weeks.'])); add('now', c);
+            }
             const clock = Array.isArray(st.clock) && st.clock.length === 24 ? st.clock.map(v => Math.max(0, +v || 0)) : null;
             if (clock && clock.some(v => v > 0)) {
                 const peak = Number.isInteger(st.peak_hour) ? st.peak_hour : clock.indexOf(Math.max(...clock));
-                const c = card('Listening clock', 'sp-st-clock'); c.appendChild(clockChart(clock, peak));
+                const c = card('Listening clock', 'sp-st-clock w2 h2'); c.appendChild(clockChart(clock, peak));
                 const busy = clock.map((v, h) => [v, h]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => hourName(x[1]));
-                c.appendChild(txt(['When my last ' + (st.recent_plays || 50) + ' songs played. Peak: ', { b: hourName(peak) }, busy.length > 1 ? '. Also busy around ' + busy.slice(1).join(' and ') + '.' : '.']));
-                cards.push(c);
+                c.appendChild(txt(['When my last ' + rp + ' songs played. Peak: ', { b: hourName(peak) }, busy.length > 1 ? '. Also busy around ' + busy.slice(1).join(' and ') + '.' : '.']));
+                add('now', c);
+            }
+            const movers = Array.isArray(st.movers) ? moversCard(st.movers) : null;
+            if (movers) add('now', movers);
+            else {
+                const rising = (Array.isArray(st.rising) ? st.rising : []).map(str).filter(Boolean).slice(0, 5);
+                if (rising.length) {
+                    const c = card('Rising this month', 'w2'), ch = el('div', 'sp-st-chips');
+                    rising.forEach(r => { const s = el('span'); s.appendChild(svgHtml(ICO.up, '').firstChild); s.lastChild.style.cssText = 'width:13px;height:13px;color:var(--sp-green-text)'; s.appendChild(document.createTextNode(r)); ch.appendChild(s); });
+                    c.appendChild(ch); c.appendChild(txt(['Climbing my charts over the last 4 weeks.'])); add('now', c);
+                }
+            }
+            const alb = st.top_album && str(st.top_album.name) ? st.top_album : null;
+            if (alb) {
+                const c = card('Album on repeat', 'w2'), row = el('div', 'sp-st-alb'), cov = el('div', 'sp-st-cover'), u = https(alb.image), link = https(alb.url);
+                cov.setAttribute('aria-hidden', 'true'); cov.appendChild(el('i')); cov.appendChild(u ? statImg(u) : el('span', 'sp-noimg'));
+                const info = el('div'), nm = el(link ? 'a' : 'p', 'sp-st-alb-name', alb.name);
+                if (link) { nm.href = link; nm.target = '_blank'; nm.rel = 'noopener'; nm.setAttribute('aria-label', alb.name + ', open on Spotify'); }
+                info.appendChild(nm); if (str(alb.artist)) info.appendChild(el('p', '', str(alb.artist)));
+                const n = posInt(alb.songs); if (n) { const pill = el('span', 'sp-st-pill', n + ' of my top songs'); info.appendChild(pill); }
+                row.appendChild(cov); row.appendChild(info); c.appendChild(row); add('now', c);
+            }
+            const d1 = st.day_one && str(st.day_one.song) && posInt(st.day_one.plays) ? st.day_one : null;
+            if (d1) {
+                const c = card('Day-one fan', 'w2'), r = el('div', 'sp-mag');
+                r.appendChild(svgHtml(ICO.cal)); r.firstChild.style.cssText = 'background:rgba(118,82,214,.14)';
+                const p = el('p', 'sp-st-txt'); p.style.margin = '0';
+                p.appendChild(document.createTextNode('Played ')); p.appendChild(el('b', '', d1.song)); if (str(d1.artist)) p.appendChild(document.createTextNode(' by ' + d1.artist));
+                p.appendChild(document.createTextNode(' ' + posInt(d1.plays) + (posInt(d1.plays) === 1 ? ' time' : ' times') + ' within 2 weeks of its release.'));
+                r.appendChild(p); c.appendChild(r); add('now', c);
+            }
+            const ses = st.session && posInt(st.session.songs) ? st.session : null;
+            if (ses) {
+                const c = card('Longest session', 'w2'), n = posInt(ses.songs), min = posInt(ses.minutes), row = el('div', 'sp-st-row');
+                const big = el('span', 'sp-st-num', String(n)); big.appendChild(el('small', '', ' songs')); row.appendChild(big);
+                if (min) { const b2 = el('span', 'sp-st-num', hm(min).replace(/ (?=\d)/, ' ')); b2.style.fontSize = '24px'; row.appendChild(b2); }
+                c.appendChild(row);
+                const wave = el('div', 'sp-wave'); wave.setAttribute('aria-hidden', 'true');
+                for (let i = 0; i < Math.min(n, 40); i++) { const b = el('i'); b.style.setProperty('--h', 28 + Math.round(72 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .45)))); b.style.setProperty('--i', i); wave.appendChild(b); }
+                c.appendChild(wave);
+                c.appendChild(txt(['My longest run without a break: ', { b: n + ' songs' }, min ? ' in ' + hm(min) + ' (one bar per song).' : '.']));
+                add('now', c);
+            }
+            const bin = st.binge && str(st.binge.artist) && posInt(st.binge.n) > 1 ? st.binge : null;
+            if (bin) {
+                const c = card('Binge mode', 'w2'), n = posInt(bin.n), row = el('div', 'sp-binge');
+                row.setAttribute('aria-hidden', 'true');
+                for (let i = 0; i < Math.min(n, 6); i++) { const s = el('span'); s.style.setProperty('--i', i); s.style.setProperty('--c', ['#1DB954', '#ff9f43', '#e0489a', '#7652d6', '#3aa0ff', '#ffd36b'][i]); row.appendChild(s); }
+                row.appendChild(el('b', '', n + ' in a row'));
+                c.appendChild(row); c.appendChild(txt([{ b: n + ' ' + bin.artist + ' songs' }, ' back to back in my recent plays.'])); add('now', c);
+            }
+            const ob = st.obsession && str(st.obsession.artist) && +st.obsession.share >= 8 ? st.obsession : null;
+            if (ob) {
+                const c = card('Current obsession', 'w2'), rb = el('div', 'sp-st-ringbox'), sh = Math.round(+ob.share);
+                rb.appendChild(ring([sh], ['#e0489a'], sh + '%', 'of plays'));
+                const p = el('p', 'sp-st-txt'); p.appendChild(el('b', '', ob.artist)); p.appendChild(document.createTextNode(': ' + (posInt(ob.plays) ? posInt(ob.plays) + ' of my last ' + rp + ' plays.' : sh + '% of my last ' + rp + ' plays.')));
+                rb.appendChild(p); c.appendChild(rb); add('now', c);
+            }
+
+            // ---- my taste ----
+            const oldS = st.oldest && posInt(st.oldest.year) ? st.oldest : null, newS = st.newest && posInt(st.newest.year) ? st.newest : null, avg = posInt(st.avg_year);
+            if (oldS && newS && newS.year > oldS.year) {
+                const c = card('Time machine', 'w2'), y0 = oldS.year, y1 = newS.year, X = y => 16 + (y - y0) / (y1 - y0) * 288;
+                const s = svgEl('svg', { viewBox: '0 0 320 64', 'aria-hidden': 'true' });
+                const gd = svgEl('linearGradient', { id: 'spTmGrad', x1: 0, x2: 1, y1: 0, y2: 0 }); gd.appendChild(svgEl('stop', { offset: 0, 'stop-color': '#7652d6' })); gd.appendChild(svgEl('stop', { offset: 1, 'stop-color': '#1DB954' }));
+                const defs = svgEl('defs'); defs.appendChild(gd); s.appendChild(defs);
+                s.appendChild(svgEl('line', { x1: 16, x2: 304, y1: 36, y2: 36, class: 'sp-tm-axis' }));
+                s.appendChild(svgEl('line', { x1: 16, x2: 304, y1: 36, y2: 36.01, class: 'sp-tm-fill sp-st-draw', pathLength: 1 }));
+                const step = y1 - y0 > 20 ? 10 : 5;
+                for (let y = Math.ceil(y0 / step) * step; y < y1; y += step) if (X(y) - 16 > 36 && 304 - X(y) > 36) s.appendChild(svgEl('text', { x: X(y).toFixed(1), y: 58, class: 'sp-tm-tick' }, String(y)));
+                s.appendChild(svgEl('text', { x: 16, y: 58, class: 'sp-tm-tick' }, String(y0))); s.appendChild(svgEl('text', { x: 304, y: 58, class: 'sp-tm-tick' }, String(y1)));
+                s.appendChild(svgEl('circle', { cx: 16, cy: 36, r: 7, class: 'sp-tm-end', stroke: '#7652d6' })); s.appendChild(svgEl('circle', { cx: 304, cy: 36, r: 7, class: 'sp-tm-end', stroke: '#1DB954' }));
+                if (avg >= y0 && avg <= y1) {
+                    const g = svgEl('g', { class: 'sp-tm-pin-g' }), x = X(avg).toFixed(1);
+                    g.appendChild(svgEl('path', { class: 'sp-tm-pin', d: `M${x} 36 l-6 -12 a6.5 6.5 0 1 1 12 0 z` }));
+                    g.appendChild(svgEl('text', { x, y: 10, class: 'sp-tm-pin-t' }, 'avg ' + avg)); s.appendChild(g);
+                }
+                c.appendChild(s);
+                const ends = el('div', 'sp-tm-ends'), e = (o, lbl) => { const d = el('div'); d.appendChild(el('b', '', o.name || '')); d.appendChild(document.createTextNode((o.artist ? o.artist + ' · ' : '') + o.year + ' · ' + lbl)); return d; };
+                ends.appendChild(e(oldS, 'oldest')); ends.appendChild(e(newS, 'newest')); c.appendChild(ends);
+                c.appendChild(txt(['My top songs span ', { b: (y1 - y0) + ' years' }, avg ? '; my average song is from ' : '.', ...(avg ? [{ b: String(avg) }, '.'] : [])]));
+                add('taste', c);
+            } else if (avg) {
+                const c = card('Average song year'); c.appendChild(el('span', 'sp-st-num', String(avg))); c.appendChild(txt(['My average top song is from ', { b: String(avg) }, '.'])); add('taste', c);
             }
             const decs = (Array.isArray(st.decades) ? st.decades : []).filter(d => d && d.decade && pctOk(d.share)).slice(0, 6);
             if (decs.length) {
-                const c = card('Decades'), box = el('div', 'sp-st-dec'), fav = st.favorite_decade || decs.slice().sort((a, b) => b.share - a.share)[0].decade;
+                const c = card('Decades', decs.length > 3 ? 'w2' : 'st-fill'), box = el('div', 'sp-st-dec'), fav = st.favorite_decade || decs.slice().sort((a, b) => b.share - a.share)[0].decade;
                 box.setAttribute('aria-hidden', 'true');
                 decs.forEach(d => { const col = el('div', d.decade === fav ? 'top' : ''); col.appendChild(el('em', '', Math.round(d.share) + '%')); const bar = el('span'); bar.style.setProperty('--h', Math.max(+d.share, 3)); col.appendChild(bar); col.appendChild(el('small', '', String(d.decade))); box.appendChild(col); });
                 c.appendChild(box);
-                c.appendChild(txt(['My top songs are mostly from the ', { b: String(fav) }, ' (' + decs.map(d => d.decade + ': ' + Math.round(d.share) + '%').join(', ') + ').']));
-                cards.push(c);
+                c.appendChild(txt(['Mostly the ', { b: String(fav) }, ' (' + decs.map(d => d.decade + ': ' + Math.round(d.share) + '%').join(', ') + ').']));
+                add('taste', c);
+            }
+            if (pctOk(st.fresh)) {
+                const v = Math.round(+st.fresh), c = card('Fresh off the press'); c.appendChild(gauge(v, '#1DB954', v + '%', 'last 12 months'));
+                c.appendChild(txt([{ b: v + '%' }, ' of my top songs came out in the last year.'])); add('taste', c);
+            }
+            if (pctOk(st.collabs)) {
+                const v = Math.round(+st.collabs), c = card('Collabs & features'), w = el('div', 'sp-waf'), on = Math.round(v / 2);
+                w.setAttribute('aria-hidden', 'true');
+                for (let i = 0; i < 50; i++) { const d = el('i', i < on ? 'on' : ''); d.style.setProperty('--i', i); w.appendChild(d); }
+                c.appendChild(w); c.appendChild(txt([{ b: v + '%' }, ' of my top songs are collabs or features (one dot = 2%).'])); add('taste', c);
+            }
+            if (pctOk(st.singles)) {
+                const v = Math.round(+st.singles), c = card('Singles vs album tracks', 'w2'), bar = el('div', 'sp-split');
+                bar.setAttribute('aria-hidden', 'true');
+                const a = el('span', '', v >= 12 ? v + '%' : ''), b = el('span', '', 100 - v >= 12 ? (100 - v) + '%' : '');
+                a.style.flex = Math.max(v, 1) + ' 1 0'; b.style.flex = Math.max(100 - v, 1) + ' 1 0';
+                bar.appendChild(a); bar.appendChild(b); c.appendChild(bar);
+                const l = el('div', 'sp-split-l'); l.setAttribute('aria-hidden', 'true'); l.appendChild(el('span', '', 'Singles')); l.appendChild(el('span', '', 'Album tracks')); c.appendChild(l);
+                c.appendChild(txt([{ b: v + '%' }, ' of my top songs are singles; ', { b: (100 - v) + '%' }, ' come from albums and EPs.'])); add('taste', c);
+            }
+            if (pctOk(st.deep_cuts)) {
+                const v = Math.round(+st.deep_cuts), c = card('Deep cuts', 'st-fill'), rb = el('div', 'sp-st-ringbox');
+                rb.appendChild(ring([v], ['#7652d6'], v + '%', 'deep cuts'));
+                c.appendChild(rb); c.appendChild(txt([{ b: v + '%' }, ' of my favourite album tracks sit past track 3.'])); add('taste', c);
+            }
+            const mag = st.magnet && str(st.magnet.artist) && posInt(st.magnet.songs) > 1 ? st.magnet : null;
+            if (mag) {
+                const c = card('Feature magnet', 'st-fill'), r = el('div', 'sp-mag'); r.appendChild(svgHtml(ICO.mag));
+                const b = el('span', 'sp-st-num', String(posInt(mag.songs))); b.appendChild(el('small', '', ' songs')); r.appendChild(b);
+                const pull = el('span', 'sp-pull'); pull.setAttribute('aria-hidden', 'true');
+                for (let i = 0; i < Math.min(posInt(mag.songs), 12); i++) { const n = svgHtml(ICO.note, ''); n.style.setProperty('--i', i); pull.appendChild(n); }
+                r.appendChild(pull); c.appendChild(r);
+                c.appendChild(txt([{ b: mag.artist }, ' shows up on ' + posInt(mag.songs) + ' of my top songs.'])); add('taste', c);
             }
             if (pctOk(st.loyalty)) {
-                const L = Math.round(+st.loyalty), c = card('Old favourites vs new finds'), rb = el('div', 'sp-st-ringbox');
+                const L = Math.round(+st.loyalty), c = card('Old favourites vs new finds', 'w2'), rb = el('div', 'sp-st-ringbox');
                 rb.appendChild(ring([L, 100 - L], ['#1DB954', '#ff9f43'], L + '%', 'loyal'));
                 const lg = el('ul', 'sp-st-legend'); lg.setAttribute('aria-hidden', 'true');
                 const a = el('li', '', L + '% old favourites'); a.style.setProperty('--c', '#1DB954');
@@ -871,30 +1311,91 @@
                 const finds = (Array.isArray(st.new_finds) ? st.new_finds : []).filter(x => typeof x === 'string' && x).slice(0, 6);
                 if (finds.length) { const ch = el('div', 'sp-st-chips'); finds.forEach(f => ch.appendChild(el('span', '', f))); c.appendChild(ch); }
                 c.appendChild(txt([{ b: L + '%' }, ' of my top artists right now are long-time favourites' + (finds.length ? '. New finds: ' + finds.join(', ') + '.' : '.')]));
-                cards.push(c);
+                add('taste', c);
             }
-            const gauges = [];
-            if (pctOk(st.mainstream)) gauges.push(['mainstream', Math.round(+st.mainstream), 'Mainstream meter', '#8e6cf0']);
-            gauges.forEach(([k, v, title, col]) => {
-                const c = card(title), rb = el('div', 'sp-st-ringbox');
-                rb.appendChild(ring([v], [col], v + '%', k));
-                const p = el('p', 'sp-st-txt'); p.textContent = 'My taste is ' + v + '% mainstream (100 = everyone’s playlist).';
-                rb.appendChild(p); c.appendChild(rb); cards.push(c);
-            });
             const genres = (Array.isArray(st.genres) ? st.genres : []).filter(g => g && g.name && pctOk(g.share)).slice(0, 8);
             if (genres.length) {
-                const c = card('Genres'), bub = el('div', 'sp-st-bub'); bub.setAttribute('aria-hidden', 'true');
+                const c = card('Genres', 'w2'), bub = el('div', 'sp-st-bub'); bub.setAttribute('aria-hidden', 'true');
                 genres.forEach(g => { const s = el('span', '', g.name); s.style.setProperty('--s', Math.round(g.share)); bub.appendChild(s); });
                 c.appendChild(bub); c.appendChild(txt(['Top genres: ' + genres.map(g => g.name + ' ' + Math.round(g.share) + '%').join(', ') + '.']));
-                cards.push(c);
+                add('taste', c);
+            }
+
+            // ---- fun facts ----
+            if (pctOk(st.skips)) {
+                const v = 100 - Math.round(+st.skips), c = card('Skip-o-meter (est.)');
+                c.appendChild(gauge(v, '#ff9f43', v + '%', '', true));
+                c.appendChild(txt(['I let about ', { b: v + '%' }, ' of songs play (an estimate from my recent plays).'])); add('fun', c);
+            }
+            const ms50 = +st.top50_ms;
+            if (ms50 > 3e5) {
+                const min = ms50 / 6e4, hrs = min / 60, c = card('My top 50, back to back', 'w2');
+                const drive = hrs >= 2.4 && hrs <= 3.2;
+                const comp = drive ? 'about a Louisville → Nashville drive' : '≈ ' + (Math.round(hrs / 2 * 10) / 10) + ' feature films (2 h each)';
+                const s = svgEl('svg', { viewBox: '0 0 320 58', class: 'sp-road', 'aria-hidden': 'true' });
+                s.appendChild(svgEl('path', { d: 'M20 34 C90 10 150 50 210 30 S280 22 300 30', class: 'rd' }));
+                s.appendChild(svgEl('path', { d: 'M20 34 C90 10 150 50 210 30 S280 22 300 30', class: 'ln' }));
+                s.appendChild(svgEl('circle', { cx: 20, cy: 34, r: 6, class: 'end' })); s.appendChild(svgEl('circle', { cx: 300, cy: 30, r: 6, class: 'end' }));
+                if (drive) { s.appendChild(svgEl('text', { x: 8, y: 56 }, 'Louisville')); s.appendChild(svgEl('text', { x: 312, y: 54, 'text-anchor': 'end' }, 'Nashville')); }
+                const car = svgEl('g', { class: 'car' }); car.style.setProperty('--dx', '270px');
+                car.appendChild(svgEl('circle', { cx: 24, cy: 14, r: 9, fill: '#1DB954' })); car.appendChild(svgEl('path', { d: 'M21 10v8l7-4z', fill: '#fff' }));
+                s.appendChild(car); c.appendChild(s);
+                c.appendChild(txt(['Played back to back, my top 50 songs last ', { b: hm(min) }, ' — ' + comp + '.'])); add('fun', c);
+            }
+            const td = lastToday, tms = td ? +td.today_ms || 0 : 0;
+            if (tms >= 6e4) {
+                const beats = tms / 6e4 * 72, nice = beats >= 1000 ? Math.round(beats / 100) * 100 : Math.round(beats);
+                const c = card('Music in heartbeats', 'w2'), r = el('div', 'sp-st-row');
+                const h = svgHtml(ICO.heart, 'sp-heart'); h.style.cssText = 'width:30px;height:30px;display:inline-block'; r.appendChild(h);
+                const b = el('span', 'sp-st-num', '~' + nice.toLocaleString('en-US')); b.appendChild(el('small', '', ' beats')); r.appendChild(b); c.appendChild(r);
+                const s = svgEl('svg', { viewBox: '0 0 320 44', class: 'sp-ecg', 'aria-hidden': 'true', preserveAspectRatio: 'none' });
+                s.appendChild(svgEl('path', { class: 'flat', d: 'M0 26 H320' }));
+                let d = 'M0 26'; for (let x = 0; x < 320; x += 80) d += ` H${x + 30} l6 -6 l5 6 h6 l4 -22 l6 36 l5 -14 h8 l6 -4 l6 4`;
+                s.appendChild(svgEl('path', { d: d + ' H320', pathLength: 1 })); c.appendChild(s);
+                c.appendChild(txt(['Today’s ' + hm(tms / 6e4) + ' of music, counted at a resting 72 beats per minute.'])); add('fun', c);
+            }
+            if (clock && clock.some(v => v > 0)) {
+                const tot = clock.reduce((a, b) => a + b, 0), morn = [5, 6, 7, 8, 9, 10, 11].reduce((a, h) => a + clock[h], 0), night = [21, 22, 23, 0, 1, 2, 3, 4].reduce((a, h) => a + clock[h], 0);
+                const mP = Math.round(morn / tot * 100), nP = Math.round(night / tot * 100);
+                const kind = mP >= 40 && mP > nP ? ['Early bird', 'sun', mP + '% of my recent plays were between 5 AM and noon.'] : nP >= 40 ? ['Night owl', 'moon', nP + '% of my recent plays were between 9 PM and 5 AM.'] : ['Daytime listener', 'sun', 'Most of my recent plays were between noon and 9 PM.'];
+                const c = card('Listening type', 'st-fill'), b = el('div', 'sp-badge'); b.appendChild(svgHtml(ICO[kind[1]])); b.appendChild(el('strong', '', kind[0]));
+                if (kind[1] === 'moon') b.firstChild.style.cssText = 'background:rgba(118,82,214,.15);color:#6a46cf'; else b.firstChild.style.cssText = 'background:rgba(255,159,67,.18);color:#a85200';
+                c.appendChild(b); c.appendChild(txt([kind[2]])); add('fun', c);
             }
             const tiles = el('div', 'sp-st-tiles');
-            if (+st.recent_artists > 0) tiles.appendChild(tile('mic', st.recent_artists + ' artists', ' in my last ' + (st.recent_plays || 50) + ' plays'));
-            const td = lastToday;
-            if (td && +td.today_songs > 0) { const m = Math.round((+td.today_ms || 0) / 60000), h = Math.floor(m / 60); tiles.appendChild(tile('note', (td.capped ? '50+' : td.today_songs) + ' songs today', m ? (h ? h + ' h ' : '') + (m % 60) + ' m of music' : '')); }
-            if (tiles.children.length) { const c = card('By the numbers', 'sp-st-wide'); c.appendChild(tiles); cards.push(c); }
-            grid.replaceChildren(...cards);
-            return cards.length > 0;
+            if (+st.recent_artists > 0) tiles.appendChild(tile('mic', st.recent_artists + ' artists', ' in my last ' + rp + ' plays'));
+            if (td && +td.today_songs > 0) tiles.appendChild(tile('note', (td.capped ? '50+' : td.today_songs) + ' songs today', tms >= 6e4 ? hm(tms / 6e4) + ' of music' : ''));
+            if (tiles.children.length) { const c = card('By the numbers', 'st-fill'); c.appendChild(tiles); add('fun', c); }
+
+            const heads = { now: ['Right now', ICO.now], taste: ['My taste', ICO.taste], fun: ['Fun facts', ICO.spark] }, out = [];
+            Object.keys(secs).forEach(k => {
+                if (!secs[k].length) return;
+                const s = el('section', 'sp-st-sec'), h = el('h4', 'sp-st-sh'), id = 'spStSec-' + k;
+                h.id = id; h.appendChild(svgHtml(heads[k][1], '').firstChild); h.appendChild(document.createTextNode(heads[k][0]));
+                s.setAttribute('aria-labelledby', id);
+                const g = el('div', 'sp-st-grid'); secs[k].forEach(c => g.appendChild(c));
+                // bento: widen small cards until the 4-column rows come out even
+                let units = secs[k].reduce((a, c) => a + (c.classList.contains('w4') ? 4 : c.classList.contains('w2') ? 2 : 1) * (c.classList.contains('h2') ? 2 : 1), 0);
+                secs[k].slice().reverse().forEach(c => { if (units % 4 && c.classList.contains('st-fill') && !c.classList.contains('w2')) { c.classList.add('w2'); units++; } });
+                s.appendChild(h); s.appendChild(g); out.push(s);
+            });
+            grid.replaceChildren(...out);
+            return out.length > 0;
+        }
+        // cards draw in as they scroll into view (each time the Stats view is shown)
+        let revealIO = null;
+        function revealStats() {
+            const cards = Array.from($('spStatsGrid').querySelectorAll('.sp-st'));
+            if (revealIO) revealIO.disconnect();
+            cards.forEach(c => { c.classList.remove('in'); if (c._hide) c._hide(); });
+            if (reduced() || !('IntersectionObserver' in window)) { cards.forEach(c => { c.classList.add('in'); if (c._reveal) c._reveal(); }); return; }
+            void $('spStatsGrid').offsetWidth;
+            revealIO = new IntersectionObserver(es => es.forEach(e => {
+                if (!e.isIntersecting) return;
+                revealIO.unobserve(e.target);
+                const c = e.target; setTimeout(() => { c.classList.add('in'); if (c._reveal) c._reveal(); }, 60);
+            }), { threshold: .2 });
+            cards.forEach(c => revealIO.observe(c));
         }
         let lastToday = null;
         // ---- my top artists and songs (fetched once; hidden until Spotify allows it) ----
@@ -967,8 +1468,7 @@
             slide($('spSeg')); slide($('spRanges'));
             if (v === 'stats') {
                 if (!statsDrawn) { statsDrawn = true; drawStats(top && top.stats); }
-                const g = $('spStatsGrid'); g.classList.remove('drawn'); void g.offsetWidth;
-                requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('drawn')));   // charts draw in each time
+                revealStats();   // charts draw in each time
             }
         }
         views.forEach(t => {
@@ -979,38 +1479,69 @@
                 if (to) { e.preventDefault(); showView(to.dataset.view, true); }
             });
         });
-        // collapsed on load; /music/top (6-hour cache on the Worker) is fetched the first time it opens
+        // collapsed on load; /music/top (6-hour cache on the Worker) is prefetched when the row nears the screen,
+        // so the button can tease the top 3 artists, and is fetched on open otherwise
         const topToggle = $('spTopToggle'), topBody = $('spTopBody');
-        let topAsked = false;
-        function loadTop() {
-            topAsked = true;
-            $('spTopLoad').hidden = false; $('spTopNa').hidden = true;
-            fetch('https://vishal-chat.vishaljjohn.workers.dev/music/top')
+        let topReq = null;
+        function fetchTop() {
+            if (!topReq) topReq = fetch('https://vishal-chat.vishaljjohn.workers.dev/music/top')
                 .then(r => { if (!r.ok) throw new Error('top ' + r.status); return r.json(); })
-                .then(d => {
-                    const has = r => listOf(d.artists, r).length + listOf(d.tracks, r).length > 0;
-                    if (!d || !['short', 'medium', 'long'].some(has)) throw new Error('empty');
-                    top = d;
-                    tabs.forEach(t => { t.disabled = !has(t.dataset.range); });
-                    const first = tabs.find(t => !t.disabled).dataset.range;
-                    range = '';
-                    selectRange(first);
-                    drawTop(); topPanel.classList.remove('fade');
-                    $('spTopHead').hidden = false;
-                    const st = d.stats && typeof d.stats === 'object' ? d.stats : null;
-                    views[1].hidden = !(st && (st.clock || st.decades || st.loyalty != null || st.recent_artists || st.genres || st.mainstream != null));
-                    showView('lists');
-                })
-                .catch(() => { $('spTopNa').hidden = false; topAsked = false; })   // not available: say so (and try again next time it opens)
+                .then(d => { if (!d || !['short', 'medium', 'long'].some(r => listOf(d.artists, r).length + listOf(d.tracks, r).length > 0)) throw new Error('empty'); return d; })
+                .catch(e => { topReq = null; throw e; });
+            return topReq;
+        }
+        let teased = false;
+        function teaser(d) {
+            if (teased) return; teased = true;
+            const arts = ['short', 'medium', 'long'].map(r => listOf(d.artists, r)).find(l => l.length) || [];
+            const faces = $('spTtFaces'), slots = Array.from(faces.children);
+            arts.slice(0, 3).forEach((a, i) => {
+                const u = artistPic(a); if (!u || !slots[i]) return;
+                const im = new Image(); im.alt = ''; im.decoding = 'async';
+                im.onload = () => { slots[i].replaceWith(im); requestAnimationFrame(() => im.classList.add('in')); };
+                im.src = u;
+            });
+            const st = d.stats && typeof d.stats === 'object' ? d.stats : {}, chips = [];
+            const spot = st.spotlight && typeof st.spotlight.name === 'string' ? st.spotlight.name : (arts[0] && arts[0].name);
+            if (spot) chips.push(['<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.4 7L12 17.6 5.8 21l1.4-7L2 9.3l7-.8z" fill="currentColor" stroke="none"/>', 'Artist of the month: ' + spot]);
+            if (Number.isInteger(st.peak_hour)) chips.push(['<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'Peak hour ' + hourName(st.peak_hour)]);
+            if (!chips.length) return;
+            $('spTtSub').replaceChildren(...chips.map(([ico, t]) => { const b = el('b'); b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">' + ico + '</svg>'; b.appendChild(document.createTextNode(t)); return b; }));
+        }
+        function useTop(d) {
+            if (top) return;
+            top = d;
+            const has = r => listOf(d.artists, r).length + listOf(d.tracks, r).length > 0;
+            tabs.forEach(t => { t.disabled = !has(t.dataset.range); });
+            const first = tabs.find(t => !t.disabled).dataset.range;
+            range = '';
+            selectRange(first);
+            drawTop(); topPanel.classList.remove('fade');
+            $('spTopHead').hidden = false;
+            const st = d.stats && typeof d.stats === 'object' ? d.stats : null;
+            views[1].hidden = !(st && ['clock', 'decades', 'loyalty', 'recent_artists', 'genres', 'movers', 'spotlight', 'top_album', 'session', 'fresh', 'collabs', 'singles', 'avg_year', 'skips', 'top50_ms'].some(k => st[k] != null));
+            showView('lists');
+        }
+        function loadTop() {
+            $('spTopLoad').hidden = false; $('spTopNa').hidden = true;
+            fetchTop().then(d => { teaser(d); useTop(d); })
+                .catch(() => { $('spTopNa').hidden = false; })   // not available: say so (and try again next time it opens)
                 .finally(() => { $('spTopLoad').hidden = true; });
         }
+        try { if (localStorage.getItem('spTopSeen')) topToggle.classList.remove('sp-tt-new'); } catch (e) { /* storage blocked */ }
         topToggle.addEventListener('click', () => {
             const open = topToggle.getAttribute('aria-expanded') !== 'true';
             topToggle.setAttribute('aria-expanded', open);
             topBody.classList.toggle('open', open);
-            if (open && !topAsked && !top) loadTop();
+            $('spTtCta').textContent = open ? 'Hide' : 'Explore';
+            if (open) { topToggle.classList.remove('sp-tt-new'); try { localStorage.setItem('spTopSeen', '1'); } catch (e) { /* storage blocked */ } }
+            if (open && !top) loadTop();
             if (open) setTimeout(() => { slide($('spSeg')); slide($('spRanges')); }, 30);
         });
+        if ('IntersectionObserver' in window) {
+            const pio = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { pio.disconnect(); fetchTop().then(teaser).catch(() => {}); } }, { rootMargin: '400px 0px' });
+            pio.observe(topBox);
+        }
 
         // pause the record, blobs and equalizers while the widget is off screen
         if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => sec.classList.toggle('sp-paused', !e.isIntersecting))).observe(sec);
