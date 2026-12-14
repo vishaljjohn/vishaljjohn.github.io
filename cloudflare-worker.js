@@ -895,7 +895,7 @@ async function spotifyTracks(env, limit) {
 }
 // Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
 async function handleMusicTop(env, cors, ctx) {
-  const cache = caches.default, key = new Request("https://music.cache/top/v2");
+  const cache = caches.default, key = new Request("https://music.cache/top/v3");
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
   const access = await spAccess(env).catch(() => null);
@@ -944,9 +944,6 @@ function spStats(res, recent) {
     st.loyalty = pct(month.filter(a => longIds.has(a.id)).length, month.length);
     st.new_finds = month.filter(a => !longIds.has(a.id)).slice(0, 3).map(a => a.name);
   }
-  const durs = tM.map(t => t.duration_ms).filter(n => n > 0);
-  if (durs.length) st.avg_song_ms = Math.round(durs.reduce((a, b) => a + b, 0) / durs.length);
-  if (tM.some(t => typeof t.explicit === "boolean")) st.explicit = pct(tM.filter(t => t.explicit).length, tM.length);
   const items = ((recent && recent.items) || []).filter(it => it.played_at);
   if (items.length >= 10) {
     const hours = new Array(24).fill(0);
@@ -1003,19 +1000,8 @@ async function handleMusic(url, env, cors, ctx) {
   // sample is always the right song. Songs without a match fall back to the Apple search in assets/sp-preview.js.
   await Promise.all(tracks.map(async t => {
     try {
-      let d = null;
-      if (t.isrc) {
-        const r = await fetch("https://api.deezer.com/track/isrc:" + encodeURIComponent(t.isrc), { cf: { cacheTtl: 600, cacheEverything: true } });
-        d = r.ok ? await r.json() : null;
-      } else {
-        // no ISRC: search by artist + title, and only accept a result whose title and first artist match
-        const norm = x => String(x || "").toLowerCase().normalize("NFKD").replace(/\(.*?\)|\[.*?\]| - .*$/g, "").replace(/[^\p{L}\p{N}]+/gu, "");
-        const first = t.artist["#text"].split(",")[0];
-        const r = await fetch("https://api.deezer.com/search?limit=5&q=" + encodeURIComponent('artist:"' + first + '" track:"' + t.name + '"'), { cf: { cacheTtl: 600, cacheEverything: true } });
-        const res = r.ok ? await r.json() : null;
-        d = ((res && res.data) || []).find(x => norm(x.title) === norm(t.name) && x.artist && norm(x.artist.name) === norm(first)) || null;
-      }
-      if (!d || d.error) return;
+      const d = await deezerMatch(t.isrc, t.name, t.artist["#text"]);
+      if (!d) return;
       if (d.preview) t.preview = d.preview;
       const cover = d.album && (d.album.cover_big || d.album.cover_medium);
       if (cover && !t.image[0]["#text"]) t.image = t.image.map(() => ({ "#text": cover }));
@@ -1042,6 +1028,35 @@ async function handleMusic(url, env, cors, ctx) {
     else body = { error: "no listens" };
   }
   return musicReply(body, ok ? 200 : 404, cache, key, cors, ctx);
+}
+// Finds the exact Deezer recording: by ISRC (the recording's ID) first, then by title + artist, accepting only a
+// result whose title matches and whose artist is one of the song's artists. Returns Deezer's track or null.
+const dzNorm = x => String(x || "").toLowerCase().normalize("NFKD").replace(/\(.*?\)|\[.*?\]|\s(feat|ft|with)\.?\s.*$| - .*$/g, "").replace(/[^\p{L}\p{N}]+/gu, "");
+async function deezerMatch(isrc, name, artists) {
+  const opts = { cf: { cacheTtl: 600, cacheEverything: true } };
+  if (isrc && /^[A-Z0-9]{12}$/i.test(isrc)) {
+    const d = await fetch("https://api.deezer.com/track/isrc:" + encodeURIComponent(isrc), opts).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (d && !d.error && d.preview) return d;
+  }
+  if (!name) return null;
+  const names = String(artists || "").split(",").map(a => a.trim()).filter(Boolean), want = new Set(names.map(dzNorm));
+  for (const q of ['artist:"' + (names[0] || "") + '" track:"' + name + '"', name + " " + (names[0] || "")]) {
+    const res = await fetch("https://api.deezer.com/search?limit=10&q=" + encodeURIComponent(q), opts).then(r => r.ok ? r.json() : null).catch(() => null);
+    const hit = ((res && res.data) || []).find(x => x.preview && dzNorm(x.title) === dzNorm(name) && x.artist && want.has(dzNorm(x.artist.name)));
+    if (hit) return hit;
+  }
+  return null;
+}
+// GET /music/preview?isrc=&name=&artist= -> a fresh 30-second sample link (Deezer's links expire after ~15 minutes,
+// so lists that are cached for hours, like the top songs, ask for one only when a visitor presses play).
+const PREVIEW_USE = new Map();
+async function handleMusicPreview(request, url, origin, cors) {
+  if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, cors);
+  if (bump(PREVIEW_USE, request.headers.get("CF-Connecting-IP") || "?", 60 * 1000) > 40) return json({ error: "slow down" }, 429, cors);
+  const isrc = (url.searchParams.get("isrc") || "").slice(0, 12), name = (url.searchParams.get("name") || "").slice(0, 200), artist = (url.searchParams.get("artist") || "").slice(0, 300);
+  const d = await deezerMatch(isrc, name, artist);
+  if (!d || !d.preview || !/^https:\/\/[\w.-]+\.dzcdn\.net\//.test(d.preview)) return json({ error: "no sample" }, 404, cors);
+  return json({ preview: d.preview }, 200, cors);
 }
 function musicReply(body, status, cache, key, cors, ctx) {
   const res = new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=15" } });
@@ -1093,6 +1108,7 @@ async function route(request, env, ctx) {
     // plays automatically). Last.fm's API needs a paid Pro account since Dec 2026. The reply keeps Last.fm's JSON shape
     // ({recenttracks:{track:[{name, artist:{"#text"}, image:[{"#text"}], "@attr":{nowplaying}}]}}) so the pages didn't change.
     if (request.method === "GET" && _url.pathname === "/music") return handleMusic(_url, env, cors, ctx);
+    if (request.method === "GET" && _url.pathname === "/music/preview") return handleMusicPreview(request, _url, origin, cors);
     if (request.method === "GET" && _url.pathname === "/music/top") return handleMusicTop(env, cors, ctx);
     if (_url.pathname === "/spotify/connect" || _url.pathname === "/spotify/callback") return handleSpotifyAuth(request, env, _url);
 

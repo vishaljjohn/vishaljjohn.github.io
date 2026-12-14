@@ -1983,7 +1983,7 @@
                             var meta = document.createElement('span'); meta.className = 'sp-meta';
                             var nm = document.createElement('span'); nm.className = 'sp-name'; nm.textContent = t.name;
                             var ar = document.createElement('span'); ar.className = 'sp-artist'; ar.textContent = artist;
-                            meta.appendChild(nm); meta.appendChild(ar); a.appendChild(meta); li.appendChild(a); li.appendChild(spPreview.button(t.name, artist, a.href, t.preview)); list.appendChild(li);
+                            meta.appendChild(nm); meta.appendChild(ar); a.appendChild(meta); li.appendChild(a); li.appendChild(spPreview.button(t.name, artist, a.href, t.preview, t.isrc)); list.appendChild(li);
                         });
                         spPreview.paint();
                     }).catch(function () {});

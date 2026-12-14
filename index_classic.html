@@ -586,7 +586,7 @@
             info.appendChild(a); info.appendChild(ar);
             const w = el('span', 'sp-when'); w.dataset.ts = t.played_at || '';
             li.appendChild(th); li.appendChild(info); li.appendChild(w);
-            li.appendChild(spPreview.button(t.name, artist, spUrl(t), https(t.preview)));
+            li.appendChild(spPreview.button(t.name, artist, spUrl(t), https(t.preview), t.isrc));
             return li;
         }
 
@@ -599,7 +599,7 @@
             swapImg(art, pic(t, [3, 2, 1, 0]));
             swapImg(bg, pic(t, [1, 0, 2, 3]));
             sampleTint(pic(t, [0, 1, 2, 3]));
-            const b = spPreview.button(t.name, artistOf(t), spUrl(t), https(t.preview));
+            const b = spPreview.button(t.name, artistOf(t), spUrl(t), https(t.preview), t.isrc);
             b.classList.add('sp-big');
             heroBtn.replaceChildren(b);
             const write = () => {
