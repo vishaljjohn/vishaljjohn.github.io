@@ -65,46 +65,141 @@
         .project-item img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; transition: transform 0.3s ease; }
         .project-item:hover img { transform: scale(1.05); }
         .project-caption { position: absolute; bottom: 8px; left: 8px; right: 8px; color: #fff; background-color: rgba(0,0,0,0.58); padding: 4px 8px; border-radius: 3px; font-size: 12px; font-weight: bold; line-height: 1.3; pointer-events: none; }
-        .spotify-section { width: 80%; margin: 40px auto 0; padding: 32px 40px; background: #fff; box-shadow: 0px 3px 10px rgba(0,0,0,0.1); border-radius: 4px; }
-        .spotify-section h2 { margin: 0 0 4px; font-size: 22px; }
-        .spotify-sub { color: #888; font-size: 14px; margin: 0 0 24px; }
-        .spotify-layout { display: flex; gap: 40px; align-items: flex-start; }
-        .spotify-widget { flex-shrink: 0; }
-        .sp-now { display: block; width: 280px; max-width: 100%; background: #121212; color: #fff; border-radius: 8px; overflow: hidden; text-decoration: none; }
-        .sp-now[hidden] { display: none; }
+        /* ---- What I'm Listening To ---- */
+        .spotify-section { width: 80%; margin: 40px auto 0; padding: 32px 40px; background: #fff; box-shadow: 0px 3px 10px rgba(0,0,0,0.1); border-radius: 4px;
+            --sp-green: #1DB954; --sp-green-text: #138a43; --sp-ink: #1d2025; --sp-muted: #737a84; --sp-line: #eceef1; --sp-hover: #f5f7f9; --sp-skel: #eceef1; --sp-skel-hi: #f8f9fa; --sp-ring: #d5e9dc; }
+        html.dark .spotify-section { --sp-green-text: #1ed760; --sp-ink: #f0f3f7; --sp-muted: #9aa4b2; --sp-line: #262c35; --sp-hover: #1d232b; --sp-skel: #1f252d; --sp-skel-hi: #2b323c; --sp-ring: #2c4a37; }
         .spotify-section[hidden] { display: none; }
-        .sp-now img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
-        .sp-now-text { display: block; padding: 12px 14px; font-size: 14px; }
-        .sp-now-label { display: block; color: #1DB954; font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
-        .sp-now-name, .sp-now-artist { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .sp-now-name { font-weight: bold; }
-        .sp-now-artist { color: #b3b3b3; font-size: 13px; margin-top: 2px; }
-        .sp-play { flex-shrink: 0; width: 32px; height: 32px; margin-left: auto; border: 0; border-radius: 50%; background: #1DB954; color: #fff; font-size: 11px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .sp-play:hover { background: #1aa34a; }
-        .sp-note { margin: 12px 0 0; font-size: 11px; color: #888; }
-        @media (max-width: 680px) { .sp-play { width: 40px; height: 40px; font-size: 13px; } }
-        .spotify-tracks { flex: 1; }
-        .spotify-tracks h3 { font-size: 15px; font-weight: bold; color: #333; margin: 0 0 16px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-        .track-list { list-style: none; padding: 0; margin: 0; }
-        .track-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
-        .track-item:last-child { border-bottom: none; }
-        .track-num { font-size: 12px; color: #bbb; width: 16px; text-align: center; flex-shrink: 0; }
-        .track-info { flex: 1; min-width: 0; }
-        .track-name { font-size: 14px; font-weight: bold; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .track-artist { font-size: 12px; color: #888; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .track-loading { color: #bbb; font-size: 13px; padding: 12px 0; list-style: none; }
-        .spotify-open { display: inline-flex; align-items: center; gap: 6px; margin-top: 16px; font-size: 13px; color: #1DB954; text-decoration: none; font-weight: bold; }
-        .spotify-open:hover { text-decoration: underline; }
+        .spotify-section h2 { margin: 0 0 4px; font-size: 22px; }
+        .spotify-sub { color: #888; font-size: 14px; margin: 0 0 24px; display: flex; align-items: center; gap: 8px; }
+        .sp-dot { width: 8px; height: 8px; border-radius: 50%; background: #b8bec6; flex-shrink: 0; transition: background-color .4s; }
+        .spotify-section.is-live .sp-dot { background: var(--sp-green); animation: sp-pulse 2s ease-out infinite; }
+        @keyframes sp-pulse { 0% { box-shadow: 0 0 0 0 rgba(29,185,84,.55); } 70%, 100% { box-shadow: 0 0 0 8px rgba(29,185,84,0); } }
+        .sp-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+        .sp-layout { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 36px; align-items: start; }
+
+        /* now-playing hero: dark card tinted with a colour sampled from the album art */
+        .sp-hero { position: relative; overflow: hidden; isolation: isolate; border-radius: 16px; color: #fff; background: #15181d; box-shadow: 0 22px 44px -22px rgba(10,14,20,.65), 0 2px 6px rgba(10,14,20,.12); }
+        .sp-tint { position: absolute; inset: 0; z-index: -3; background-color: #1c2b23; transition: background-color 1.2s ease; }
+        .sp-bg { position: absolute; inset: -60px; z-index: -2; }
+        .sp-bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(42px) saturate(1.6); opacity: 0; transition: opacity 1.2s ease; }
+        .sp-bg img.in { opacity: .6; }
+        .sp-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,.18) 45%, rgba(0,0,0,.62) 100%); pointer-events: none; }
+        .sp-hero-inner { padding: 20px; }
+        .sp-art-wrap { position: relative; }
+        .sp-art { position: relative; width: 100%; aspect-ratio: 1; border-radius: 10px; overflow: hidden; cursor: pointer; background: linear-gradient(135deg, rgba(255,255,255,.12), rgba(255,255,255,.03)); box-shadow: 0 16px 34px -10px rgba(0,0,0,.6); }
+        .sp-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .9s ease, transform .6s ease; }
+        .sp-art img.in { opacity: 1; }
+        .sp-art:hover img.in, .sp-hero.on .sp-art img.in { transform: scale(1.035); }
+        .sp-hero-btn { position: absolute; right: 12px; bottom: 12px; }
+        .sp-meta { margin-top: 18px; min-width: 0; transition: opacity .25s ease, transform .25s ease; }
+        .sp-meta.swap { opacity: 0; transform: translateY(4px); }
+        .sp-label { display: flex; align-items: center; gap: 8px; min-height: 14px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.78); }
+        .sp-hero:not(.live) .sp-label .sp-eq { display: none; }
+        .spotify-section a.sp-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font-size: 20px; font-weight: 700; line-height: 1.25; letter-spacing: -.2px; color: #fff; text-decoration: none; overflow-wrap: anywhere; }
+        .spotify-section a.sp-title:hover { text-decoration: underline; text-underline-offset: 3px; }
+        .sp-artist { margin-top: 4px; font-size: 14px; color: rgba(255,255,255,.74); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sp-prog { margin-top: 16px; }
+        .sp-hero:not(.live) .sp-prog { display: none; }
+        .sp-bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.22); overflow: hidden; }
+        .sp-fill { height: 100%; width: 0; border-radius: inherit; background: var(--sp-hi, #1ed760); transition: width 1s linear, background-color 1.2s ease; }
+        .sp-times { display: flex; justify-content: space-between; margin-top: 7px; font-size: 11px; color: rgba(255,255,255,.68); font-variant-numeric: tabular-nums; }
+        .sp-hero a:focus-visible, .sp-hero button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+
+        /* equalizer bars */
+        .sp-eq { display: inline-flex; align-items: flex-end; gap: 2px; width: 14px; height: 12px; flex-shrink: 0; }
+        .sp-eq i { flex: 1; height: 100%; border-radius: 1px; background: var(--sp-hi, #1ed760); transform-origin: bottom; animation: sp-eq .9s ease-in-out infinite; }
+        .sp-eq i:nth-child(1) { transform: scaleY(.5); animation-duration: .8s; }
+        .sp-eq i:nth-child(2) { transform: scaleY(.9); animation-duration: 1.1s; animation-delay: -.4s; }
+        .sp-eq i:nth-child(3) { transform: scaleY(.35); animation-duration: .7s; animation-delay: -.2s; }
+        .sp-eq i:nth-child(4) { transform: scaleY(.7); animation-duration: 1s; animation-delay: -.6s; }
+        @keyframes sp-eq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+
+        /* play / pause buttons (made by assets/sp-preview.js); the icon is drawn here so it can morph */
+        .spotify-section .sp-play { position: relative; z-index: 1; flex-shrink: 0; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: var(--sp-green); color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 6px 14px -6px rgba(29,185,84,.75); transition: transform .15s ease, background-color .2s ease; }
+        .spotify-section .sp-play:hover { transform: scale(1.08); background: #1ed760; }
+        .spotify-section .sp-play:active { transform: scale(.94); }
+        .spotify-section .sp-play::before, .spotify-section .sp-play::after { content: ""; position: absolute; top: 50%; width: 6px; height: 14px; margin-top: -7px; background: currentColor; transition: clip-path .25s ease; }
+        .spotify-section .sp-play::before { left: calc(50% - 4px); clip-path: polygon(0 0, 100% 25%, 100% 75%, 0 100%); }
+        .spotify-section .sp-play::after { left: calc(50% + 2px); clip-path: polygon(0 25%, 100% 50%, 100% 50%, 0 75%); }
+        .spotify-section .sp-play.on::before { left: calc(50% - 5px); clip-path: polygon(0 0, 66% 0, 66% 100%, 0 100%); }
+        .spotify-section .sp-play.on::after { left: calc(50% - 1px); clip-path: polygon(34% 0, 100% 0, 100% 100%, 34% 100%); }
+        .spotify-section .sp-play[data-url=""]:not(.on)::after { display: none; }
+        .spotify-section .sp-play[data-url=""]:not(.on)::before { content: "\2197"; left: 0; width: 100%; height: auto; margin-top: -.6em; background: none; clip-path: none; font: bold 16px/1.2 Arial, sans-serif; text-align: center; }
+        .spotify-section .sp-play i { display: none; }
+        .spotify-section .sp-play.on i { display: block; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none; background: conic-gradient(var(--sp-green) calc(var(--p, 0) * 1turn), rgba(29,185,84,.18) 0);
+            -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+        .spotify-section .sp-play.on i::before { content: none; }
+        .spotify-section .sp-play.sp-big { width: 54px; height: 54px; box-shadow: 0 10px 24px rgba(0,0,0,.45); }
+        .spotify-section .sp-play.sp-big::before, .spotify-section .sp-play.sp-big::after { width: 9px; height: 20px; margin-top: -10px; }
+        .spotify-section .sp-play.sp-big::before { left: calc(50% - 6px); }
+        .spotify-section .sp-play.sp-big::after { left: calc(50% + 3px); }
+        .spotify-section .sp-play.sp-big.on::before { left: calc(50% - 8px); }
+        .spotify-section .sp-play.sp-big.on::after { left: calc(50% - 1px); }
+        .sp-art-wrap:hover .sp-play.sp-big { transform: scale(1.08); }
+        /* list buttons are quieter: outlined until hovered or playing */
+        .spotify-section .sp-row .sp-play { background: transparent; color: var(--sp-green-text); box-shadow: inset 0 0 0 1.5px var(--sp-ring); }
+        .spotify-section .sp-row .sp-play:hover, .spotify-section .sp-row .sp-play.on, .spotify-section .sp-row:hover .sp-play { background: var(--sp-green); color: #fff; box-shadow: 0 6px 14px -6px rgba(29,185,84,.75); }
+
+        /* recently played */
+        .sp-list-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding-bottom: 10px; margin-bottom: 6px; border-bottom: 1px solid var(--sp-line); }
+        .spotify-section .sp-list-head h3 { margin: 0; font-size: 15px; font-weight: bold; color: var(--sp-ink); }
+        .sp-list { list-style: none; margin: 0; padding: 0; }
+        .sp-row { position: relative; display: flex; align-items: center; gap: 14px; margin: 0 -10px; padding: 8px 10px; border-radius: 10px; transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+        .sp-row:hover, .sp-row:focus-within { background: var(--sp-hover); transform: translateY(-2px); box-shadow: 0 8px 18px -12px rgba(18,24,33,.45); }
+        .sp-thumb { position: relative; flex: 0 0 48px; height: 48px; border-radius: 6px; overflow: hidden; background: var(--sp-skel); box-shadow: 0 2px 6px rgba(18,24,33,.12); }
+        .sp-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+        .sp-thumb-eq { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(0,0,0,.5); }
+        .sp-thumb-eq .sp-eq { width: 16px; height: 14px; }
+        .sp-thumb-eq .sp-eq i { background: #1ed760; }
+        .sp-row.on .sp-thumb-eq { display: flex; }
+        .sp-info { flex: 1; min-width: 0; }
+        .spotify-section a.sp-t { display: block; font-size: 14px; font-weight: 700; color: var(--sp-ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none; }
+        .spotify-section a.sp-t::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+        .spotify-section a.sp-t:focus-visible::after { outline: 3px solid var(--accent, #0a6db0); outline-offset: 0; }
+        html.dark .spotify-section a.sp-t:focus-visible::after { outline-color: #6cb6ff; }
+        .spotify-section .sp-row.on a.sp-t { color: var(--sp-green-text); }
+        .sp-a { margin-top: 2px; font-size: 12.5px; color: var(--sp-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sp-when { flex-shrink: 0; font-size: 12px; color: var(--sp-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+        .sp-when-sm { display: none; }
+        .spotify-section .sp-note { margin: 14px 0 0; font-size: 11px; color: var(--sp-muted); }
+
+        /* loading skeleton (same sizes as the real thing, so nothing jumps) */
+        .sp-shim { background: linear-gradient(90deg, var(--sp-skel) 0%, var(--sp-skel-hi) 50%, var(--sp-skel) 100%); background-size: 200% 100%; animation: sp-shim 1.4s linear infinite; border-radius: 4px; }
+        .sp-hero .sp-shim, .sp-loading .sp-art { background: linear-gradient(90deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.15) 50%, rgba(255,255,255,.07) 100%); background-size: 200% 100%; animation: sp-shim 1.4s linear infinite; }
+        @keyframes sp-shim { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+        .sp-skel-line { display: block; height: 12px; }
+        .sp-row.sp-skel .sp-thumb { box-shadow: none; }
+        .sp-loading .sp-hero-label-txt:empty { display: inline-block; width: 90px; height: 10px; }
+        .sp-loading .sp-title:empty { height: 22px; width: 75%; -webkit-line-clamp: unset; }
+        .sp-loading .sp-artist:empty { height: 14px; width: 45%; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .spotify-section *, .spotify-section *::before, .spotify-section *::after, .spotify-section.is-live .sp-dot { animation: none !important; transition: none !important; }
+        }
         @media screen and (max-width: 768px) {
 
             .spotify-section { width: 95%; padding: 24px; }
             .projects-gallery { width: 95%; }
-            .spotify-layout { flex-direction: column; }
-            .spotify-widget { width: 100%; display: flex; justify-content: center; }
-            .spotify-layout { align-items: stretch; gap: 28px; }
-            .spotify-tracks { width: 100%; min-width: 0; }
-            .spotify-widget img { width: 100%; height: auto; }
-            .spotify-open { padding: 10px 0; }
+            .sp-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+            .sp-hero-inner { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 22px; align-items: center; }
+            .sp-meta { margin-top: 0; }
+            .spotify-section .sp-play { width: 44px; height: 44px; }
+        }
+        @media screen and (max-width: 560px) {
+            .sp-when { display: none; }
+            .sp-when-sm { display: inline; }
+            .sp-row { gap: 12px; }
+        }
+        @media screen and (max-width: 480px) {
+            .spotify-section { padding: 22px 16px; }
+            .spotify-section h2 { font-size: 20px; }
+            .spotify-sub { margin-bottom: 18px; }
+            .sp-hero-inner { display: block; padding: 16px; }
+            .sp-meta { margin-top: 16px; }
+            .spotify-section a.sp-title { font-size: 18px; }
+            .spotify-section .sp-play.sp-big { width: 56px; height: 56px; }
+            .sp-row { margin: 0 -8px; padding: 8px; }
         }
         @media screen and (max-width: 480px) {
             .projects-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -232,23 +327,45 @@
         </div>
     </div>
 
-    <div class="spotify-section">
-        <h2><i class="fab fa-spotify" style="color:#1DB954;"></i> What I'm Listening To</h2>
-        <p class="spotify-sub">My recent Spotify activity via ListenBrainz</p>
-        <div class="spotify-layout">
-            <div class="spotify-widget"><a class="sp-now" id="spNow" href="https://listenbrainz.org/user/vishaljjohn/" target="_blank" rel="noopener" hidden></a></div>
-            <div class="spotify-tracks">
-                <h3>Recently Played</h3>
-                <ul class="track-list" id="track-list">
-                    <li class="track-loading">Loading tracks...</li>
+    <section class="spotify-section sp-loading" aria-labelledby="spHeading">
+        <h2 id="spHeading"><i class="fab fa-spotify" style="color:#1DB954;" aria-hidden="true"></i> What I'm Listening To</h2>
+        <p class="spotify-sub"><span class="sp-dot" aria-hidden="true"></span>My Spotify, live</p>
+        <div class="sp-layout" aria-busy="true">
+            <div class="sp-hero" id="spHero">
+                <div class="sp-tint" id="spTint"></div>
+                <div class="sp-bg" id="spBg" aria-hidden="true"></div>
+                <div class="sp-hero-inner">
+                    <div class="sp-art-wrap">
+                        <div class="sp-art" id="spArt"></div>
+                        <div class="sp-hero-btn" id="spHeroBtn"></div>
+                    </div>
+                    <div class="sp-meta" id="spMeta">
+                        <div class="sp-label"><span class="sp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sp-hero-label-txt sp-shim" id="spLabel"></span></div>
+                        <a class="sp-title sp-shim" id="spTitle" target="_blank" rel="noopener"></a>
+                        <div class="sp-artist sp-shim" id="spArtist"></div>
+                        <div class="sp-prog">
+                            <div class="sp-bar" aria-hidden="true"><div class="sp-fill" id="spFill"></div></div>
+                            <div class="sp-times"><span id="spElapsed">0:00</span><span class="sp-sr"> of </span><span id="spDur">0:00</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sp-tracks">
+                <div class="sp-list-head"><h3>Recently played</h3></div>
+                <ul class="sp-list" id="spList">
+                    <li class="sp-row sp-skel" aria-hidden="true"><span class="sp-thumb sp-shim"></span><span class="sp-info"><span class="sp-skel-line sp-shim" style="width:55%"></span><span class="sp-skel-line sp-shim" style="width:35%;margin-top:8px"></span></span></li>
+                    <li class="sp-row sp-skel" aria-hidden="true"><span class="sp-thumb sp-shim"></span><span class="sp-info"><span class="sp-skel-line sp-shim" style="width:42%"></span><span class="sp-skel-line sp-shim" style="width:28%;margin-top:8px"></span></span></li>
+                    <li class="sp-row sp-skel" aria-hidden="true"><span class="sp-thumb sp-shim"></span><span class="sp-info"><span class="sp-skel-line sp-shim" style="width:62%"></span><span class="sp-skel-line sp-shim" style="width:30%;margin-top:8px"></span></span></li>
+                    <li class="sp-row sp-skel" aria-hidden="true"><span class="sp-thumb sp-shim"></span><span class="sp-info"><span class="sp-skel-line sp-shim" style="width:48%"></span><span class="sp-skel-line sp-shim" style="width:38%;margin-top:8px"></span></span></li>
+                    <li class="sp-row sp-skel" aria-hidden="true"><span class="sp-thumb sp-shim"></span><span class="sp-info"><span class="sp-skel-line sp-shim" style="width:58%"></span><span class="sp-skel-line sp-shim" style="width:26%;margin-top:8px"></span></span></li>
+                    <li class="sp-row sp-skel" aria-hidden="true"><span class="sp-thumb sp-shim"></span><span class="sp-info"><span class="sp-skel-line sp-shim" style="width:45%"></span><span class="sp-skel-line sp-shim" style="width:33%;margin-top:8px"></span></span></li>
+                    <li class="sp-row sp-skel" aria-hidden="true"><span class="sp-thumb sp-shim"></span><span class="sp-info"><span class="sp-skel-line sp-shim" style="width:52%"></span><span class="sp-skel-line sp-shim" style="width:30%;margin-top:8px"></span></span></li>
                 </ul>
                 <p class="sp-note">30-second samples from Deezer and Apple Music</p>
-                <a class="spotify-open" href="https://listenbrainz.org/user/vishaljjohn/" target="_blank" rel="noopener">
-                    <i class="fas fa-headphones" aria-hidden="true"></i> ListenBrainz Profile
-                </a>
             </div>
         </div>
-    </div>
+        <div class="sp-sr" aria-live="polite" id="spLive"></div>
+    </section>
 
     <!-- site:footer -->
 <footer>
@@ -263,55 +380,197 @@
 
     <script src="assets/sp-preview.js"></script>
     <script>
+    // "What I'm Listening To": the chat Worker's /music (Spotify, ListenBrainz as backup) in Last.fm's JSON shape
+    (function () {
+        const sec = document.querySelector('.spotify-section');
+        if (!sec || !window.spPreview) return;
+        const $ = id => document.getElementById(id);
+        const hero = $('spHero'), art = $('spArt'), bg = $('spBg'), tint = $('spTint'), meta = $('spMeta'), label = $('spLabel'),
+            titleA = $('spTitle'), artistEl = $('spArtist'), fill = $('spFill'), elapsedEl = $('spElapsed'), durEl = $('spDur'),
+            heroBtn = $('spHeroBtn'), list = $('spList'), live = $('spLive');
+        const https = u => (typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u)) ? u : '';
+        const artistOf = t => String(t.artist?.['#text'] || '');
+        const keyOf = t => t.name + '|' + artistOf(t);
+        const pic = (t, order) => { for (const i of order) { const u = https(t.image?.[i]?.['#text']); if (u && !/2a96cbd8b46e442fc41c2b86b821562f/.test(u)) return u; } return ''; };
+        const spUrl = t => https(t.url) || 'https://open.spotify.com/search/' + encodeURIComponent((t.name + ' ' + artistOf(t)).trim());
+        const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+        const eq = () => { const s = el('span', 'sp-eq'); s.setAttribute('aria-hidden', 'true'); for (let i = 0; i < 4; i++) s.appendChild(el('i')); return s; };
+        const fmt = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+        function ago(ts) {
+            const t = Date.parse(ts || ''); if (!t) return '';
+            const s = (Date.now() - t) / 1000, d = new Date(t), now = new Date();
+            if (s < 60) return 'just now';
+            if (s < 3600) return Math.floor(s / 60) + ' min ago';
+            if (s < 6 * 3600 || d.toDateString() === now.toDateString()) return Math.floor(s / 3600) + ' hr ago';
+            const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+            const days = Math.round((day(now) - day(d)) / 864e5);
+            if (days <= 1) return 'yesterday';
+            if (days < 7) return days + ' days ago';
+            return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        }
 
-        // recent tracks (ListenBrainz, served by the chat Worker in Last.fm's JSON shape)
-        const list = document.getElementById('track-list');
-        const spNow = document.getElementById('spNow');
-        // escape track/artist names so titles with < or & can't break the list
-        const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-        let loaded = false, shown = '';
-        const spUrl = t => /^https:\/\//.test(t.url || '') ? t.url : 'https://open.spotify.com/search/' + encodeURIComponent((t.name + ' ' + (t.artist?.['#text'] || '')).trim());
-        function loadTracks() {
+        // cross-fade: the new picture fades in on top, then the old one is removed
+        function swapImg(box, src) {
+            const old = Array.from(box.querySelectorAll('img'));
+            const drop = () => setTimeout(() => old.forEach(o => o.remove()), 1300);
+            if (!src) { old.forEach(o => o.classList.remove('in')); drop(); return; }
+            const im = new Image(); im.alt = ''; im.decoding = 'async';
+            im.onload = () => requestAnimationFrame(() => { im.classList.add('in'); drop(); });
+            im.onerror = () => { im.remove(); old.forEach(o => o.classList.remove('in')); drop(); };
+            im.src = src; box.appendChild(im);
+        }
+
+        // tint the card with the album's average colour (needs CORS on the image; falls back to a deep green)
+        let tintToken = 0;
+        function setTint(rgb) {
+            let bgc = '#1c2b23', hi = '#1ed760';
+            if (rgb) {
+                const [r, g, b] = rgb.map(v => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn;
+                const s = dd ? dd / (1 - Math.abs(2 * l - 1)) : 0;
+                let h = 0;
+                if (dd) h = mx === r ? ((g - b) / dd) % 6 : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+                h = Math.round(h * 60 + 360) % 360;
+                bgc = `hsl(${h}, ${Math.round(Math.min(s, .6) * 100)}%, 22%)`;
+                if (s > .14) hi = `hsl(${h}, ${Math.round(Math.max(s, .55) * 100)}%, 66%)`;
+            }
+            tint.style.backgroundColor = bgc;
+            hero.style.setProperty('--sp-hi', hi);
+        }
+        function sampleTint(src) {
+            const my = ++tintToken;
+            if (!src) { setTint(null); return; }
+            const im = new Image();
+            im.crossOrigin = 'anonymous';
+            im.onload = () => {
+                if (my !== tintToken) return;
+                try {
+                    const c = document.createElement('canvas'); c.width = c.height = 16;
+                    const x = c.getContext('2d'); x.drawImage(im, 0, 0, 16, 16);
+                    const d = x.getImageData(0, 0, 16, 16).data; let R = 0, G = 0, B = 0, W = 0;
+                    for (let i = 0; i < d.length; i += 4) {
+                        const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+                        const w = .15 + (mx - mn) / 255;   // colourful pixels count more than greys
+                        R += d[i] * w; G += d[i + 1] * w; B += d[i + 2] * w; W += w;
+                    }
+                    setTint([R / W, G / W, B / W]);
+                } catch (e) { setTint(null); }
+            };
+            im.onerror = () => { if (my === tintToken) setTint(null); };
+            im.src = src;
+        }
+
+        // song progress, counted forward locally between polls
+        let np = null, lastPct = 0;
+        function tick() {
+            if (!np || !np.dur) return;
+            const e = Math.min(np.dur, Math.max(0, np.base + Date.now() - np.at)), pct = e / np.dur * 100;
+            if (pct < lastPct - 1) { fill.style.transition = 'none'; void fill.offsetWidth; }
+            fill.style.width = pct.toFixed(2) + '%';
+            if (pct < lastPct - 1) requestAnimationFrame(() => { fill.style.transition = ''; });
+            lastPct = pct;
+            elapsedEl.textContent = fmt(e); durEl.textContent = fmt(np.dur);
+        }
+        function relTimes() {
+            sec.querySelectorAll('[data-ts]').forEach(n => { const a = ago(n.dataset.ts); n.textContent = n.classList.contains('sp-when-sm') ? (a ? ' · ' + a : '') : a; });
+            if (heroTrack && !np) label.textContent = 'Last played' + (ago(heroTrack.played_at) ? ' · ' + ago(heroTrack.played_at) : '');
+        }
+
+        function row(t) {
+            const li = el('li', 'sp-row'), artist = artistOf(t);
+            li.dataset.key = keyOf(t);
+            const th = el('span', 'sp-thumb'), u = pic(t, [1, 0, 2, 3]);
+            if (u) { const im = new Image(); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.onerror = () => im.remove(); im.src = u; th.appendChild(im); }
+            const te = el('span', 'sp-thumb-eq'); te.appendChild(eq()); th.appendChild(te);
+            const info = el('span', 'sp-info'), a = el('a', 'sp-t', t.name);
+            a.href = spUrl(t); a.target = '_blank'; a.rel = 'noopener';
+            a.setAttribute('aria-label', t.name + ' by ' + artist + ', open on Spotify');
+            const ar = el('div', 'sp-a', artist), sm = el('span', 'sp-when-sm');
+            sm.dataset.ts = t.played_at || ''; ar.appendChild(sm);
+            info.appendChild(a); info.appendChild(ar);
+            const w = el('span', 'sp-when'); w.dataset.ts = t.played_at || '';
+            li.appendChild(th); li.appendChild(info); li.appendChild(w);
+            li.appendChild(spPreview.button(t.name, artist, spUrl(t), https(t.preview)));
+            return li;
+        }
+
+        let heroTrack = null, heroKey = '', shown = '', loaded = false;
+        function renderHero(t, isLive) {
+            const k = keyOf(t), changed = k !== heroKey, first = !heroKey;
+            heroTrack = t;
+            if (!changed) return;
+            heroKey = k;
+            swapImg(art, pic(t, [3, 2, 1, 0]));
+            swapImg(bg, pic(t, [1, 0, 2, 3]));
+            sampleTint(pic(t, [0, 1, 2, 3]));
+            const b = spPreview.button(t.name, artistOf(t), spUrl(t), https(t.preview));
+            b.classList.add('sp-big');
+            heroBtn.replaceChildren(b);
+            const write = () => {
+                titleA.textContent = t.name; titleA.href = spUrl(t);
+                titleA.setAttribute('aria-label', t.name + ', open on Spotify');
+                artistEl.textContent = artistOf(t);
+                label.textContent = isLive ? 'Now playing' : 'Last played';
+                relTimes(); meta.classList.remove('swap');
+            };
+            if (first) write(); else { meta.classList.add('swap'); setTimeout(write, 250); live.textContent = (isLive ? 'Now playing: ' : 'Last played: ') + t.name + ' by ' + artistOf(t); }
+        }
+
+        function render(data) {
+            const raw = data.recenttracks?.track;
+            const tracks = (Array.isArray(raw) ? raw : (raw ? [raw] : [])).filter(t => t && t.name).slice(0, 8);
+            if (!tracks.length) throw new Error('no tracks');
+            const t0 = tracks[0], isLive = t0['@attr']?.nowplaying === 'true';
+            np = null;
+            if (isLive && +t0.duration_ms > 0) {
+                const at = +t0.at, now = Date.now();
+                np = { dur: +t0.duration_ms, base: +t0.progress_ms || 0, at: at && Math.abs(now - at) < 6e5 ? at : now };
+            }
+            hero.classList.toggle('live', !!np);
+            sec.classList.toggle('is-live', isLive);
+            const sig = tracks.map(t => keyOf(t) + (t['@attr']?.nowplaying || '')).join('\n');
+            if (sig !== shown) {
+                shown = sig;
+                renderHero(t0, isLive);
+                if (heroKey === keyOf(t0)) label.textContent = isLive ? 'Now playing' : 'Last played';
+                list.replaceChildren(...tracks.slice(1).map(row));
+                spPreview.paint();
+            } else {
+                // same songs: only refresh times, so the list (and any sample) is left alone
+                heroTrack = t0;
+                tracks.slice(1).forEach((t, i) => { const li = list.children[i]; if (li) li.querySelectorAll('[data-ts]').forEach(n => { n.dataset.ts = t.played_at || ''; }); });
+            }
+            if (!loaded) { loaded = true; sec.classList.remove('sp-loading'); sec.querySelectorAll('.sp-shim').forEach(n => n.classList.remove('sp-shim')); sec.querySelector('.sp-layout').removeAttribute('aria-busy'); }
+            relTimes(); tick();
+        }
+
+        function load() {
             fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=8', { cache: 'no-store' })   // see handleMusic in cloudflare-worker.js
                 .then(r => { if (!r.ok) throw new Error('music ' + r.status); return r.json(); })
-                .then(data => {
-                    const raw = data.recenttracks?.track;
-                    const tracks = Array.isArray(raw) ? raw : (raw ? [raw] : []);
-                    if (!tracks.length) throw new Error('no tracks');
-                    loaded = true;
-                    const sig = tracks.slice(0, 8).map(t => t.name + '|' + (t.artist?.['#text'] || '') + (t['@attr']?.nowplaying || '')).join('\n');
-                    if (sig === shown) return;   // same songs: leave the list (and any sample) alone
-                    shown = sig;
-                    list.innerHTML = tracks.slice(0, 8).map((t, i) => {
-                        const isNow = t['@attr']?.nowplaying === 'true';
-                        return `<li class="track-item">
-                            <span class="track-num" style="${isNow ? 'color:#1DB954;font-size:10px;' : ''}">${isNow ? '▶' : i + 1}</span>
-                            <div class="track-info">
-                                <div class="track-name">${esc(t.name)}</div>
-                                <div class="track-artist">${esc(t.artist?.['#text'])}</div>
-                            </div>
-                        </li>`;
-                    }).join('');
-                    Array.from(list.children).forEach((li, i) => li.appendChild(spPreview.button(tracks[i].name, tracks[i].artist?.['#text'] || '', spUrl(tracks[i]), tracks[i].preview)));
-                    spPreview.paint();
-                    // big card for the latest track (skips Last.fm's blank star image)
-                    const t0 = tracks[0], artist = t0.artist?.['#text'] || '';
-                    const art = (t0.image?.[3]?.['#text'] || t0.image?.[2]?.['#text'] || '');
-                    spNow.href = spUrl(t0);
-                    spNow.innerHTML = (art && !/2a96cbd8b46e442fc41c2b86b821562f/.test(art) ? `<img src="${esc(art)}" alt="" onerror="this.remove()">` : '')
-                        + `<span class="sp-now-text"><span class="sp-now-label">${t0['@attr']?.nowplaying === 'true' ? 'Now playing' : 'Last played'}</span>`
-                        + `<span class="sp-now-name">${esc(t0.name)}</span><span class="sp-now-artist">${esc(artist)}</span></span>`;
-                    spNow.hidden = false;
-                })
-                .catch(() => {
-                    // no data (nothing scrobbled yet, or ListenBrainz is down): hide the whole section instead of an error
-                    if (!loaded) { const sec = document.querySelector('.spotify-section'); if (sec) sec.hidden = true; }
-                });
+                .then(render)
+                .catch(() => { if (!loaded) sec.hidden = true; });   // nothing to show: hide the section rather than show an error
         }
-        loadTracks();
-        // keep it current while the page is open
-        setInterval(() => { if (!document.hidden) loadTracks(); }, 20000);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) loadTracks(); });   // fresh list when you come back to the tab
+
+        // which sample is playing: pause icons come from sp-preview.js; rows get an equalizer, buttons a progress ring
+        let raf = 0;
+        spPreview.on(playing => {
+            list.querySelectorAll('.sp-row').forEach(li => li.classList.toggle('on', !!playing && li.dataset.key === playing));
+            hero.classList.toggle('on', !!playing && playing === heroKey);
+            cancelAnimationFrame(raf);
+            const step = () => {
+                const a = spPreview.audio(), p = a && a.duration ? a.currentTime / a.duration : 0;
+                sec.querySelectorAll('.sp-play').forEach(b => b.style.setProperty('--p', b.classList.contains('on') ? p.toFixed(3) : 0));
+                if (playing) raf = requestAnimationFrame(step);
+            };
+            step();
+        });
+        art.addEventListener('click', () => { const b = heroBtn.querySelector('.sp-play'); if (b) b.click(); });
+
+        load();
+        let n = 0;
+        setInterval(() => { tick(); if (++n % 30 === 0) relTimes(); }, 1000);
+        setInterval(() => { if (!document.hidden) load(); }, 15000);
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+    })();
     </script>
     <script src="assets/site.js"></script>
     <script src="assets/chat-widget.js" defer></script>
