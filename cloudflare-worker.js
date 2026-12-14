@@ -895,28 +895,67 @@ async function spotifyTracks(env, limit) {
 }
 // Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
 async function handleMusicTop(env, cors, ctx) {
-  const cache = caches.default, key = new Request("https://music.cache/top/v1");
+  const cache = caches.default, key = new Request("https://music.cache/top/v2");
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
   const access = await spAccess(env).catch(() => null);
   let body = { error: "not available" }, status = 404, ttl = 300;
   if (access) {
     const get = spGetter(access), ranges = { short: "short_term", medium: "medium_term", long: "long_term" };
-    const res = await Promise.all(Object.values(ranges).flatMap(r => [get("top/tracks?limit=10&time_range=" + r), get("top/artists?limit=10&time_range=" + r)]));
+    // 50 of each (only 10 are sent) so the stats below have enough to work with
+    const [res, recent] = await Promise.all([
+      Promise.all(Object.values(ranges).flatMap(r => [get("top/tracks?limit=50&time_range=" + r), get("top/artists?limit=50&time_range=" + r)])),
+      get("player/recently-played?limit=50")]);
     if (res.every(Boolean)) {
       body = { tracks: {}, artists: {}, updated: new Date().toISOString() }; status = 200; ttl = 6 * 3600;
       Object.keys(ranges).forEach((k, i) => {
-        body.tracks[k] = (res[2 * i].items || []).map(it => spTrack(it, null, false));
-        body.artists[k] = (res[2 * i + 1].items || []).map(a => {
+        body.tracks[k] = (res[2 * i].items || []).slice(0, 10).map(it => spTrack(it, null, false));
+        body.artists[k] = (res[2 * i + 1].items || []).slice(0, 10).map(a => {
           const im = a.images || [], link = a.external_urls && a.external_urls.spotify;
           return { name: a.name || "", image: ((im[1] || im[0]) || {}).url || "", url: link && /^https:\/\/open\.spotify\.com\//.test(link) ? link : undefined };
         });
       });
+      try { body.stats = spStats(res, recent); } catch (e) { /* stats are a bonus; the lists still go out */ }
     }
   }
   const out = new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=" + ttl } });
   ctx.waitUntil(cache.put(key, out.clone()));
   return new Response(out.body, { status: out.status, headers: { ...Object.fromEntries(out.headers), ...cors } });
+}
+
+// Fun listening stats from the top lists (50 each) and the last 50 plays. Every field is optional: Spotify leaves some
+// details (genres, popularity) out for some apps, and a missing one just isn't shown.
+function spStats(res, recent) {
+  const [tS, aS, tM, aM, tL, aL] = res.map(r => (r && r.items) || []);
+  const st = {};
+  const pct = (n, d) => d ? Math.round(100 * n / d) : 0;
+  const dec = {};
+  for (const t of tL) { const y = parseInt(((t.album && t.album.release_date) || "").slice(0, 4), 10); if (y > 1900) { const d = Math.floor(y / 10) * 10; dec[d] = (dec[d] || 0) + 1; } }
+  const decs = Object.entries(dec).sort((x, y) => x[0] - y[0]);
+  if (decs.length) { st.decades = decs.map(([d, n]) => ({ decade: d + "s", share: pct(n, tL.length) })); st.favorite_decade = decs.slice().sort((x, y) => y[1] - x[1])[0][0] + "s"; }
+  const g = {};
+  [...aM, ...aL].forEach((a, i, all) => (a.genres || []).forEach(x => { g[x] = (g[x] || 0) + (1 + (all.length - i) / all.length); }));
+  const gs = Object.entries(g).sort((x, y) => y[1] - x[1]).slice(0, 5), gTot = gs.reduce((n, x) => n + x[1], 0);
+  if (gs.length) st.genres = gs.map(([name, w]) => ({ name, share: pct(w, gTot) }));
+  const pops = tM.map(t => t.popularity).filter(n => typeof n === "number");
+  if (pops.length >= 5) st.mainstream = Math.round(pops.reduce((a, b) => a + b, 0) / pops.length);
+  const longIds = new Set(aL.map(a => a.id)), month = aS.slice(0, 10);
+  if (month.length && aL.length) {
+    st.loyalty = pct(month.filter(a => longIds.has(a.id)).length, month.length);
+    st.new_finds = month.filter(a => !longIds.has(a.id)).slice(0, 3).map(a => a.name);
+  }
+  const durs = tM.map(t => t.duration_ms).filter(n => n > 0);
+  if (durs.length) st.avg_song_ms = Math.round(durs.reduce((a, b) => a + b, 0) / durs.length);
+  if (tM.some(t => typeof t.explicit === "boolean")) st.explicit = pct(tM.filter(t => t.explicit).length, tM.length);
+  const items = ((recent && recent.items) || []).filter(it => it.played_at);
+  if (items.length >= 10) {
+    const hours = new Array(24).fill(0);
+    for (const it of items) hours[parseInt(new Date(it.played_at).toLocaleString("en-US", { timeZone: SP_TZ, hour: "numeric", hour12: false }), 10) % 24]++;
+    st.clock = hours; st.peak_hour = hours.indexOf(Math.max(...hours));
+    st.recent_artists = new Set(items.map(it => it.track && it.track.artists && it.track.artists[0] && it.track.artists[0].id).filter(Boolean)).size;
+    st.recent_plays = items.length;
+  }
+  return st;
 }
 
 const LB_USER = "vishaljjohn";   // ListenBrainz username
