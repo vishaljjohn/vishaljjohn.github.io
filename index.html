@@ -6,6 +6,7 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <script>/* Content-Security-Policy, skipped on Google Translate's copy (it adds its own scripts) */(function(){if(/\.translate\.goog$/.test(location.hostname))return;var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18 https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/ 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://vishal-chat.vishaljjohn.workers.dev https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/ https://storage.googleapis.com/mediapipe-models/ https://itunes.apple.com; frame-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://vishal-chat.vishaljjohn.workers.dev";document.head.appendChild(m);})();</script>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <link rel="stylesheet" href="assets/music-recs.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Vishal John | Medical Student, Aspiring Coffee Shop Owner & Balloon Animal Artist</title>
     <meta name="description" content="Vishal John is a third-year medical student at the University of Louisville. Say hi on a video-call homepage and explore his research, writing and volunteering.">
@@ -528,6 +529,78 @@
         .sp-open { display: flex; align-items: center; justify-content: center; gap: 7px; margin-top: 8px; background: #1DB954; color: #fff; text-decoration: none; font-size: 13px; font-weight: 700; padding: 9px; border-radius: 9px; }
         .sp-open:hover { background: #1aa34a; }
         @media (max-width: 680px) { .sp-panel { left: 14px; top: 96px; } }
+        /* My Spotify panel extras: now playing, today, My top, recommend a song (assets/music-recs.css) */
+        .sp-panel { --sp-green: #1DB954; --sp-green-text: #1ed760; --sp-ink: #fff; --sp-muted: var(--muted); --sp-line: rgba(255,255,255,.12); --sp-hover: rgba(255,255,255,.06); --sp-skel: rgba(255,255,255,.1); --sp-ring: rgba(29,185,84,.45); --sp-field: #0d0f12; --sp-pop: #1b1e23; --sp-err: #ff8a8a; --sp-focus: #fff;
+            max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+        .sp-head { justify-content: space-between; padding: 2px 2px 8px 6px; }
+        .sp-head > span { display: flex; align-items: center; gap: 7px; }
+        .sp-panel .sp-rec-btn { min-height: 32px; padding: 0 11px 0 8px; font-size: 12px; gap: 5px; }
+        .sp-panel .sp-rec-btn svg { width: 14px; height: 14px; }
+        .sp-panel.rec-open .sp-body { display: none; }
+        .sp-panel .sp-rec-wrap.open { margin-bottom: 2px; }
+        .sp-now { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px; margin-bottom: 6px; border-radius: 10px; background: linear-gradient(135deg, rgba(29,185,84,.16), rgba(255,255,255,.03)); }
+        .sp-now[hidden] { display: none; }
+        .sp-now { grid-template-columns: 64px minmax(0, 1fr) auto; transition: box-shadow .6s ease; }
+        .sp-now.live { box-shadow: 0 0 0 1px rgba(29,185,84,.35), 0 10px 28px -10px rgba(29,185,84,.55); }
+        .sp-now-artbox { position: relative; width: 64px; height: 52px; }
+        .sp-now-art { position: relative; z-index: 1; display: block; width: 52px; }
+        .sp-vinyl { position: absolute; left: 14px; top: 3px; width: 46px; height: 46px; border-radius: 50%; transform: translateX(-10px); transition: transform .7s cubic-bezier(.2,.8,.2,1);
+            background: radial-gradient(circle, #ddd 0 4%, #1DB954 5% 26%, #0b0b0b 27% 29%, transparent 30%), conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,.16) 30deg, transparent 70deg, transparent 180deg, rgba(255,255,255,.1) 215deg, transparent 250deg), repeating-radial-gradient(circle, #141414 0 1px, #222 1px 2.4px);
+            animation: spvinyl 3.6s linear infinite paused; }
+        .sp-now.live .sp-vinyl { transform: none; animation-play-state: running; }
+        @keyframes spvinyl { from { rotate: 0deg; } to { rotate: 360deg; } }
+        .sp-top-stats { margin: 4px 6px 8px; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+        .sp-top-stats[hidden] { display: none; }
+        .sp-top-stats b { color: #fff; }
+        .sp-now-art img, .sp-now-art .sp-noart { width: 52px; height: 52px; border-radius: 7px; object-fit: cover; display: flex; box-shadow: 0 6px 14px rgba(0,0,0,.4); }
+        .sp-now-meta { min-width: 0; }
+        .sp-now-label { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #1ed760; }
+        .sp-now:not(.live) .sp-now-label { color: var(--muted); }
+        .sp-now:not(.live) .sp-eq, .sp-now:not(.live) .sp-prog { display: none; }
+        .sp-now-title { display: block; margin-top: 2px; font-size: 14px; font-weight: 700; color: #fff; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sp-now-title:hover { text-decoration: underline; }
+        .sp-now-artist { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sp-prog { grid-column: 1 / -1; margin-top: 4px; }
+        .sp-bar { height: 3px; border-radius: 2px; background: rgba(255,255,255,.16); overflow: hidden; }
+        .sp-fill { height: 100%; width: 0; background: #1ed760; border-radius: inherit; transition: width 1s linear; }
+        .sp-times { display: flex; justify-content: space-between; margin-top: 4px; font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+        .sp-eq { display: inline-flex; align-items: flex-end; gap: 2px; width: 10px; height: 9px; }
+        .sp-eq i { flex: 1; height: 100%; background: currentColor; transform-origin: bottom; animation: speq .9s ease-in-out infinite; }
+        .sp-eq i:nth-child(2) { animation-duration: 1.1s; animation-delay: -.4s; }
+        .sp-eq i:nth-child(3) { animation-duration: .7s; animation-delay: -.2s; }
+        @keyframes speq { 0%, 100% { transform: scaleY(.3); } 50% { transform: scaleY(1); } }
+        .sp-stats { margin: 0 6px 6px; font-size: 11px; color: var(--muted); }
+        .sp-stats[hidden] { display: none; }
+        .sp-when { color: var(--muted); }
+        .sp-ranges { display: flex; gap: 2px; padding: 3px; margin: 2px 0 6px; border-radius: 999px; background: rgba(255,255,255,.06); }
+        .sp-rtab { flex: 1; min-height: 30px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+        .sp-rtab:hover { color: #fff; }
+        .sp-rtab[aria-selected="true"] { background: #1DB954; color: #fff; }
+        .sp-rtab[disabled] { opacity: .4; cursor: default; }
+        .sp-ranges { background: transparent; border: 1px solid var(--stroke); }
+        .sp-top-toggle { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin-top: 6px; padding: 0 10px; border: 1px solid var(--stroke); border-radius: 10px; background: rgba(255,255,255,.04); color: #fff; font: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+        .sp-top-toggle:hover { background: rgba(255,255,255,.08); }
+        .sp-top-toggle i { font-size: 10px; color: #1ed760; transition: transform .25s ease; }
+        .sp-top-toggle[aria-expanded="true"] i { transform: rotate(180deg); }
+        .sp-top-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility 0s linear .3s; }
+        .sp-top-body.open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s ease; }
+        .sp-top-clip { min-height: 0; overflow: hidden; }
+        .sp-top-body.open .sp-top-clip { padding-top: 8px; }
+        .sp-top-load { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; padding: 4px 2px 8px; }
+        .sp-top-load span { aspect-ratio: 1; border-radius: 50%; background: linear-gradient(90deg, rgba(255,255,255,.07), rgba(255,255,255,.16), rgba(255,255,255,.07)); background-size: 200% 100%; animation: sptopshim 1.3s linear infinite; }
+        @keyframes sptopshim { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+        .sp-top-load[hidden], .sp-top-na[hidden], #spTopInner[hidden] { display: none; }
+        .sp-top-na { margin: 0 6px 6px; font-size: 11.5px; color: var(--muted); }
+        .sp-sub { margin: 8px 6px 6px; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+        .sp-sub[hidden] { display: none; }
+        .sp-artists { list-style: none; margin: 0; padding: 0 2px 2px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+        .sp-ta { display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; color: #fff; min-width: 0; }
+        .sp-ta img.round, .sp-ta .sp-noart.round { width: 44px; height: 44px; border-radius: 50%; }
+        .sp-ta-name { max-width: 100%; font-size: 10.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .sp-rank { flex: 0 0 14px; font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; }
+        .sp-panel :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+        @media (max-width: 680px) { .sp-panel .sp-rec-btn, .sp-rtab { min-height: 40px; } .sp-panel { max-height: calc(100vh - 240px); max-height: calc(100dvh - 240px); } }
+        @media (prefers-reduced-motion: reduce) { .sp-vinyl, .sp-eq i, .sp-fill, .sp-top-body, .sp-top-body.open, .sp-top-toggle i, .sp-top-load span { animation: none; transition: none; } }
         /* Google Translate copy (translate.js sets html.vj-gt and --vj-gt to the height of Google's bar):
            start the full-screen call below that bar instead of under it, and don't let it add a scroll */
         html.vj-gt body { margin-top: 0 !important; position: relative; top: var(--vj-gt, 0px); height: calc(100% - var(--vj-gt, 0px)); }
@@ -556,17 +629,47 @@
         </div>
     </div>
 
-    <!-- Now playing (Spotify via the chat Worker; ListenBrainz backup) -->
-    <button type="button" class="nowplaying" id="nowPlaying" style="display:none;" aria-label="Recently played on Spotify">
+    <!-- My Spotify (via the chat Worker; ListenBrainz backup) -->
+    <button type="button" class="nowplaying" id="nowPlaying" style="display:none;" aria-label="My Spotify: now playing, recent songs and recommend a song" aria-expanded="false" aria-controls="spPanel">
         <span class="np-ico"><i class="fas fa-music"></i></span>
         <span class="np-text" id="npText"></span>
         <i class="fas fa-chevron-down np-caret"></i>
     </button>
-    <div class="sp-panel" id="spPanel">
-        <div class="sp-head"><i class="fab fa-spotify"></i> Recently played</div>
-        <ul class="sp-list" id="spList"></ul>
-        <p class="sp-note">30-second samples from Deezer and Apple Music</p>
-        <a class="sp-open" href="https://open.spotify.com/user/22enikmc36cjblojhfhekdvzq" target="_blank" rel="noopener"><i class="fab fa-spotify"></i> Open Spotify</a>
+    <div class="sp-panel" id="spPanel" role="region" aria-label="My Spotify">
+        <div class="sp-head"><span><i class="fab fa-spotify" aria-hidden="true"></i> My Spotify</span><button type="button" class="sp-rec-btn" id="spRecBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Recommend a song</button></div>
+        <div id="spRecHost"></div>
+        <div class="sp-body">
+            <div class="sp-now" id="spNow" hidden>
+                <span class="sp-now-artbox"><span class="sp-vinyl" aria-hidden="true"></span><span class="sp-now-art" id="spNowArt"></span></span>
+                <div class="sp-now-meta">
+                    <div class="sp-now-label"><span class="sp-eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="spNowLabel"></span></div>
+                    <a class="sp-now-title" id="spNowTitle" target="_blank" rel="noopener"></a>
+                    <div class="sp-now-artist" id="spNowArtist"></div>
+                </div>
+                <span id="spNowBtn"></span>
+                <div class="sp-prog"><div class="sp-bar" aria-hidden="true"><div class="sp-fill" id="spFill"></div></div><div class="sp-times"><span id="spElapsed">0:00</span><span id="spDur">0:00</span></div></div>
+            </div>
+            <p class="sp-stats" id="spStatsLine" hidden></p>
+            <h4 class="sp-sub">Recently played</h4>
+            <ul class="sp-list" id="spList"></ul>
+            <button type="button" class="sp-top-toggle" id="spTopToggle" aria-expanded="false" aria-controls="spTopView">My top artists, songs &amp; stats<i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+            <div class="sp-top-body" id="spTopView"><div class="sp-top-clip">
+                <div class="sp-top-load" id="spTopLoad" hidden aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+                <p class="sp-top-na" id="spTopNa" hidden>Not available right now. Try again later.</p>
+                <div id="spTopInner" hidden>
+                <p class="sp-top-stats" id="spTopStats" hidden></p>
+                <div class="sp-ranges" role="tablist" aria-label="Time range">
+                    <button type="button" class="sp-rtab" role="tab" data-range="short" aria-selected="true">4 weeks</button>
+                    <button type="button" class="sp-rtab" role="tab" data-range="medium" aria-selected="false" tabindex="-1">6 months</button>
+                    <button type="button" class="sp-rtab" role="tab" data-range="long" aria-selected="false" tabindex="-1">All time</button>
+                </div>
+                <h4 class="sp-sub" id="spTopArtistsH">Artists</h4><ol class="sp-artists" id="spTopArtists"></ol>
+                <h4 class="sp-sub" id="spTopSongsH">Songs</h4><ol class="sp-list" id="spTopSongs"></ol>
+                </div>
+            </div></div>
+            <p class="sp-note">30-second samples from Deezer and Apple Music</p>
+            <a class="sp-open" href="https://open.spotify.com/user/22enikmc36cjblojhfhekdvzq" target="_blank" rel="noopener"><i class="fab fa-spotify"></i> Open Spotify</a>
+        </div>
     </div>
 
     <!-- floating reactions + shutter flash -->
@@ -793,8 +896,10 @@
     </div>
 
     <script src="assets/sp-preview.js"></script>
+    <script src="assets/music-recs.js"></script>
     <script>
     (function () {
+        var startMusic = null, closeMusicPanel = null;   // set by the My Spotify panel below
         "use strict";
 
         var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -998,8 +1103,7 @@
                 closeAll();
                 if (optMenu.classList.contains('open')) { setOpt(false); optBtn.focus(); }
                 var rb = document.getElementById('reactBar'); if (rb) rb.classList.remove('open');
-                var sp = document.getElementById('spPanel');
-                if (sp && sp.classList.contains('open')) { sp.classList.remove('open'); if (window.spPreview) spPreview.stop(); }
+                if (closeMusicPanel) closeMusicPanel();
             } else if (e.key === 'Tab') {
                 var o = document.querySelector('.overlay.open'); if (!o) return;
                 var f = ovFocusables(o); if (!f.length) return;
@@ -1862,6 +1966,7 @@
             if (callStarted) return;
             callStarted = true;
             run();
+            if (startMusic) startMusic();   // the music widget makes no requests before the call is accepted
             startFilterHint();
         }
         (function () {
@@ -1953,47 +2058,164 @@
             if (reactBar.classList.contains('open') && !reactBar.contains(e.target) && !cReactBtn.contains(e.target)) reactBar.classList.remove('open');
         });
 
-        /* ---- Recently played (Spotify via the Worker /music; ListenBrainz only as backup) ---- */
+        /* ---- My Spotify panel (Worker /music: Spotify, ListenBrainz only as backup). Nothing loads until the call is
+           accepted (startCall -> startMusic); "My top" (/music/top) loads the first time the panel opens. ---- */
         (function () {
+            var W = 'https://vishal-chat.vishaljjohn.workers.dev';
             var np = document.getElementById('nowPlaying'), npt = document.getElementById('npText');
             var panel = document.getElementById('spPanel'), list = document.getElementById('spList');
-            function spUrl(name, artist) { return 'https://open.spotify.com/search/' + encodeURIComponent(((name || '') + ' ' + (artist || '')).trim()); }
-            var shown = '';
-            function load() {
-                fetch('https://vishal-chat.vishaljjohn.workers.dev/music?limit=5', { cache: 'no-store' })   // see handleMusic in cloudflare-worker.js
-                    .then(function (r) { return r.json(); })
-                    .then(function (d) {
-                        var tr = d && d.recenttracks && d.recenttracks.track;
-                        if (!tr) return; if (!Array.isArray(tr)) tr = [tr]; if (!tr.length) return;
-                        var t0 = tr[0], now = t0['@attr'] && t0['@attr'].nowplaying === 'true';
-                        npt.textContent = (now ? 'Now playing: ' : 'Last played: ') + t0.name + ' · ' + ((t0.artist && t0.artist['#text']) || '');
-                        np.style.display = 'flex';
-                        var sig = tr.slice(0, 5).map(function (t) { return t.name + '|' + ((t.artist && t.artist['#text']) || ''); }).join('\n');
-                        if (sig === shown) return;   // same songs: leave the list (and any sample) alone
-                        shown = sig;
-                        list.innerHTML = '';
-                        tr.slice(0, 5).forEach(function (t) {
-                            var artist = (t.artist && t.artist['#text']) || '';
-                            var img = ''; if (t.image && t.image.length) { img = (t.image[2] && t.image[2]['#text']) || (t.image[1] && t.image[1]['#text']) || ''; }
-                            if (/2a96cbd8b46e442fc41c2b86b821562f/.test(img)) img = '';   // Last.fm's blank star image
-                            var li = document.createElement('li');
-                            var a = document.createElement('a'); a.href = /^https:\/\//.test(t.url || '') ? t.url : spUrl(t.name, artist); a.target = '_blank'; a.rel = 'noopener';   // exact Spotify track when known
-                            if (img) { var im = document.createElement('img'); im.src = img; im.alt = ''; im.onerror = function () { this.remove(); }; a.appendChild(im); }
-                            else { var no = document.createElement('span'); no.className = 'sp-noart'; no.innerHTML = '<i class="fas fa-music"></i>'; a.appendChild(no); }
-                            var meta = document.createElement('span'); meta.className = 'sp-meta';
-                            var nm = document.createElement('span'); nm.className = 'sp-name'; nm.textContent = t.name;
-                            var ar = document.createElement('span'); ar.className = 'sp-artist'; ar.textContent = artist;
-                            meta.appendChild(nm); meta.appendChild(ar); a.appendChild(meta); li.appendChild(a); li.appendChild(spPreview.button(t.name, artist, a.href, t.preview, t.isrc)); list.appendChild(li);
-                        });
-                        spPreview.paint();
-                    }).catch(function () {});
+            var nowBox = document.getElementById('spNow'), statsEl = document.getElementById('spStatsLine');
+            var fill = document.getElementById('spFill'), elT = document.getElementById('spElapsed'), durT = document.getElementById('spDur');
+            function https(u) { return typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; }
+            function artistOf(t) { return String((t.artist && t.artist['#text']) || ''); }
+            function spUrl(t) { return https(t.url) || 'https://open.spotify.com/search/' + encodeURIComponent((t.name + ' ' + artistOf(t)).trim()); }
+            function pic(t, order) { for (var i = 0; i < order.length; i++) { var u = https(t.image && t.image[order[i]] && t.image[order[i]]['#text']); if (u && !/2a96cbd8b46e442fc41c2b86b821562f/.test(u)) return u; } return ''; }
+            function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+            function art(u, round) { var box; u = https(u); if (u) { box = new Image(); box.alt = ''; box.decoding = 'async'; box.loading = 'lazy'; box.src = u; box.onerror = function () { this.replaceWith(noArt()); }; } else box = noArt(); if (round) box.classList.add('round'); return box; }
+            function noArt() { var n = el('span', 'sp-noart'); n.innerHTML = '<i class="fas fa-music" aria-hidden="true"></i>'; return n; }
+            function fmt(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+            function ago(ts) {
+                var t = Date.parse(ts || ''); if (!t) return '';
+                var s = (Date.now() - t) / 1000, d = new Date(t), now = new Date();
+                if (s < 60) return 'just now';
+                if (s < 3600) return Math.floor(s / 60) + ' min ago';
+                if (s < 6 * 3600 || d.toDateString() === now.toDateString()) return Math.floor(s / 3600) + ' hr ago';
+                var days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate()) - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 864e5);
+                return days <= 1 ? 'yesterday' : days < 7 ? days + ' days ago' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
             }
-            load();
-            // keep it current while the page is open
-            setInterval(function () { if (!document.hidden) load(); }, 15000);
-            document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });   // fresh list when you come back
-            np.addEventListener('click', function (e) { e.stopPropagation(); if (!panel.classList.toggle('open')) spPreview.stop(); });
-            document.addEventListener('click', function (e) { if (panel.classList.contains('open') && !panel.contains(e.target) && !np.contains(e.target)) { panel.classList.remove('open'); spPreview.stop(); } });
+            // one song row: art, name, artist (+ when), sample button
+            function row(t, rank, when) {
+                var li = el('li'), a = el('a'); a.href = spUrl(t); a.target = '_blank'; a.rel = 'noopener';
+                a.setAttribute('aria-label', t.name + ' by ' + artistOf(t) + ', open on Spotify');
+                if (rank) { var r = el('span', 'sp-rank', String(rank)); r.setAttribute('aria-hidden', 'true'); a.appendChild(r); }
+                a.appendChild(art(pic(t, [2, 1, 0, 3])));
+                var meta = el('span', 'sp-meta'); meta.appendChild(el('span', 'sp-name', t.name));
+                var ar = el('span', 'sp-artist', artistOf(t)); if (when) { var w = el('span', 'sp-when'); w.dataset.ts = when; w.textContent = ago(when) ? ' · ' + ago(when) : ''; ar.appendChild(w); }
+                meta.appendChild(ar); a.appendChild(meta); li.appendChild(a);
+                li.appendChild(spPreview.button(t.name, artistOf(t), spUrl(t), https(t.preview), t.isrc));
+                return li;
+            }
+            var np0 = null, shown = '';
+            function tick() {
+                if (!np0) return;
+                var e = Math.min(np0.dur, Math.max(0, np0.base + Date.now() - np0.at));
+                fill.style.width = (e / np0.dur * 100).toFixed(2) + '%'; elT.textContent = fmt(e); durT.textContent = fmt(np0.dur);
+            }
+            function stats(st) {
+                st = st && typeof st === 'object' ? st : {};
+                var n = Math.floor(+st.today_songs || 0), ms = +st.today_ms || 0, parts = [];
+                if (n > 0) parts.push((st.capped ? '50+' : n) + (n === 1 && !st.capped ? ' song' : ' songs'));
+                if (ms >= 60000) { var m = Math.round(ms / 60000), h = Math.floor(m / 60); parts.push((h ? h + ' h ' : '') + (m % 60) + ' m'); }
+                var rep = st.on_repeat, txt = parts.length ? parts.join(' · ') + ' today' : '';
+                if (rep && rep.artist && +rep.plays > 1) txt += (txt ? ' · ' : '') + 'on repeat: ' + rep.artist;
+                statsEl.textContent = txt; statsEl.hidden = !txt;
+            }
+            function render(d) {
+                var tr = d && d.recenttracks && d.recenttracks.track;
+                if (!tr) return; if (!Array.isArray(tr)) tr = [tr];
+                tr = tr.filter(function (t) { return t && t.name; }).slice(0, 6); if (!tr.length) return;
+                var t0 = tr[0], live = !!(t0['@attr'] && t0['@attr'].nowplaying === 'true');
+                npt.textContent = (live ? 'Now playing: ' : 'Last played: ') + t0.name + ' · ' + artistOf(t0);
+                np.style.display = 'flex';
+                np0 = null;
+                if (live && +t0.duration_ms > 0) { var at = +t0.at, now = Date.now(); np0 = { dur: +t0.duration_ms, base: +t0.progress_ms || 0, at: at && Math.abs(now - at) < 6e5 ? at : now }; }
+                nowBox.classList.toggle('live', !!np0);
+                stats(d.stats);
+                var sig = tr.map(function (t) { return t.name + '|' + artistOf(t) + (t['@attr'] ? '*' : ''); }).join('\n');
+                if (sig !== shown) {   // same songs: leave the lists (and any sample) alone
+                    shown = sig;
+                    document.getElementById('spNowLabel').textContent = live ? 'Now playing' : 'Last played' + (ago(t0.played_at) ? ' · ' + ago(t0.played_at) : '');
+                    document.getElementById('spNowArt').replaceChildren(art(pic(t0, [1, 0, 2, 3])));
+                    var ttl = document.getElementById('spNowTitle'); ttl.textContent = t0.name; ttl.href = spUrl(t0);
+                    document.getElementById('spNowArtist').textContent = artistOf(t0);
+                    document.getElementById('spNowBtn').replaceChildren(spPreview.button(t0.name, artistOf(t0), spUrl(t0), https(t0.preview), t0.isrc));
+                    nowBox.hidden = false;
+                    list.replaceChildren.apply(list, tr.slice(1).map(function (t) { return row(t, 0, t.played_at || ''); }));
+                    spPreview.paint();
+                } else list.querySelectorAll('.sp-when').forEach(function (w) { w.textContent = ago(w.dataset.ts) ? ' · ' + ago(w.dataset.ts) : ''; });
+                tick();
+            }
+            function load() {
+                fetch(W + '/music?limit=6', { cache: 'no-store' })   // see handleMusic in cloudflare-worker.js
+                    .then(function (r) { if (!r.ok) throw new Error('music'); return r.json(); }).then(render).catch(function () {});
+            }
+
+            // ---- views: Recent | My top (4 weeks / 6 months / all time) ----
+            var rTabs = Array.prototype.slice.call(panel.querySelectorAll('.sp-rtab'));
+            var topData = null, topAsked = false, range = 'short';
+            function tabKeys(tabs, pickFn) {
+                tabs.forEach(function (t) {
+                    t.addEventListener('click', function () { pickFn(t); });
+                    t.addEventListener('keydown', function (e) {
+                        var on = tabs.filter(function (x) { return !x.hidden && !x.disabled; }), i = on.indexOf(t);
+                        var to = { ArrowRight: on[(i + 1) % on.length], ArrowLeft: on[(i - 1 + on.length) % on.length] }[e.key];
+                        if (to) { e.preventDefault(); pickFn(to); to.focus(); }
+                    });
+                });
+            }
+            function select(tabs, t) { tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on ? 'true' : 'false'); x.tabIndex = on ? 0 : -1; }); }
+            function listOf(o, r) { return (o && Array.isArray(o[r]) ? o[r] : []).filter(function (x) { return x && x.name; }).slice(0, 5); }
+            function drawTop() {
+                var artists = listOf(topData.artists, range), songs = listOf(topData.tracks, range);
+                document.getElementById('spTopArtists').replaceChildren.apply(document.getElementById('spTopArtists'), artists.map(function (a, i) {
+                    var li = el('li'), u = https(a.url), box = el(u ? 'a' : 'span', 'sp-ta');
+                    if (u) { box.href = u; box.target = '_blank'; box.rel = 'noopener'; box.setAttribute('aria-label', '#' + (i + 1) + ' ' + a.name + ', open on Spotify'); }
+                    box.appendChild(art(typeof a.image === 'string' ? a.image : '', true)); box.appendChild(el('span', 'sp-ta-name', a.name));
+                    li.appendChild(box); return li;
+                }));
+                document.getElementById('spTopSongs').replaceChildren.apply(document.getElementById('spTopSongs'), songs.map(function (t, i) { return row(t, i + 1, ''); }));
+                document.getElementById('spTopArtistsH').hidden = !artists.length; document.getElementById('spTopSongsH').hidden = !songs.length;
+                spPreview.paint();
+            }
+            tabKeys(rTabs, function (t) { select(rTabs, t); range = t.dataset.range; if (topData) drawTop(); });
+            var topToggle = document.getElementById('spTopToggle'), topBody = document.getElementById('spTopView');
+            function askTop() {   // first time "My top" opens (and again after a failure)
+                topAsked = true;
+                document.getElementById('spTopLoad').hidden = false; document.getElementById('spTopNa').hidden = true;
+                fetch(W + '/music/top').then(function (r) { if (!r.ok) throw new Error('top'); return r.json(); }).then(function (d) {
+                    var has = function (r) { return listOf(d.artists, r).length + listOf(d.tracks, r).length > 0; };
+                    if (!['short', 'medium', 'long'].some(has)) throw new Error('empty');
+                    topData = d;
+                    rTabs.forEach(function (t) { t.disabled = !has(t.dataset.range); });
+                    var first = rTabs.filter(function (t) { return !t.disabled; })[0]; select(rTabs, first); range = first.dataset.range;
+                    drawTop(); document.getElementById('spTopInner').hidden = false;
+                    var st = d.stats || {}, bits = [], line = document.getElementById('spTopStats');
+                    if (st.peak_hour >= 0 && st.peak_hour < 24) bits.push(['Peak hour ', (st.peak_hour % 12 || 12) + ' ' + (st.peak_hour < 12 ? 'AM' : 'PM')]);
+                    if (st.favorite_decade) bits.push(['Mostly the ', String(st.favorite_decade)]);
+                    if (st.loyalty >= 0 && st.loyalty <= 100) bits.push(['', Math.round(st.loyalty) + '% old favourites']);
+                    if (st.recent_artists > 0) bits.push(['', st.recent_artists + ' artists', ' in my last ' + (st.recent_plays || 50) + ' plays']);
+                    bits.forEach(function (b, i) { if (i) line.appendChild(document.createTextNode(' \u00b7 ')); line.appendChild(document.createTextNode(b[0])); line.appendChild(el('b', '', b[1])); if (b[2]) line.appendChild(document.createTextNode(b[2])); });
+                    line.hidden = !bits.length;
+                }).catch(function () { topAsked = false; document.getElementById('spTopNa').hidden = false; })
+                  .then(function () { document.getElementById('spTopLoad').hidden = true; });
+            }
+            function setTop(open) {
+                topToggle.setAttribute('aria-expanded', open ? 'true' : 'false'); topBody.classList.toggle('open', open);
+                if (open && !topAsked && !topData) askTop();
+            }
+            topToggle.addEventListener('click', function () { setTop(topToggle.getAttribute('aria-expanded') !== 'true'); });
+
+            // ---- open / close (Escape, outside click and the pill close it and stop any sample) ----
+            var rec = window.musicRecs ? musicRecs.attach({ button: document.getElementById('spRecBtn'), host: document.getElementById('spRecHost'), compact: true, escape: false,
+                onToggle: function (on) { panel.classList.toggle('rec-open', on); } }) : null;
+            function setOpen(on) {
+                panel.classList.toggle('open', on); np.setAttribute('aria-expanded', on ? 'true' : 'false');
+                if (on) tick();
+                else { spPreview.stop(); if (rec) rec.close(false); setTop(false); }
+            }
+            closeMusicPanel = function () {
+                if (!panel.classList.contains('open')) return;
+                var had = panel.contains(document.activeElement);
+                setOpen(false); if (had) np.focus();
+            };
+            np.addEventListener('click', function (e) { e.stopPropagation(); setOpen(!panel.classList.contains('open')); });
+            document.addEventListener('click', function (e) { if (panel.classList.contains('open') && e.target.isConnected && !panel.contains(e.target) && !np.contains(e.target)) setOpen(false); });
+            startMusic = function () {
+                load();
+                setInterval(function () { if (!document.hidden) load(); }, 15000);   // keep it current while the page is open
+                setInterval(function () { if (panel.classList.contains('open')) tick(); }, 1000);
+                document.addEventListener('visibilitychange', function () { if (!document.hidden) load(); });   // fresh list when you come back
+            };
         })();
 
         /* ---- "Share screen" project tour ---- */

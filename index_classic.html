@@ -11,6 +11,7 @@
     <link rel="manifest" href="site.webmanifest">
     <meta name="theme-color" content="#ffffff">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="assets/music-recs.css">
     <!-- SEO -->
     <title>Vishal John | Classic Site: Medical Student, Coffee Shop Dreamer & Balloon Artist</title>
     <meta name="description" content="Vishal John is a third-year medical student at the University of Louisville who researches pediatric brain cancer, co-wrote a children's book, and volunteers in his community.">
@@ -69,8 +70,8 @@
         .project-caption { position: absolute; bottom: 8px; left: 8px; right: 8px; color: #fff; background-color: rgba(0,0,0,0.58); padding: 4px 8px; border-radius: 3px; font-size: 12px; font-weight: bold; line-height: 1.3; pointer-events: none; }
         /* ---- What I'm Listening To ---- */
         .spotify-section { width: 80%; margin: 40px auto 0; padding: 32px 40px; background: #fff; box-shadow: 0px 3px 10px rgba(0,0,0,0.1); border-radius: 4px;
-            --sp-green: #1DB954; --sp-green-text: #138a43; --sp-ink: #1d2025; --sp-muted: #737a84; --sp-line: #eceef1; --sp-hover: #f5f7f9; --sp-skel: #eceef1; --sp-skel-hi: #f8f9fa; --sp-ring: #d5e9dc; }
-        html.dark .spotify-section { --sp-green-text: #1ed760; --sp-ink: #f0f3f7; --sp-muted: #9aa4b2; --sp-line: #262c35; --sp-hover: #1d232b; --sp-skel: #1f252d; --sp-skel-hi: #2b323c; --sp-ring: #2c4a37; }
+            --sp-green: #1DB954; --sp-green-text: #138a43; --sp-ink: #1d2025; --sp-muted: #737a84; --sp-line: #eceef1; --sp-hover: #f5f7f9; --sp-skel: #eceef1; --sp-skel-hi: #f8f9fa; --sp-ring: #d5e9dc; --sp-field: #fff; --sp-pop: #fff; --sp-focus: var(--accent, #0a6db0); }
+        html.dark .spotify-section { --sp-green-text: #1ed760; --sp-ink: #f0f3f7; --sp-muted: #9aa4b2; --sp-line: #262c35; --sp-hover: #1d232b; --sp-skel: #1f252d; --sp-skel-hi: #2b323c; --sp-ring: #2c4a37; --sp-field: #12161b; --sp-pop: #161b21; --sp-err: #ff8a8a; --sp-focus: #6cb6ff; }
         .spotify-section[hidden] { display: none; }
         .spotify-section h2 { margin: 0 0 4px; font-size: 22px; }
         .spotify-sub { color: #888; font-size: 14px; margin: 0; display: flex; align-items: center; gap: 8px; }
@@ -178,32 +179,36 @@
         .sp-loading .sp-title:empty { height: 22px; width: 75%; -webkit-line-clamp: unset; }
         .sp-loading .sp-artist:empty { height: 14px; width: 45%; }
 
-        /* ---- phase 2: header stats, device, up next, my top ---- */
+        /* ---- phase 2: header stats, my top, recommend a song ---- */
         .sp-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px 24px; flex-wrap: wrap; margin-bottom: 24px; }
         .sp-head .spotify-sub { margin: 0; }
         .sp-stats { display: flex; flex-wrap: wrap; gap: 8px; }
-        .sp-stats[hidden], .sp-chip[hidden], .sp-device[hidden], .sp-next[hidden], .sp-top[hidden] { display: none; }
+        .sp-head-end { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px 12px; margin-left: auto; }
+        #spRecHost .sp-rec { margin-bottom: 28px; margin-top: 0; }
+        .sp-stats[hidden], .sp-chip[hidden], .sp-top[hidden] { display: none; }
         .sp-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; color: var(--sp-ink); background: var(--sp-hover); border: 1px solid var(--sp-line); white-space: nowrap; animation: sp-in .5s ease both; }
         .sp-chip svg { width: 14px; height: 14px; flex-shrink: 0; color: var(--sp-green-text); }
         .sp-chip b { font-weight: 700; }
-        .sp-device { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; padding: 3px 9px 3px 7px; border-radius: 999px; background: rgba(255,255,255,.14); color: rgba(255,255,255,.9); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; white-space: nowrap; }
-        .sp-device svg { width: 13px; height: 13px; }
-        .sp-hero:not(.live) .sp-device { display: none; }
         .sp-bar { overflow: visible; }
         .sp-fill { box-shadow: 0 0 10px var(--sp-hi, #1ed760), 0 0 2px var(--sp-hi, #1ed760); }
         .sp-art-wrap { transition: transform .35s ease; transform-style: preserve-3d; will-change: transform; }
-        .sp-next { margin-top: 16px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); animation: sp-in .6s ease both; }
-        .sp-next-h { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: rgba(255,255,255,.7); margin-bottom: 8px; }
-        .sp-next ol { list-style: none; margin: 0; padding: 0; }
-        .spotify-section a.sp-next-item { display: flex; align-items: center; gap: 10px; padding: 5px 6px; margin: 0 -6px; border-radius: 8px; color: #fff; text-decoration: none; min-height: 40px; transition: background-color .2s; }
-        .spotify-section a.sp-next-item:hover { background: rgba(255,255,255,.1); }
-        .sp-next-item img, .sp-next-noart { width: 30px; height: 30px; border-radius: 5px; object-fit: cover; flex-shrink: 0; background: rgba(255,255,255,.12); }
-        .sp-next-txt { min-width: 0; font-size: 13px; line-height: 1.3; }
-        .sp-next-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .sp-next-txt span { color: rgba(255,255,255,.66); font-size: 12px; }
         @keyframes sp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
-        .sp-top { margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--sp-line); }
+        .sp-top { margin-top: 32px; padding-top: 8px; border-top: 1px solid var(--sp-line); }
+        .spotify-section .sp-top-h { margin: 0; font-size: 18px; }
+        .sp-top-toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 8px 4px; border: 0; border-radius: 10px; background: transparent; color: var(--sp-ink); font: inherit; font-size: 17px; font-weight: 700; text-align: left; cursor: pointer; }
+        .sp-top-toggle:hover { color: var(--sp-green-text); }
+        .sp-top-toggle:focus-visible { outline: 3px solid var(--sp-focus); outline-offset: 2px; }
+        .sp-top-toggle svg { width: 22px; height: 22px; flex-shrink: 0; padding: 7px; box-sizing: content-box; border-radius: 50%; background: var(--sp-hover); border: 1px solid var(--sp-line); color: var(--sp-green-text); transition: transform .3s ease; }
+        .sp-top-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+        .sp-top-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .4s ease, visibility 0s linear .4s; }
+        .sp-top-body.open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .4s ease; }
+        .sp-top-clip { min-height: 0; overflow: hidden; }
+        .sp-top-body.open .sp-top-clip { padding-top: 14px; }
+        .sp-top-load { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; padding-bottom: 8px; }
+        .sp-top-load[hidden], .sp-top-na[hidden], .sp-top-head[hidden], .sp-top-panel[hidden] { display: none; }
+        .sp-top-load span { display: block; aspect-ratio: 1; max-width: 112px; border-radius: 50%; }
+        .sp-top-na { margin: 0 0 8px; font-size: 14px; color: var(--sp-muted); }
         .sp-top-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; }
         .spotify-section .sp-top-head h3 { margin: 0; font-size: 18px; color: var(--sp-ink); }
         .sp-tabs { display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: var(--sp-hover); border: 1px solid var(--sp-line); }
@@ -229,6 +234,106 @@
         .sp-more { display: none; width: 100%; min-height: 44px; margin-top: 10px; border: 1px solid var(--sp-line); border-radius: 999px; background: transparent; color: var(--sp-green-text); font-family: inherit; font-size: 13px; font-weight: 600; line-height: 1; cursor: pointer; }
         .sp-more:hover { background: var(--sp-hover); }
         .sp-rank { flex: 0 0 22px; text-align: center; font-size: 14px; font-weight: 800; color: var(--sp-muted); font-variant-numeric: tabular-nums; }
+        /* ---- groovy pass: lava blobs, grain, spinning vinyl, wavy divider, sliding pill tabs ---- */
+        .spotify-section { --sp-glow: #1DB954; isolation: isolate; }
+        .sp-blobs { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; pointer-events: none; }
+        .sp-blobs i { position: absolute; width: 46%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 50% 50%, var(--sp-glow) 0%, transparent 68%); opacity: .13; transition: background 1.2s ease; animation: sp-lava 26s ease-in-out infinite alternate; }
+        .sp-blobs i:nth-child(1) { left: -12%; top: -18%; }
+        .sp-blobs i:nth-child(2) { right: -14%; top: 22%; width: 38%; opacity: .1; animation-duration: 32s; animation-delay: -9s; }
+        .sp-blobs i:nth-child(3) { left: 30%; bottom: -26%; width: 34%; opacity: .08; animation-duration: 38s; animation-delay: -17s; background: radial-gradient(circle, #ff9f43 0%, transparent 68%); }
+        html.dark .sp-blobs i { opacity: .16; }
+        html.dark .sp-blobs i:nth-child(3) { opacity: .07; }
+        @keyframes sp-lava { 0% { transform: translate(0, 0) scale(1); } 33% { transform: translate(8%, 10%) scale(1.12); } 66% { transform: translate(-6%, 4%) scale(.92); } 100% { transform: translate(4%, -8%) scale(1.06); } }
+        .sp-blobs::after { content: ""; position: absolute; inset: 0; opacity: .05; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+        html.dark .sp-blobs::after { opacity: .07; }
+        .spotify-section h2 { font-weight: 800; letter-spacing: -.015em; }
+        .spotify-section h2::after { content: ""; display: block; width: 74px; height: 8px; margin-top: 6px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='8' viewBox='0 0 74 8'%3E%3Cpath d='M1 4c4.5-4 8.5-4 13 0s8.5 4 13 0 8.5-4 13 0 8.5 4 13 0 8.5-4 13 0 4.5 3 6 2' fill='none' stroke='%231DB954' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat; }
+        /* the record slides out from behind the album art and spins while a song plays */
+        .sp-art-wrap { padding-right: 13%; }
+        .sp-art-wrap .sp-art { z-index: 1; }
+        .sp-hero-btn { right: calc(13% + 12px); z-index: 2; }
+        .sp-vinyl { position: absolute; top: 5%; right: 0; height: 90%; aspect-ratio: 1; transform: translateX(-16%); transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+        .sp-hero.live .sp-vinyl, .sp-hero.on .sp-vinyl { transform: none; }
+        .sp-vinyl i { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 10px 24px -8px rgba(0,0,0,.7);
+            background: radial-gradient(circle, rgba(255,255,255,.85) 0 2.2%, var(--sp-hi, #1ed760) 2.6% 17%, #0b0b0b 17.6% 19%, transparent 19.5%),
+                conic-gradient(from 20deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.14) 30deg, rgba(255,255,255,0) 70deg, rgba(255,255,255,0) 180deg, rgba(255,255,255,.1) 215deg, rgba(255,255,255,0) 250deg),
+                repeating-radial-gradient(circle, #141414 0 1.2px, #1f1f1f 1.2px 2.6px);
+            animation: sp-spin 3.6s linear infinite; animation-play-state: paused; }
+        .sp-hero.live .sp-vinyl i, .sp-hero.on .sp-vinyl i { animation-play-state: running; }
+        @keyframes sp-spin { to { transform: rotate(360deg); } }
+        .sp-paused *, .sp-paused *::before, .sp-paused *::after { animation-play-state: paused !important; }
+        .sp-top { border-top: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='10' viewBox='0 0 48 10'%3E%3Cpath d='M0 5c6-5 12-5 18 0s12 5 18 0 9-4 12-2' fill='none' stroke='%231DB954' stroke-opacity='.4' stroke-width='1.6'/%3E%3C/svg%3E") repeat-x 0 0 / 48px 10px; padding-top: 14px; }
+        /* pill tabs with a sliding indicator */
+        .sp-tabs, .sp-seg { position: relative; }
+        .sp-tabs .sp-tab, .sp-seg .sp-tab { position: relative; z-index: 1; }
+        .sp-tabs .sp-tab[aria-selected="true"], .sp-seg .sp-tab[aria-selected="true"] { background: transparent; box-shadow: none; color: #fff; }
+        .sp-ind { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 0; width: 0; border-radius: 999px; background: var(--sp-green); box-shadow: 0 4px 12px -4px rgba(29,185,84,.7); transition: transform .35s cubic-bezier(.3,1.3,.5,1), width .35s ease; }
+        .sp-top-head { gap: 10px 14px; }
+        .sp-seg { display: inline-flex; padding: 4px; gap: 2px; border-radius: 999px; background: var(--sp-hover); border: 1px solid var(--sp-line); }
+        .sp-top-head[hidden], .sp-tabs[hidden], #spStatsView[hidden] { display: none; }
+
+        /* ---- listening stats (from /music/top "stats"; every part optional) ---- */
+        .sp-st-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding-bottom: 6px; }
+        .sp-st { position: relative; min-width: 0; padding: 18px; border-radius: 18px; background: var(--sp-hover); border: 1px solid var(--sp-line); overflow: hidden; animation: sp-in .5s ease both; }
+        .sp-st h4 { margin: 0 0 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sp-muted); }
+        .sp-st-txt { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--sp-ink); }
+        .sp-st-txt b { color: var(--sp-green-text); }
+        .sp-st svg { display: block; width: 100%; height: auto; overflow: visible; }
+        .sp-st-clock { grid-row: span 2; display: flex; flex-direction: column; }
+        .sp-st-wide { grid-column: span 2; }
+        .sp-st-wide .sp-st-tiles { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+        .sp-st-clock svg { max-width: 300px; margin: 4px auto 0; }
+        .sp-st-face { fill: var(--sp-field); stroke: var(--sp-line); }
+        .sp-st-groove { fill: none; stroke: var(--sp-line); }
+        .sp-st-hr { fill: var(--sp-muted); font-size: 9px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; }
+        .sp-st-big { fill: var(--sp-ink); font-size: 22px; font-weight: 800; text-anchor: middle; }
+        .sp-st-small { fill: var(--sp-muted); font-size: 9px; font-weight: 700; letter-spacing: .12em; text-anchor: middle; text-transform: uppercase; }
+        .sp-st-bar { stroke: var(--sp-green); stroke-linecap: round; opacity: .42; }
+        .sp-st-bar.peak { opacity: 1; stroke: #ff9f43; }
+        .sp-st-bar.zero { stroke: var(--sp-line); opacity: 1; }
+        .sp-st-draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .9s cubic-bezier(.3,.8,.3,1); }
+        .sp-st-grid.drawn .sp-st-draw { stroke-dashoffset: 0; }
+        .sp-st-ring { fill: none; stroke-width: 12; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 60px 60px; stroke-dasharray: 0 100; transition: stroke-dasharray 1s cubic-bezier(.3,.8,.3,1); }
+        .sp-st-grid.drawn .sp-st-ring { stroke-dasharray: var(--len) 100; }
+        .sp-st-track { fill: none; stroke: var(--sp-line); stroke-width: 12; }
+        .sp-st-dec { display: flex; align-items: flex-end; gap: 10px; height: 120px; padding-top: 18px; }
+        .sp-st-dec div { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
+        .sp-st-dec span { width: 100%; max-width: 54px; height: calc(var(--h) * 1%); min-height: 4px; border-radius: 10px 10px 4px 4px; background: linear-gradient(180deg, #1ed760, #138a43); transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.3,1.2,.5,1); position: relative; }
+        .sp-st-dec div.top span { background: linear-gradient(180deg, #ffb46b, #ff7a30); }
+        .sp-st-grid.drawn .sp-st-dec span { transform: scaleY(1); }
+        .sp-st-dec em { font-style: normal; font-size: 12px; font-weight: 800; color: var(--sp-ink); font-variant-numeric: tabular-nums; }
+        .sp-st-dec small { font-size: 11.5px; font-weight: 700; color: var(--sp-muted); }
+        .sp-st-ringbox { display: flex; align-items: center; gap: 16px; }
+        .sp-st-ringbox svg { flex: 0 0 104px; width: 104px; }
+        .sp-st-legend { margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--sp-ink); }
+        .sp-st-legend li { display: flex; align-items: center; gap: 7px; margin: 3px 0; }
+        .sp-st-legend li::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: var(--c); flex-shrink: 0; }
+        .sp-st-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .sp-st-chips span { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--sp-ink); background: var(--sp-field); border: 1px solid var(--sp-line); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .sp-st-num { display: block; font-size: 34px; line-height: 1; font-weight: 800; letter-spacing: -.02em; color: var(--sp-ink); font-variant-numeric: tabular-nums; }
+        .sp-st-num small { font-size: 15px; font-weight: 700; color: var(--sp-muted); letter-spacing: 0; }
+        .sp-st-tiles { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+        .sp-st-tiles > div { display: flex; align-items: center; gap: 12px; }
+        .sp-st-tiles .sp-st-ico { flex: 0 0 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: rgba(29,185,84,.14); color: var(--sp-green-text); }
+        .sp-st-tiles .sp-st-ico svg { width: 20px; height: 20px; }
+        .sp-st-tiles p { margin: 0; font-size: 12.5px; color: var(--sp-muted); line-height: 1.35; }
+        .sp-st-tiles b { display: block; font-size: 18px; color: var(--sp-ink); }
+        .sp-st-gauge text { font-variant-numeric: tabular-nums; }
+        .sp-st-bub { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .sp-st-bub span { display: inline-flex; align-items: center; justify-content: center; padding: .45em .9em; border-radius: 999px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #1DB954, #138a43); font-size: calc(11px + var(--s) * .14px); }
+        .sp-st-bub span:nth-child(3n+2) { background: linear-gradient(135deg, #ff9f43, #e2622b); }
+        .sp-st-bub span:nth-child(3n) { background: linear-gradient(135deg, #8e6cf0, #5b3fc4); }
+        @media screen and (max-width: 1099px) { .sp-st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media screen and (max-width: 640px) {
+            .sp-st-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+            .sp-st-clock { grid-row: auto; }
+            .sp-st-wide { grid-column: auto; }
+            .sp-st { padding: 16px; }
+            .sp-top-head { flex-direction: column; align-items: stretch; }
+            .sp-seg { width: 100%; }
+            .sp-seg .sp-tab { flex: 1; min-height: 44px; }
+        }
+        @media screen and (max-width: 360px) { .sp-st-ringbox { flex-direction: column; align-items: flex-start; } }
         @media screen and (max-width: 1099px) {
             .sp-songs { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
         }
@@ -241,7 +346,6 @@
             .sp-artists > li { flex: 0 0 96px; scroll-snap-align: start; }
             .sp-songs:not(.all) > li:nth-child(n+6) { display: none; }
             .sp-more:not([hidden]) { display: block; }
-            .spotify-section a.sp-next-item { min-height: 44px; }
         }
         @media screen and (max-width: 480px) {
             .sp-artists { margin: 0 -16px 24px; padding: 4px 16px 8px; scroll-padding: 0 16px; }
@@ -265,6 +369,7 @@
             .sp-when { display: none; }
             .sp-when-sm { display: inline; }
             .sp-row { gap: 12px; }
+            .sp-head-end { justify-content: flex-start; margin-left: 0; }
         }
         @media screen and (max-width: 480px) {
             .spotify-section { padding: 22px 16px; }
@@ -402,34 +507,39 @@
     </div>
 
     <section class="spotify-section sp-loading" aria-labelledby="spHeading">
+        <div class="sp-blobs" aria-hidden="true"><i></i><i></i><i></i></div>
         <div class="sp-head">
             <div>
                 <h2 id="spHeading"><i class="fab fa-spotify" style="color:#1DB954;" aria-hidden="true"></i> What I'm Listening To</h2>
                 <p class="spotify-sub"><span class="sp-dot" aria-hidden="true"></span>My Spotify, live</p>
             </div>
-            <div class="sp-stats" id="spStats" hidden>
-                <span class="sp-chip" id="spToday" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span id="spTodayTxt"></span></span>
-                <span class="sp-chip" id="spRepeat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span id="spRepeatTxt"></span></span>
+            <div class="sp-head-end">
+                <div class="sp-stats" id="spStats" hidden>
+                    <span class="sp-chip" id="spToday" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span id="spTodayTxt"></span></span>
+                    <span class="sp-chip" id="spRepeat" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span id="spRepeatTxt"></span></span>
+                </div>
+                <button type="button" class="sp-rec-btn" id="spRecBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Recommend a song</button>
             </div>
         </div>
+        <div id="spRecHost"></div>
         <div class="sp-layout" aria-busy="true">
             <div class="sp-hero" id="spHero">
                 <div class="sp-tint" id="spTint"></div>
                 <div class="sp-bg" id="spBg" aria-hidden="true"></div>
                 <div class="sp-hero-inner">
                     <div class="sp-art-wrap">
+                        <span class="sp-vinyl" aria-hidden="true"><i></i></span>
                         <div class="sp-art" id="spArt"></div>
                         <div class="sp-hero-btn" id="spHeroBtn"></div>
                     </div>
                     <div class="sp-meta" id="spMeta">
-                        <div class="sp-label"><span class="sp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sp-hero-label-txt sp-shim" id="spLabel"></span><span class="sp-device" id="spDevice" hidden></span></div>
+                        <div class="sp-label"><span class="sp-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="sp-hero-label-txt sp-shim" id="spLabel"></span></div>
                         <a class="sp-title sp-shim" id="spTitle" target="_blank" rel="noopener"></a>
                         <div class="sp-artist sp-shim" id="spArtist"></div>
                         <div class="sp-prog">
                             <div class="sp-bar" aria-hidden="true"><div class="sp-fill" id="spFill"></div></div>
                             <div class="sp-times"><span id="spElapsed">0:00</span><span class="sp-sr"> of </span><span id="spDur">0:00</span></div>
                         </div>
-                        <div class="sp-next" id="spNext" hidden><div class="sp-next-h" id="spNextH">Up next</div><ol id="spNextList" aria-labelledby="spNextH"></ol></div>
                     </div>
                 </div>
             </div>
@@ -447,19 +557,30 @@
                 <p class="sp-note">30-second samples from Deezer and Apple Music</p>
             </div>
         </div>
-        <div class="sp-top" id="spTop" hidden>
-            <div class="sp-top-head">
-                <h3 id="spTopH">My top</h3>
-                <div class="sp-tabs" role="tablist" aria-labelledby="spTopH">
+        <div class="sp-top" id="spTop">
+            <h3 class="sp-top-h" id="spTopH"><button type="button" class="sp-top-toggle" id="spTopToggle" aria-expanded="false" aria-controls="spTopBody">My top artists, songs &amp; stats<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button></h3>
+            <div class="sp-top-body" id="spTopBody"><div class="sp-top-clip">
+            <div class="sp-top-load" id="spTopLoad" hidden aria-hidden="true"><span class="sp-shim"></span><span class="sp-shim"></span><span class="sp-shim"></span><span class="sp-shim"></span><span class="sp-shim"></span></div>
+            <p class="sp-top-na" id="spTopNa" hidden>My top artists, songs and stats aren't available right now. Try again later.</p>
+            <div class="sp-top-head" id="spTopHead" hidden>
+                <div class="sp-seg" id="spSeg" role="tablist" aria-label="Show">
+                    <span class="sp-ind" aria-hidden="true"></span>
+                    <button type="button" class="sp-tab" role="tab" id="spView-lists" data-view="lists" aria-selected="true" aria-controls="spTopPanel">Artists &amp; songs</button>
+                    <button type="button" class="sp-tab" role="tab" id="spView-stats" data-view="stats" aria-selected="false" aria-controls="spStatsView" tabindex="-1">Stats</button>
+                </div>
+                <div class="sp-tabs" id="spRanges" role="tablist" aria-label="Time range">
+                    <span class="sp-ind" aria-hidden="true"></span>
                     <button type="button" class="sp-tab" role="tab" id="spTab-short" data-range="short" aria-selected="true" aria-controls="spTopPanel">4 weeks</button>
                     <button type="button" class="sp-tab" role="tab" id="spTab-medium" data-range="medium" aria-selected="false" aria-controls="spTopPanel" tabindex="-1">6 months</button>
                     <button type="button" class="sp-tab" role="tab" id="spTab-long" data-range="long" aria-selected="false" aria-controls="spTopPanel" tabindex="-1">All time</button>
                 </div>
             </div>
-            <div class="sp-top-panel" id="spTopPanel" role="tabpanel" aria-labelledby="spTab-short">
+            <div class="sp-top-panel" id="spTopPanel" role="tabpanel" aria-labelledby="spTab-short" hidden>
                 <div id="spTopArtistsWrap"><h4 class="sp-sub-h">Artists</h4><ol class="sp-artists" id="spTopArtists"></ol></div>
                 <div id="spTopSongsWrap"><h4 class="sp-sub-h">Songs</h4><ol class="sp-songs" id="spTopSongs"></ol><button type="button" class="sp-more" id="spMore" aria-controls="spTopSongs" hidden>Show all 10</button></div>
             </div>
+            <div id="spStatsView" role="tabpanel" aria-labelledby="spView-stats" hidden><div class="sp-st-grid" id="spStatsGrid"></div></div>
+            </div></div>
         </div>
         <div class="sp-sr" aria-live="polite" id="spLive"></div>
     </section>
@@ -532,6 +653,7 @@
             }
             tint.style.backgroundColor = bgc;
             hero.style.setProperty('--sp-hi', hi);
+            sec.style.setProperty('--sp-glow', rgb ? hi : '#1DB954');
         }
         function sampleTint(src) {
             const my = ++tintToken;
@@ -648,39 +770,8 @@
                 .catch(() => { if (!loaded) sec.hidden = true; });   // nothing to show: hide the section rather than show an error
         }
 
-        // ---- extras sent with /music: listening device, up next, today's stats ----
-        const ICON = {
-            phone: '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
-            tablet: '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M11 18h2"/>',
-            computer: '<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M2 20h20"/>',
-            tv: '<rect x="2" y="5" width="20" height="13" rx="2"/><path d="M8 21h8"/>',
-            speaker: '<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="14" r="3.5"/><circle cx="12" cy="6.5" r="1"/>'
-        };
-        const DEVICE = { smartphone: 'phone', tablet: 'tablet', computer: 'computer', tv: 'tv', castvideo: 'tv' };
-        const deviceEl = $('spDevice'), nextBox = $('spNext'), nextList = $('spNextList'), stats = $('spStats');
-        function setDevice(type) {
-            if (!type) { deviceEl.hidden = true; return; }
-            const kind = DEVICE[String(type).toLowerCase()] || 'speaker';
-            deviceEl.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[kind] + '</svg>';
-            deviceEl.appendChild(document.createTextNode('on ' + (kind === 'tv' ? 'TV' : kind)));
-            deviceEl.hidden = false;
-        }
-        let nextSig = null;
-        function setQueue(q, isLive) {
-            q = isLive && Array.isArray(q) ? q.filter(t => t && t.name).slice(0, 3) : [];
-            const sig = q.map(keyOf).join('\n');
-            if (sig === nextSig) return;
-            nextSig = sig;
-            nextList.replaceChildren(...q.map(t => {
-                const li = el('li'), a = el('a', 'sp-next-item'), u = pic(t, [0, 1, 2, 3]);
-                a.href = spUrl(t); a.target = '_blank'; a.rel = 'noopener';
-                a.setAttribute('aria-label', t.name + ' by ' + artistOf(t) + ', open on Spotify');
-                if (u) { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.onerror = () => im.remove(); im.src = u; a.appendChild(im); } else a.appendChild(el('span', 'sp-next-noart'));
-                const tx = el('span', 'sp-next-txt'); tx.appendChild(el('b', '', t.name)); tx.appendChild(el('span', '', ' · ' + artistOf(t)));
-                a.appendChild(tx); li.appendChild(a); return li;
-            }));
-            nextBox.hidden = !q.length;
-        }
+        // ---- extras sent with /music: today's stats ----
+        const stats = $('spStats');
         function setStats(st) {
             st = st && typeof st === 'object' ? st : {};
             const n = Math.floor(+st.today_songs || 0), ms = +st.today_ms || 0, rep = st.on_repeat;
@@ -694,15 +785,120 @@
             repeat.hidden = !ok;
             if (ok) { const t = $('spRepeatTxt'); t.textContent = 'On repeat: '; t.appendChild(el('b', '', String(rep.artist))); t.appendChild(document.createTextNode(' · ' + Math.floor(+rep.plays) + ' plays')); }
             stats.hidden = today.hidden && repeat.hidden;
+            lastToday = st;
         }
         function extras(data, t0, isLive) {
-            setDevice(isLive ? t0.device : '');
-            setQueue(data.queue, isLive);
             setStats(data.stats);
         }
 
+        // ---- listening stats (the "Stats" view under My top): hand-built SVG charts, each with a text summary ----
+        const NS = 'http://www.w3.org/2000/svg';
+        const svgEl = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+        const hourName = h => (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM');
+        const pctOk = v => Number.isFinite(+v) && +v >= 0 && +v <= 100;
+        function card(title, cls) { const c = el('div', 'sp-st' + (cls ? ' ' + cls : '')); c.setAttribute('role', 'group'); c.setAttribute('aria-label', title); c.appendChild(el('h4', '', title)); return c; }
+        function txt(parts) { const p = el('p', 'sp-st-txt'); parts.forEach(x => p.appendChild(typeof x === 'string' ? document.createTextNode(x) : el('b', '', x.b))); return p; }
+        function ring(pcts, colors, center, sub) {   // donut: segments in order, starting at 12 o'clock
+            const s = svgEl('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' });
+            s.appendChild(svgEl('circle', { class: 'sp-st-track', cx: 60, cy: 60, r: 46 }));
+            let at = 0;
+            pcts.forEach((p, i) => {
+                if (!(p > 0)) return;
+                const c = svgEl('circle', { class: 'sp-st-ring', cx: 60, cy: 60, r: 46, pathLength: 100, stroke: colors[i] });
+                c.style.setProperty('--len', Math.max(p - (pcts.length > 1 ? 4 : 0), 1)); c.style.strokeDashoffset = -at - (pcts.length > 1 ? 2 : 0);
+                c.style.transitionDelay = (i * 250) + 'ms'; s.appendChild(c); at += p;
+            });
+            s.appendChild(svgEl('text', { x: 60, y: 62, class: 'sp-st-big' }, center));
+            if (sub) s.appendChild(svgEl('text', { x: 60, y: 80, class: 'sp-st-small' }, sub));
+            return s;
+        }
+        function clockChart(clock, peak) {
+            const max = Math.max(...clock, 1), s = svgEl('svg', { viewBox: '0 0 240 240', 'aria-hidden': 'true' }), C = 120;
+            s.appendChild(svgEl('circle', { class: 'sp-st-face', cx: C, cy: C, r: 52 }));
+            [44, 37, 30].forEach(r => s.appendChild(svgEl('circle', { class: 'sp-st-groove', cx: C, cy: C, r })));
+            clock.forEach((v, h) => {
+                const a = (h / 24) * Math.PI * 2 - Math.PI / 2, r0 = 60, len = v > 0 ? 10 + (v / max) * 46 : 3;
+                const x1 = C + Math.cos(a) * r0, y1 = C + Math.sin(a) * r0, x2 = C + Math.cos(a) * (r0 + len), y2 = C + Math.sin(a) * (r0 + len);
+                const l = svgEl('line', { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1), 'stroke-width': 7.5, pathLength: 1,
+                    class: 'sp-st-bar sp-st-draw' + (v <= 0 ? ' zero' : h === peak ? ' peak' : '') });
+                l.style.transitionDelay = (h * 25) + 'ms'; s.appendChild(l);
+            });
+            [[0, '12a'], [6, '6a'], [12, '12p'], [18, '6p']].forEach(([h, t]) => {
+                const a = (h / 24) * Math.PI * 2 - Math.PI / 2;
+                s.appendChild(svgEl('text', { class: 'sp-st-hr', x: (C + Math.cos(a) * 113).toFixed(1), y: (C + Math.sin(a) * 113).toFixed(1) }, t));
+            });
+            s.appendChild(svgEl('text', { x: C, y: C - 8, class: 'sp-st-small' }, 'peak'));
+            s.appendChild(svgEl('text', { x: C, y: C + 18, class: 'sp-st-big' }, peak >= 0 ? hourName(peak) : '—'));
+            return s;
+        }
+        const ICO = {
+            mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+            note: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
+        };
+        function tile(icon, big, small) {
+            const d = el('div'), i = el('span', 'sp-st-ico');
+            i.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[icon] + '</svg>';
+            const p = el('p'); p.appendChild(el('b', '', big)); p.appendChild(document.createTextNode(small));
+            d.appendChild(i); d.appendChild(p); return d;
+        }
+        function drawStats(st) {
+            const grid = $('spStatsGrid'), cards = [];
+            st = st && typeof st === 'object' ? st : {};
+            const clock = Array.isArray(st.clock) && st.clock.length === 24 ? st.clock.map(v => Math.max(0, +v || 0)) : null;
+            if (clock && clock.some(v => v > 0)) {
+                const peak = Number.isInteger(st.peak_hour) ? st.peak_hour : clock.indexOf(Math.max(...clock));
+                const c = card('Listening clock', 'sp-st-clock'); c.appendChild(clockChart(clock, peak));
+                const busy = clock.map((v, h) => [v, h]).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]).slice(0, 3).map(x => hourName(x[1]));
+                c.appendChild(txt(['When my last ' + (st.recent_plays || 50) + ' songs played. Peak: ', { b: hourName(peak) }, busy.length > 1 ? '. Also busy around ' + busy.slice(1).join(' and ') + '.' : '.']));
+                cards.push(c);
+            }
+            const decs = (Array.isArray(st.decades) ? st.decades : []).filter(d => d && d.decade && pctOk(d.share)).slice(0, 6);
+            if (decs.length) {
+                const c = card('Decades'), box = el('div', 'sp-st-dec'), fav = st.favorite_decade || decs.slice().sort((a, b) => b.share - a.share)[0].decade;
+                box.setAttribute('aria-hidden', 'true');
+                decs.forEach(d => { const col = el('div', d.decade === fav ? 'top' : ''); col.appendChild(el('em', '', Math.round(d.share) + '%')); const bar = el('span'); bar.style.setProperty('--h', Math.max(+d.share, 3)); col.appendChild(bar); col.appendChild(el('small', '', String(d.decade))); box.appendChild(col); });
+                c.appendChild(box);
+                c.appendChild(txt(['My top songs are mostly from the ', { b: String(fav) }, ' (' + decs.map(d => d.decade + ': ' + Math.round(d.share) + '%').join(', ') + ').']));
+                cards.push(c);
+            }
+            if (pctOk(st.loyalty)) {
+                const L = Math.round(+st.loyalty), c = card('Old favourites vs new finds'), rb = el('div', 'sp-st-ringbox');
+                rb.appendChild(ring([L, 100 - L], ['#1DB954', '#ff9f43'], L + '%', 'loyal'));
+                const lg = el('ul', 'sp-st-legend'); lg.setAttribute('aria-hidden', 'true');
+                const a = el('li', '', L + '% old favourites'); a.style.setProperty('--c', '#1DB954');
+                const b = el('li', '', (100 - L) + '% new finds'); b.style.setProperty('--c', '#ff9f43');
+                lg.appendChild(a); lg.appendChild(b); rb.appendChild(lg); c.appendChild(rb);
+                const finds = (Array.isArray(st.new_finds) ? st.new_finds : []).filter(x => typeof x === 'string' && x).slice(0, 6);
+                if (finds.length) { const ch = el('div', 'sp-st-chips'); finds.forEach(f => ch.appendChild(el('span', '', f))); c.appendChild(ch); }
+                c.appendChild(txt([{ b: L + '%' }, ' of my top artists right now are long-time favourites' + (finds.length ? '. New finds: ' + finds.join(', ') + '.' : '.')]));
+                cards.push(c);
+            }
+            const gauges = [];
+            if (pctOk(st.mainstream)) gauges.push(['mainstream', Math.round(+st.mainstream), 'Mainstream meter', '#8e6cf0']);
+            gauges.forEach(([k, v, title, col]) => {
+                const c = card(title), rb = el('div', 'sp-st-ringbox');
+                rb.appendChild(ring([v], [col], v + '%', k));
+                const p = el('p', 'sp-st-txt'); p.textContent = 'My taste is ' + v + '% mainstream (100 = everyone’s playlist).';
+                rb.appendChild(p); c.appendChild(rb); cards.push(c);
+            });
+            const genres = (Array.isArray(st.genres) ? st.genres : []).filter(g => g && g.name && pctOk(g.share)).slice(0, 8);
+            if (genres.length) {
+                const c = card('Genres'), bub = el('div', 'sp-st-bub'); bub.setAttribute('aria-hidden', 'true');
+                genres.forEach(g => { const s = el('span', '', g.name); s.style.setProperty('--s', Math.round(g.share)); bub.appendChild(s); });
+                c.appendChild(bub); c.appendChild(txt(['Top genres: ' + genres.map(g => g.name + ' ' + Math.round(g.share) + '%').join(', ') + '.']));
+                cards.push(c);
+            }
+            const tiles = el('div', 'sp-st-tiles');
+            if (+st.recent_artists > 0) tiles.appendChild(tile('mic', st.recent_artists + ' artists', ' in my last ' + (st.recent_plays || 50) + ' plays'));
+            const td = lastToday;
+            if (td && +td.today_songs > 0) { const m = Math.round((+td.today_ms || 0) / 60000), h = Math.floor(m / 60); tiles.appendChild(tile('note', (td.capped ? '50+' : td.today_songs) + ' songs today', m ? (h ? h + ' h ' : '') + (m % 60) + ' m of music' : '')); }
+            if (tiles.children.length) { const c = card('By the numbers', 'sp-st-wide'); c.appendChild(tiles); cards.push(c); }
+            grid.replaceChildren(...cards);
+            return cards.length > 0;
+        }
+        let lastToday = null;
         // ---- my top artists and songs (fetched once; hidden until Spotify allows it) ----
-        const topBox = $('spTop'), topPanel = $('spTopPanel'), tabs = Array.from(topBox.querySelectorAll('.sp-tab'));
+        const topBox = $('spTop'), topPanel = $('spTopPanel'), tabs = Array.from($('spRanges').querySelectorAll('.sp-tab'));
         let top = null, range = 'short';
         const artistPic = a => https(typeof a.image === 'string' ? a.image : (Array.isArray(a.image) ? (a.image[2]?.['#text'] || a.image[1]?.['#text'] || a.image[0]?.['#text'] || a.image[0]?.url) : ''));
         const listOf = (o, r) => (o && Array.isArray(o[r]) ? o[r] : []).filter(x => x && x.name).slice(0, 10);
@@ -734,6 +930,7 @@
             if (!tab || tab.disabled) return;
             tabs.forEach(t => { const on = t === tab; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
             topPanel.setAttribute('aria-labelledby', tab.id);
+            slide($('spRanges'));
             if (focus) tab.focus();
             if (r === range) return;
             range = r;
@@ -754,20 +951,69 @@
                 if (to) { e.preventDefault(); selectRange(to.dataset.range, true); }
             });
         });
-        fetch('https://vishal-chat.vishaljjohn.workers.dev/music/top')   // see cloudflare-worker.js; 6-hour cache on the Worker
-            .then(r => { if (!r.ok) throw new Error('top ' + r.status); return r.json(); })
-            .then(d => {
-                const has = r => listOf(d.artists, r).length + listOf(d.tracks, r).length > 0;
-                if (!d || !['short', 'medium', 'long'].some(has)) return;
-                top = d;
-                tabs.forEach(t => { t.disabled = !has(t.dataset.range); });
-                const first = tabs.find(t => !t.disabled).dataset.range;
-                range = '';
-                selectRange(first);
-                drawTop(); topPanel.classList.remove('fade');
-                topBox.hidden = false;
-            })
-            .catch(() => {});   // not connected yet: leave the section hidden
+        // sliding pill under the selected tab
+        function slide(list) {
+            const ind = list.querySelector('.sp-ind'), on = list.querySelector('[aria-selected="true"]');
+            if (!ind || !on || !on.offsetWidth) return;
+            ind.style.width = on.offsetWidth + 'px'; ind.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+        }
+        addEventListener('resize', () => { slide($('spRanges')); slide($('spSeg')); });
+        // Artists & songs | Stats
+        const views = Array.from($('spSeg').querySelectorAll('.sp-tab'));
+        let statsDrawn = false;
+        function showView(v, focus) {
+            views.forEach(t => { const on = t.dataset.view === v; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; if (on && focus) t.focus(); });
+            topPanel.hidden = v !== 'lists'; $('spRanges').hidden = v !== 'lists'; $('spStatsView').hidden = v !== 'stats';
+            slide($('spSeg')); slide($('spRanges'));
+            if (v === 'stats') {
+                if (!statsDrawn) { statsDrawn = true; drawStats(top && top.stats); }
+                const g = $('spStatsGrid'); g.classList.remove('drawn'); void g.offsetWidth;
+                requestAnimationFrame(() => requestAnimationFrame(() => g.classList.add('drawn')));   // charts draw in each time
+            }
+        }
+        views.forEach(t => {
+            t.addEventListener('click', () => showView(t.dataset.view));
+            t.addEventListener('keydown', e => {
+                const on = views.filter(x => !x.hidden), i = on.indexOf(t);
+                const to = { ArrowRight: on[(i + 1) % on.length], ArrowLeft: on[(i - 1 + on.length) % on.length], Home: on[0], End: on[on.length - 1] }[e.key];
+                if (to) { e.preventDefault(); showView(to.dataset.view, true); }
+            });
+        });
+        // collapsed on load; /music/top (6-hour cache on the Worker) is fetched the first time it opens
+        const topToggle = $('spTopToggle'), topBody = $('spTopBody');
+        let topAsked = false;
+        function loadTop() {
+            topAsked = true;
+            $('spTopLoad').hidden = false; $('spTopNa').hidden = true;
+            fetch('https://vishal-chat.vishaljjohn.workers.dev/music/top')
+                .then(r => { if (!r.ok) throw new Error('top ' + r.status); return r.json(); })
+                .then(d => {
+                    const has = r => listOf(d.artists, r).length + listOf(d.tracks, r).length > 0;
+                    if (!d || !['short', 'medium', 'long'].some(has)) throw new Error('empty');
+                    top = d;
+                    tabs.forEach(t => { t.disabled = !has(t.dataset.range); });
+                    const first = tabs.find(t => !t.disabled).dataset.range;
+                    range = '';
+                    selectRange(first);
+                    drawTop(); topPanel.classList.remove('fade');
+                    $('spTopHead').hidden = false;
+                    const st = d.stats && typeof d.stats === 'object' ? d.stats : null;
+                    views[1].hidden = !(st && (st.clock || st.decades || st.loyalty != null || st.recent_artists || st.genres || st.mainstream != null));
+                    showView('lists');
+                })
+                .catch(() => { $('spTopNa').hidden = false; topAsked = false; })   // not available: say so (and try again next time it opens)
+                .finally(() => { $('spTopLoad').hidden = true; });
+        }
+        topToggle.addEventListener('click', () => {
+            const open = topToggle.getAttribute('aria-expanded') !== 'true';
+            topToggle.setAttribute('aria-expanded', open);
+            topBody.classList.toggle('open', open);
+            if (open && !topAsked && !top) loadTop();
+            if (open) setTimeout(() => { slide($('spSeg')); slide($('spRanges')); }, 30);
+        });
+
+        // pause the record, blobs and equalizers while the widget is off screen
+        if ('IntersectionObserver' in window) new IntersectionObserver(es => es.forEach(e => sec.classList.toggle('sp-paused', !e.isIntersecting))).observe(sec);
 
         // gentle 3D tilt of the album art under a mouse (not on touch, not with reduced motion)
         const wrap = sec.querySelector('.sp-art-wrap');
@@ -801,6 +1047,8 @@
         document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
     })();
     </script>
+    <script src="assets/music-recs.js"></script>
+    <script>musicRecs.attach({ button: document.getElementById('spRecBtn'), host: document.getElementById('spRecHost') });</script>
     <script src="assets/site.js"></script>
     <script src="assets/chat-widget.js" defer></script>
     <script src="assets/theme.js"></script>

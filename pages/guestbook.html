@@ -149,6 +149,54 @@
         .gb-admin .gb-approve-all { background: #1f9d55; }
         .gb-admin .gb-approve-all:hover { background: #18804a; }
         .gb-admin .gb-warn { color: #b42318; font-weight: 600; }
+        /* song recommendations log (only with ?admin and a working key) */
+        .rec-admin { margin: 0 0 28px; padding: 16px; border-radius: 12px; background: #f3faf5; border: 1px solid #cfe9d8; }
+        .rec-admin[hidden] { display: none; }
+        .rec-admin-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .rec-admin h3 { margin: 0; font-size: 18px; }
+        .rec-pl { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: #1DB954; color: #fff !important; font-size: 13px; font-weight: 700; text-decoration: none; }
+        .rec-pl:hover { background: #18a04a; }
+        .rec-sum { margin: 6px 0 0; font-size: 13.5px; color: #555; }
+        .rec-hint { margin: 10px 0 0; padding: 10px 12px; border-radius: 8px; background: #fff4e5; border: 1px solid #f3c98b; font-size: 13.5px; color: #6b4500; }
+        .rec-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+        .rec-item { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; padding: 10px; border-radius: 10px; background: #fff; border: 1px solid #e3ebe6; }
+        .rec-item img, .rec-noart { width: 52px; height: 52px; border-radius: 6px; object-fit: cover; background: #dfe7e2; display: block; }
+        .rec-main { min-width: 0; }
+        .rec-song { display: block; font-weight: 700; font-size: 15px; color: inherit; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        a.rec-song:hover { text-decoration: underline; }
+        .rec-artist { font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rec-from { grid-column: 2 / -1; font-size: 13px; color: #333; overflow-wrap: anywhere; }
+        .rec-from div + div { margin-top: 3px; }
+        .rec-from q { font-style: italic; }
+        .rec-anon { color: #888; font-style: italic; }
+        .rec-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .rec-time { font-size: 12px; color: #777; white-space: nowrap; }
+        .rec-badge { font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+        .rec-badge.ok { background: #dcf5e4; color: #146c36; }
+        .rec-badge.no { background: #fde8e8; color: #a32020; }
+        .rec-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+        .rec-actions button { min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #ccd5cf; background: #fff; color: #333; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+        .rec-actions button:hover { background: #f1f4f2; }
+        .rec-actions .rec-retry { background: #1DB954; border-color: #1DB954; color: #fff; }
+        .rec-actions .rec-retry:hover { background: #18a04a; }
+        .rec-actions button[disabled] { opacity: .55; cursor: default; }
+        .rec-empty { margin: 12px 0 0; font-size: 14px; color: #666; }
+        html.dark .rec-admin { background: #15201a; border-color: #24402e; }
+        html.dark .rec-sum, html.dark .rec-artist, html.dark .rec-time, html.dark .rec-empty { color: #9aa4b2; }
+        html.dark .rec-item { background: #1a1f26; border-color: #2a313c; }
+        html.dark .rec-from { color: #d5dbe3; }
+        html.dark .rec-hint { background: #2b2214; border-color: #5c4520; color: #f3d39b; }
+        html.dark .rec-actions button { background: #1a1f26; border-color: #3a434f; color: #e8ecf1; }
+        html.dark .rec-actions .rec-retry { background: #1DB954; border-color: #1DB954; color: #08130c; }
+        html.dark .rec-badge.ok { background: #173d25; color: #7ee2a0; }
+        html.dark .rec-badge.no { background: #4a1c1c; color: #ffb0b0; }
+        @media (max-width: 480px) {
+            .rec-admin { padding: 12px; }
+            .rec-item { grid-template-columns: 44px minmax(0, 1fr); }
+            .rec-item img, .rec-noart { width: 44px; height: 44px; }
+            .rec-meta { grid-column: 1 / -1; justify-content: flex-start; }
+            .rec-actions button { min-height: 44px; flex: 1; }
+        }
         .mod { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; z-index: 3; }
         /* the writer's own notes get a small delete button (only on the device that pinned them) */
         .note-del {
@@ -244,6 +292,16 @@
             </form>
             <p class="gb-admin-msg" id="gbAdminMsg" role="status"></p>
         </div>
+
+        <section class="rec-admin" id="recAdmin" aria-labelledby="recAdminH" hidden>
+            <div class="rec-admin-head">
+                <h3 id="recAdminH">Song recommendations</h3>
+                <a class="rec-pl" id="recPl" target="_blank" rel="noopener" hidden>Open the playlist</a>
+            </div>
+            <p class="rec-sum" id="recSum" role="status"></p>
+            <p class="rec-hint" id="recHint" hidden>Some songs didn&rsquo;t reach the playlist. Reconnect Spotify at <a href="https://vishal-chat.vishaljjohn.workers.dev/spotify/connect" target="_blank" rel="noopener">vishal-chat&hellip;/spotify/connect</a> (it needs the new playlist permission), then press <b>Retry add</b>.</p>
+            <ol class="rec-list" id="recList"></ol>
+        </section>
 
         <p class="gt-note">Google Translate can't send messages from this page. To leave a note, <a class="gt-orig" href="https://www.vishaljohn.com/pages/guestbook.html">open the original page</a>. You can still write in your own language.</p>
         <div class="compose-wrap">
@@ -511,6 +569,66 @@
                 amsg.appendChild(w);
             }
         }
+        // ---- song recommendations log (Worker /recs; songs are already in the private playlist) ----
+        var REC_API = 'https://vishal-chat.vishaljjohn.workers.dev/recs';
+        function recHttps(u) { return typeof u === 'string' && /^https:\/\/[^\s"'<>]+$/i.test(u) ? u : ''; }
+        function recEl(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+        function recWhen(t) { var d = new Date(+t || 0); return isNaN(d) || !t ? '' : d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); }
+        function recFrom(by, note) {
+            var row = recEl('div');
+            if (!by && !note) { row.className = 'rec-anon'; row.textContent = 'No name or note'; return row; }
+            row.appendChild(recEl('b', '', by || 'Someone'));
+            if (note) { row.appendChild(document.createTextNode(': ')); row.appendChild(recEl('q', '', note)); }
+            return row;
+        }
+        function recRender(d) {
+            var box = document.getElementById('recAdmin'), list = document.getElementById('recList'), recs = Array.isArray(d.recs) ? d.recs : [];
+            box.hidden = false;
+            var pl = document.getElementById('recPl'), plUrl = recHttps(d.playlist_url);
+            pl.hidden = !plUrl; if (plUrl) pl.href = plUrl;
+            var missed = recs.filter(function (r) { return !r.playlist; }).length;
+            document.getElementById('recHint').hidden = !(missed || d.connected === false);
+            document.getElementById('recSum').textContent = recs.length ? recs.length + ' song' + (recs.length === 1 ? '' : 's') + ' recommended, newest first' + (missed ? '. ' + missed + ' not in the playlist yet.' : '. All in the playlist.') : 'No songs recommended yet.';
+            list.replaceChildren.apply(list, recs.map(function (r) {
+                var li = recEl('li', 'rec-item'), img = recHttps(r.image), url = recHttps(r.url);
+                if (img) { var im = new Image(); im.alt = ''; im.loading = 'lazy'; im.src = img; li.appendChild(im); } else li.appendChild(recEl('span', 'rec-noart'));
+                var main = recEl('div', 'rec-main'), song = recEl(url ? 'a' : 'span', 'rec-song', r.name || 'Unknown song');
+                if (url) { song.href = url; song.target = '_blank'; song.rel = 'noopener'; }
+                main.appendChild(song); main.appendChild(recEl('div', 'rec-artist', r.artist || '')); li.appendChild(main);
+                var meta = recEl('div', 'rec-meta');
+                meta.appendChild(recEl('span', 'rec-badge ' + (r.playlist ? 'ok' : 'no'), r.playlist ? '\u2713 In playlist' : 'Not added'));
+                meta.appendChild(recEl('span', 'rec-time', recWhen(r.t)));
+                li.appendChild(meta);
+                var from = recEl('div', 'rec-from');
+                from.appendChild(recFrom(r.by, r.note));
+                (Array.isArray(r.more) ? r.more : []).forEach(function (m) { if (m) from.appendChild(recFrom(m.by, m.note)); });
+                li.appendChild(from);
+                var act = recEl('div', 'rec-actions');
+                if (!r.playlist) { var rt = recEl('button', 'rec-retry', 'Retry add'); rt.type = 'button'; rt.addEventListener('click', function () { recModerate(r.rid, 'retry', rt); }); act.appendChild(rt); }
+                var rm = recEl('button', 'rec-remove', 'Remove'); rm.type = 'button';
+                rm.setAttribute('aria-label', 'Remove ' + (r.name || 'this song') + ' from the log' + (r.playlist ? ' and the playlist' : ''));
+                rm.addEventListener('click', function () { if (confirm('Remove \u201c' + (r.name || 'this song') + '\u201d' + (r.playlist ? ' from the log and the playlist?' : ' from the log?'))) recModerate(r.rid, 'remove', rm); });
+                act.appendChild(rm); li.appendChild(act);
+                return li;
+            }));
+        }
+        function recLoad() {
+            return fetch(REC_API, { headers: { 'X-Admin-Key': adminKey } })
+                .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+                .then(recRender)
+                .catch(function () { var box = document.getElementById('recAdmin'); box.hidden = false; document.getElementById('recSum').textContent = 'Couldn\u2019t load song recommendations. Is the Worker deployed?'; });
+        }
+        function recModerate(rid, action, btn) {
+            btn.disabled = true;
+            fetch(REC_API + '/moderate', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': adminKey }, body: JSON.stringify({ rid: rid, action: action }) })
+                .then(function (r) { if (r.status === 429) throw new Error('locked'); if (!r.ok) throw new Error(); return r.json(); })
+                .then(function (d) {
+                    recRender(d);
+                    if (action === 'retry' && !d.recs.some(function (x) { return x.rid === rid && x.playlist; })) alert('Still couldn\u2019t add it. Reconnect Spotify first (see the note above).');
+                    if (action === 'remove' && d.unlisted === false) alert('Removed from the log, but Spotify didn\u2019t confirm removing it from the playlist. Check the playlist.');
+                })
+                .catch(function (err) { btn.disabled = false; alert(err && err.message === 'locked' ? 'Too many wrong keys. Try again in 15 minutes.' : 'That didn\u2019t work. Try again.'); });
+        }
         // the moderation key lives only for this tab (sessionStorage); an older copy left in localStorage moves over once
         function adminKeyStore(v) {
             try {
@@ -528,7 +646,7 @@
             keyIn.value = adminKeyStore();
             document.getElementById('gbAdminForm').addEventListener('submit', function (e) {
                 e.preventDefault(); adminKey = keyIn.value.trim(); amsg.textContent = 'Loading\u2026';
-                load().then(function (d) { adminKeyStore(adminKey); adminStatus(d); })
+                load().then(function (d) { adminKeyStore(adminKey); adminStatus(d); recLoad(); })
                     .catch(function (err) {
                         adminKey = ''; document.getElementById('gbApproveAll').hidden = true;
                         amsg.textContent = err.message === 'key' ? 'That key didn\u2019t work.' : err.message === 'locked' ? 'Too many wrong keys. Try again in 15 minutes.' : 'Couldn\u2019t reach the guestbook. Is the Worker deployed?';

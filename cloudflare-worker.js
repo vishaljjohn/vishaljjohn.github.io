@@ -497,13 +497,19 @@ function gbProblem(name, from, msg) {
   if (name.length < 1 || name.length > 40) return { error: "Please add your name (up to 40 characters).", field: "name" };
   if (from.length > 40) return { error: "Keep \"from\" to 40 characters.", field: "from" };
   if (msg.length < 2 || msg.length > 240) return { error: "Notes can be 2 to 240 characters.", field: "msg" };
-  const all = name + " " + from + " " + msg;
-  if (/https?:|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|ru|xyz|info|biz|ly|gg|me)\b/i.test(all)) return { error: "Links aren't allowed on notes.", field: "msg" };
+  const bad = gbBadText(name + " " + from + " " + msg);
+  if (bad === "link") return { error: "Links aren't allowed on notes.", field: "msg" };
+  if (bad === "rude") return { error: "Please keep notes kind.", field: "msg" };
+  return null;
+}
+// "link" | "rude" | null: the guestbook's link and word filters, shared with song recommendations
+function gbBadText(all) {
+  if (/https?:|www\.|\b[a-z0-9-]+\.(com|net|org|io|co|ru|xyz|info|biz|ly|gg|me)\b/i.test(all)) return "link";
   const leet = all.toLowerCase().replace(/[01345789@$]/g, function (c) { return { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t", 8: "b", 9: "g", "@": "a", "$": "s" }[c]; });
   const words = leet.split(/[^a-z]+/).filter(Boolean);
   const squeezed = words.join(" ").replace(/(.)\1+/g, "$1");
   if (GB_ANYWHERE.some(function (w) { return leet.indexOf(w) >= 0 || squeezed.indexOf(w) >= 0; }) ||
-      words.some(function (w) { return GB_WHOLE.indexOf(w) >= 0; })) return { error: "Please keep notes kind.", field: "msg" };
+      words.some(function (w) { return GB_WHOLE.indexOf(w) >= 0; })) return "rude";
   return null;
 }
 async function gbLooksBad(env, text) {
@@ -762,7 +768,7 @@ async function handleContact(request, env, origin, cors, url, ctx) {
 // to ListenBrainz, so the widget never goes blank.
 const SP_CLIENT_ID = "6ddd19ce38154fee85f78d72b4adc813";   // public by design (PKCE)
 const SP_REDIRECT = "https://vishal-chat.vishaljjohn.workers.dev/spotify/callback";
-const SP_SCOPES = "user-read-currently-playing user-read-recently-played user-top-read playlist-modify-private";   // all read-only: the site can never control playback
+const SP_SCOPES = "user-read-currently-playing user-read-recently-played user-top-read playlist-modify-private";   // read-only, plus adding approved visitor picks to one private playlist; the site can never control playback
 let SP_MEM = null;   // {access, exp} cached per Cloudflare server
 
 async function spConnected(env) { return !!(env.VISITS && await env.VISITS.get("sp_auth").catch(() => null)); }
@@ -955,6 +961,154 @@ function spStats(res, recent) {
   return st;
 }
 
+// ---- "Recommend me a song": visitors search Spotify and pick a song; it is added straight to one private
+// playlist on Vishal's account. Who sent it (and why) is private: only Vishal sees the log, in pages/guestbook.html?admin.
+// KV: "recs" (the log, newest first, every song once) and "recs_playlist" ({id, url}, written once).
+// KV writes: one per accepted recommendation, one per remove or retry.
+const RECS_MAX = 500, RECS_PER_IP = 3, RECS_PER_DAY = 40, RECS_SEARCH_PER_MIN = 20;
+const RECS_PLAYLIST = { name: "Songs my visitors recommended", public: false, description: "Recommended by visitors to vishaljohn.com" };
+const RECS_IP = new Map(), RECS_SEARCH_IP = new Map();
+const SP_API = "https://api.spotify.com/v1/";
+// Spotify Web API call with the owner's token -> {status, body}; status 0 if the request itself failed
+async function spApi(access, path, init) {
+  try {
+    const r = await fetch(SP_API + path, { ...(init || {}), headers: { Authorization: "Bearer " + access, ...(init && init.body ? { "Content-Type": "application/json" } : {}) } });
+    return { status: r.status, body: r.status === 204 ? {} : await r.json().catch(() => null) };
+  } catch (e) { return { status: 0, body: null }; }
+}
+// a Spotify track -> the small, trusted shape the page and the admin view use (https Spotify links only)
+function recTrack(it) {
+  const imgs = (it.album && it.album.images) || [], img = (imgs[2] || imgs[1] || imgs[0] || {}).url || "", mid = (imgs[1] || imgs[0] || {}).url || img;
+  const link = it.external_urls && it.external_urls.spotify;
+  const ok = u => typeof u === "string" && /^https:\/\/[^\s"'<>]+$/.test(u) ? u : "";
+  return { id: String(it.id || ""), name: String(it.name || "").slice(0, 200), artist: (it.artists || []).map(a => a && a.name).filter(Boolean).join(", ").slice(0, 200),
+    image: ok(mid || img), url: link && /^https:\/\/open\.spotify\.com\//.test(link) ? link : "" };
+}
+
+async function handleMusicSearch(request, env, origin, cors, url, ctx) {
+  if (!origin || !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, cors);
+  const q = gbClean(url.searchParams.get("q"), 80);
+  if (q.length < 2 || q.length > 80) return json({ error: "Type 2 to 80 characters." }, 400, cors);
+  if (bump(RECS_SEARCH_IP, request.headers.get("CF-Connecting-IP") || "unknown", 60 * 1000) > RECS_SEARCH_PER_MIN) return json({ error: "slow down" }, 429, cors);
+  const cache = caches.default, key = new Request("https://music.cache/search/v1?q=" + encodeURIComponent(q.toLowerCase()));
+  const hit = await cache.match(key);
+  if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
+  const access = await spAccess(env).catch(() => null);
+  if (!access) return json({ error: "Spotify isn't available right now." }, 503, cors);
+  const r = await spApi(access, "search?type=track&limit=6&q=" + encodeURIComponent(q));
+  if (r.status !== 200 || !r.body || !r.body.tracks) { if (r.status === 401) SP_MEM = null; return json({ error: "Spotify isn't available right now." }, 503, cors); }
+  const results = (r.body.tracks.items || []).filter(it => it && /^[A-Za-z0-9]{22}$/.test(it.id || "")).map(recTrack).filter(t => t.url && t.name);
+  const out = new Response(JSON.stringify({ results }), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=86400" } });
+  ctx.waitUntil(cache.put(key, out.clone()));
+  return new Response(out.body, { status: 200, headers: { ...Object.fromEntries(out.headers), ...cors } });
+}
+
+// make sure the private playlist exists -> {id, url} or {error: status}
+async function recsPlaylist(env, access) {
+  const have = await env.VISITS.get("recs_playlist", "json").catch(() => null);
+  if (have && have.id) return have;
+  let r = await spApi(access, "me/playlists", { method: "POST", body: JSON.stringify(RECS_PLAYLIST) });
+  if (r.status === 404) {   // older API: create under the user's id
+    const me = await spApi(access, "me");
+    if (me.status !== 200 || !me.body || !me.body.id) return { error: me.status || 502 };
+    r = await spApi(access, "users/" + encodeURIComponent(me.body.id) + "/playlists", { method: "POST", body: JSON.stringify(RECS_PLAYLIST) });
+  }
+  if ((r.status !== 200 && r.status !== 201) || !r.body || !r.body.id) return { error: r.status || 502 };
+  const link = r.body.external_urls && r.body.external_urls.spotify;
+  const pl = { id: String(r.body.id), url: link && /^https:\/\/open\.spotify\.com\//.test(link) ? link : "https://open.spotify.com/playlist/" + encodeURIComponent(r.body.id) };
+  await env.VISITS.put("recs_playlist", JSON.stringify(pl));
+  return pl;
+}
+// add ("POST") or remove ("DELETE") one track in the playlist -> true, or false (not connected, missing scope, Spotify down)
+async function recsPlaylistEdit(env, trackId, method) {
+  const access = await spAccess(env).catch(() => null);
+  if (!access) return false;
+  const pl = method === "POST" ? await recsPlaylist(env, access) : await env.VISITS.get("recs_playlist", "json").catch(() => null);
+  if (!pl || !pl.id) return false;
+  const uri = "spotify:track:" + trackId, pid = encodeURIComponent(pl.id);
+  // newer API: /items; older: /tracks (both bodies sent on remove, since the two name the list differently)
+  const body = JSON.stringify(method === "POST" ? { uris: [uri] } : { items: [{ uri }], tracks: [{ uri }] });
+  let r = await spApi(access, "playlists/" + pid + "/items", { method, body });
+  if (r.status === 404) r = await spApi(access, "playlists/" + pid + "/tracks", { method, body });
+  if (r.status === 404 && method === "POST") await env.VISITS.delete("recs_playlist");   // the playlist was deleted: make a new one next time
+  return r.status === 200 || r.status === 201;
+}
+
+async function handleRecs(request, env, origin, cors, url) {
+  if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, cors);
+  if (!env.VISITS) return json({ error: "no KV bound" }, 503, cors);
+  const load = async () => JSON.parse((await env.VISITS.get("recs")) || "[]");
+  const save = recs => env.VISITS.put("recs", JSON.stringify(recs));
+  const view = async recs => {
+    const pl = await env.VISITS.get("recs_playlist", "json").catch(() => null);
+    return { recs, playlist_url: (pl && pl.url) || "", connected: await spConnected(env) };
+  };
+
+  if (request.method === "GET" && url.pathname === "/recs") {
+    const st = await gbAdminCheck(env, request, adminKeyFrom(request, url, null));
+    if (st !== "ok") return gbDenied(st, cors);
+    return json(await view(await load()), 200, cors);
+  }
+  if (request.method !== "POST" || !origin) return json({ error: "forbidden" }, 403, cors);
+  let body;
+  try { body = await readJson(request); } catch (e) { return bodyError(e, cors); }
+  if (!body || typeof body !== "object" || Array.isArray(body)) return json({ error: "invalid json" }, 400, cors);
+
+  // Vishal's log: remove a song (from the log and the playlist), or retry one that missed the playlist
+  if (url.pathname === "/recs/moderate") {
+    const st = await gbAdminCheck(env, request, adminKeyFrom(request, url, body));
+    if (st !== "ok") return gbDenied(st, cors);
+    const rid = String(body.rid || ""), action = String(body.action || "");
+    let recs = await load();
+    const rec = recs.find(x => x.rid === rid);
+    if (!rec || (action !== "remove" && action !== "retry")) return json({ error: "unknown recommendation or action" }, 400, cors);
+    if (action === "retry") {
+      if (!rec.playlist) { rec.playlist = await recsPlaylistEdit(env, rec.id, "POST"); if (rec.playlist) await save(recs); }
+      return json(await view(recs), 200, cors);
+    }
+    const unlisted = rec.playlist ? await recsPlaylistEdit(env, rec.id, "DELETE") : true;
+    recs = recs.filter(x => x.rid !== rid);
+    await save(recs);
+    return json({ ...(await view(recs)), unlisted }, 200, cors);
+  }
+  if (url.pathname !== "/recs") return json({ error: "not found" }, 404, cors);
+
+  // a visitor recommends a song: it goes straight into Vishal's private playlist (only he sees who sent it)
+  if (body.website) return json({ ok: true, added: true }, 200, cors);   // honeypot
+  const id = String(body.id || "");
+  if (!/^[A-Za-z0-9]{22}$/.test(id)) return json({ error: "Please pick a song from the list.", field: "song" }, 400, cors);
+  const by = gbClean(body.name, 40), note = gbClean(body.note, 140);
+  if (by.length > 40) return json({ error: "Keep your name to 40 characters.", field: "name" }, 400, cors);
+  if (note.length > 140) return json({ error: "Keep it to 140 characters.", field: "note" }, 400, cors);
+  for (const [field, text] of [["name", by], ["note", note]]) {
+    const bad = gbBadText(text);
+    if (bad) return json({ error: bad === "link" ? "Links aren't allowed here." : "Please keep it kind.", field }, 400, cors);
+  }
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  if (peek(RECS_IP, ip, 3600 * 1000) >= RECS_PER_IP) return json({ error: "Thanks for all the songs! Please try again in an hour." }, 429, cors);
+  const recs = await load(), same = recs.find(x => x.id === id);
+  // daily cap on new songs, counted from the log itself (no extra KV writes)
+  if (!same && recs.filter(x => dayOf(x.t) === dayOf(Date.now())).length >= RECS_PER_DAY) return json({ error: "Vishal's playlist got lots of songs today. Please try again tomorrow!" }, 429, cors);
+  if (note && await gbLooksBad(env, (by || "Someone") + ": " + note)) return json({ error: "Please keep it kind.", field: "note" }, 400, cors);
+  bump(RECS_IP, ip, 3600 * 1000);
+  if (same) {
+    // already in the playlist (or waiting for a retry): just add this person to it
+    if (by || note) { same.more = (same.more || []).concat({ by, note, t: Date.now() }).slice(-10); await save(recs); }
+    return json({ ok: true, added: !!same.playlist }, 200, cors);
+  }
+  const access = await spAccess(env).catch(() => null);
+  if (!access) return json({ error: "Spotify isn't available right now." }, 503, cors);
+  const r = await spApi(access, "tracks/" + id);
+  if (r.status === 404 || r.status === 400) return json({ error: "Spotify doesn't know that song.", field: "song" }, 400, cors);
+  if (r.status !== 200 || !r.body || r.body.id !== id) return json({ error: "Spotify isn't available right now." }, 503, cors);
+  const t = recTrack(r.body), playlist = await recsPlaylistEdit(env, id, "POST");
+  recs.unshift({ rid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), id, name: t.name, artist: t.artist, image: t.image,
+    url: t.url || "https://open.spotify.com/track/" + id, by, note, t: Date.now(), playlist });
+  recs.length = Math.min(recs.length, RECS_MAX);
+  await save(recs);
+  return json({ ok: true, added: playlist }, 200, cors);
+}
+
 const LB_USER = "vishaljjohn";   // ListenBrainz username
 async function handleMusic(url, env, cors, ctx) {
   const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "8", 10) || 8, 1), 10);
@@ -1110,6 +1264,8 @@ async function route(request, env, ctx) {
     if (request.method === "GET" && _url.pathname === "/music") return handleMusic(_url, env, cors, ctx);
     if (request.method === "GET" && _url.pathname === "/music/preview") return handleMusicPreview(request, _url, origin, cors);
     if (request.method === "GET" && _url.pathname === "/music/top") return handleMusicTop(env, cors, ctx);
+    if (request.method === "GET" && _url.pathname === "/music/search") return handleMusicSearch(request, env, origin, cors, _url, ctx);
+    if (_url.pathname === "/recs" || _url.pathname === "/recs/moderate") return handleRecs(request, env, origin, cors, _url);
     if (_url.pathname === "/spotify/connect" || _url.pathname === "/spotify/callback") return handleSpotifyAuth(request, env, _url);
 
     if (_url.pathname === "/hit" || _url.pathname === "/stats") return handleHit(request, env, origin, cors, _url, ctx);
