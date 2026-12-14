@@ -50,7 +50,7 @@
     var css = function (c) { return 'rgb(' + c.map(function (v) { return Math.round(v * 255); }).join(',') + ')'; };
 
     var sec, host, cv, gl, prog, loc = {}, accent = null, cur = null, target = null, dark = false,
-        visible = true, raf = 0, last = 0, t = 30, W = 0, H = 0, U = 300, Q = .4, n = 8, seeds = [];
+        visible = true, raf = 0, last = 0, t = 30, W = 0, H = 0, Hs = 0, U = 300, Q = .4, n = 8, seeds = [], on = [];
     var still = matchMedia('(prefers-reduced-motion: reduce)');
 
     for (var i = 0; i < MAXB; i++) {
@@ -82,9 +82,11 @@
         var r = sec.getBoundingClientRect(), w = Math.max(1, r.width), h = Math.max(1, r.height);
         U = Math.max(150, Math.min(340, w / 3));                    // one "unit" in CSS px: blobs keep their size on any width
         Q = Math.min(.34, Math.sqrt(110000 / (w * h)));             // low-res canvas, scaled up by CSS (the blur hides it)
-        W = w / U; H = h / U;
+        W = w / U; H = h / U; if (!Hs) Hs = H;
         n = Math.max(6, Math.min(MAXB, Math.round(W * H / 1.15)));  // more blobs on a taller widget
-        if (cv) { cv.width = Math.max(1, Math.round(w * Q)); cv.height = Math.max(1, Math.round(h * Q)); }
+        // a new canvas size clears it, so redraw straight away (no blank frame); when the widget grows or shrinks (e.g. the
+        // "Recommend a song" card opening), draw() glides the blobs to the new height instead of jumping
+        if (cv) { var cw = Math.max(1, Math.round(w * Q)), ch = Math.max(1, Math.round(h * Q)); if (cw !== cv.width || ch !== cv.height) { cv.width = cw; cv.height = ch; draw(0); } }
     }
 
     var bArr = new Float32Array(MAXB * 3), cArr = new Float32Array(MAXB * 3);
@@ -92,11 +94,15 @@
         if (!gl || gl.isContextLost()) return;
         var k = 1 - Math.exp(-dt / .55);                            // colours glide to the new song's in about 2 s
         for (var c = 0; c < 3; c++) for (var j = 0; j < 3; j++) cur[c][j] += (target[c][j] - cur[c][j]) * k;
+        var g = still.matches ? 1 : 1 - Math.exp(-dt / 1.6);          // height and blob count ease over a few seconds
+        Hs += (H - Hs) * g;
         for (var i = 0; i < MAXB; i++) {
-            var s = seeds[i], on = i < n;
-            var y = (s.y * 1.1 - .05) * H + Math.sin(t * s.sp + s.ph) * Math.min(1.6, H * .45);   // slow rise and fall
+            var s = seeds[i];
+            if (on[i] == null) on[i] = i < n ? 1 : 0;
+            on[i] += ((i < n ? 1 : 0) - on[i]) * g;
+            var y = (s.y * 1.1 - .05) * Hs + Math.sin(t * s.sp + s.ph) * Math.min(1.6, Hs * .45);   // slow rise and fall
             var x = ((i * 7) % MAXB + .5) / MAXB * W + Math.sin(t * s.sp * .7 * s.wob + s.ph * 1.7) * W * .07;   // spread across, gentle sway
-            var r = on ? s.r * (1 + .14 * Math.sin(t * .23 + i)) : 0;                            // blobs breathe a little
+            var r = s.r * on[i] * (1 + .14 * Math.sin(t * .23 + i));                            // blobs breathe a little
             bArr[i * 3] = x; bArr[i * 3 + 1] = y; bArr[i * 3 + 2] = r;
             var col = cur[i % 3]; cArr[i * 3] = col[0]; cArr[i * 3 + 1] = col[1]; cArr[i * 3 + 2] = col[2];
         }
@@ -147,7 +153,7 @@
         size();
         cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; sec.classList.remove('sp-gl'); });
         cv.addEventListener('webglcontextrestored', function () { if (compile()) { sec.classList.add('sp-gl'); kick(); } });
-        if (window.ResizeObserver) new ResizeObserver(function () { size(); if (still.matches || !raf) draw(0); kick(); }).observe(sec);
+        if (window.ResizeObserver) new ResizeObserver(function () { size(); kick(); }).observe(sec);
         if (window.IntersectionObserver) new IntersectionObserver(function (es) { visible = es[es.length - 1].isIntersecting; kick(); }).observe(sec);
         document.addEventListener('visibilitychange', kick);
         if (still.addEventListener) still.addEventListener('change', kick);

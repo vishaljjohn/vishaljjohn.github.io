@@ -318,19 +318,22 @@ globalThis.fetch = realFetch;
   store.set('recs', JSON.stringify(Array.from({ length: 40 }, (_, i) => ({ rid: 'r' + i, id: 'D'.repeat(20) + String(i).padStart(2, '0'), t: Date.now(), playlist: true }))));
   [s] = await req('POST', '/recs', { id: 'E'.repeat(22) }); t('recs: daily cap of 40 new songs', s === 429);
   globalThis.fetch = realFetch; }
-// /music/top stats: feature magnet songs, binge songs and album, day-one details, per-song years for the Time machine
-{ const realFetch = globalThis.fetch, day = 864e5, iso = ms => new Date(ms).toISOString().slice(0, 10);
+// /music/top stats: feature magnet songs, binge songs and album, album tracks, artist links, per-song years for the Time machine;
+// /music: today's binge and longest session. The clock is pinned to noon in Louisville so "today" is stable.
+{ const realFetch = globalThis.fetch, realNow = Date.now, day = 864e5, iso = ms => new Date(ms).toISOString().slice(0, 10);
+  Date.now = () => Date.parse('2026-12-10T17:00:00Z');
   const al = (id, date, type = 'album') => ({ id, name: 'Album ' + id, album_type: type, release_date: date, images: [{ url: 'https://i.scdn.co/' + id + '-640' }, { url: 'https://i.scdn.co/' + id + '-300' }, { url: 'https://i.scdn.co/' + id + '-64' }], external_urls: { spotify: 'https://open.spotify.com/album/' + id } });
   const tk = (id, artists, album, extra = {}) => ({ id, name: 'Song ' + id, artists: artists.map(n => ({ name: n, id: n })), album, duration_ms: 200000, external_urls: { spotify: 'https://open.spotify.com/track/' + id }, external_ids: { isrc: 'ISRC' + id }, ...extra });
   const old = al('o', '1999-05-01'), mid = al('m', '2015-01-01'), fresh = al('f', iso(Date.now() - 5 * day), 'single');
-  const tops = [tk('1', ['Kanye West', 'Drake'], mid), tk('2', ['Kanye West'], mid), tk('3', ['Travis', 'Kanye West'], old), tk('4', ['Adele'], old), tk('5', ['Drake', 'Kanye West'], fresh), tk('6', ['Adele'], mid)];
-  const arts = ['Kanye West', 'Drake', 'Adele'].map(n => ({ id: n, name: n, images: [{ url: 'https://i.scdn.co/a-' + n }] }));
+  const tops = [tk('1', ['Kanye West', 'Drake'], mid, { track_number: 5 }), tk('2', ['Kanye West'], mid, { track_number: 2 }), tk('3', ['Travis', 'Kanye West'], old), tk('4', ['Adele'], old), tk('5', ['Drake', 'Kanye West'], fresh), tk('6', ['Adele'], mid, { track_number: 3 })];
+  const arts = ['Kanye West', 'Drake', 'Adele'].map(n => ({ id: n, name: n, images: [{ url: 'https://i.scdn.co/a-' + n }], external_urls: { spotify: 'https://open.spotify.com/artist/' + n.replace(' ', '') } }));
   const t0 = Date.now() - 3 * 3600e3, play = (track, min) => ({ played_at: new Date(t0 + min * 60000).toISOString(), track });
   const recent = [play(tops[3], 0), play(tops[0], 4), play(tops[0], 8), play(tops[1], 12), play(tops[4], 16), play(tops[5], 20), play(tops[4], 24), play(tops[3], 28), play(tops[5], 32), play(tops[4], 36), play(tops[3], 40)].reverse();
   globalThis.fetch = async u => { u = String(u);
     if (u.includes('/me/top/tracks')) return new Response(JSON.stringify({ items: tops }));
     if (u.includes('/me/top/artists')) return new Response(JSON.stringify({ items: arts }));
     if (u.includes('/player/recently-played')) return new Response(JSON.stringify({ items: recent }));
+    if (u.includes('api.deezer.com/search/artist')) { const q = decodeURIComponent(u.split('q=')[1]); return new Response(JSON.stringify({ data: [{ name: q.toUpperCase() + ' Tribute', nb_fan: 1 }, { name: q, nb_fan: { 'Kanye West': 9e6, Drake: 2e7, Adele: 4e4 }[q] }] })); }
     return new Response('{}', { status: 404 }); };
   const r = await worker.fetch(new Request('https://w.dev/music/top', { headers: { Origin: O } }), env, { waitUntil() {} }); const st = (await r.json()).stats || {};
   const mg = st.magnet || {};
@@ -339,9 +342,21 @@ globalThis.fetch = realFetch;
   const bg = st.binge || {};
   t('top: binge lists its songs in play order (repeats folded)', bg.artist === 'Kanye West' && bg.n === 3 && bg.tracks && bg.tracks.length === 2 && bg.tracks[0].name === 'Song 1' && bg.tracks[0].x === 2 && bg.tracks[1].name === 'Song 2' && bg.minutes === 8, bg);
   t('top: binge album when the whole run is one album', bg.album && bg.album.name === 'Album m' && bg.album.image === 'https://i.scdn.co/m-64');
-  const d1 = st.day_one || {};
-  t('top: day-one is the most-played new song with dates', d1.song === 'Song 5' && d1.plays === 3 && d1.release === fresh.release_date && Array.isArray(d1.played) && d1.played.length === 3 && d1.played[0] < d1.played[2] && d1.image === 'https://i.scdn.co/f-300' && d1.isrc === 'ISRC5' && d1.songs === 1 && d1.total === 3, d1);
+  const tal = st.top_album || {};
+  t('top: album on repeat lists its top songs in album order', tal.name === 'Album m' && Array.isArray(tal.tracks) && tal.tracks.length === 3 && tal.tracks.map(x => x.name).join() === 'Song 2,Song 6,Song 1' && tal.tracks[0].n === 2 && tal.tracks[0].isrc === 'ISRC2', tal.tracks);
+  t('top: old favourites and new finds as artist links', Array.isArray(st.faves) && st.faves.length === 3 && st.faves[0].name === 'Kanye West' && st.faves[0].url === 'https://open.spotify.com/artist/KanyeWest' && st.faves[0].image === 'https://i.scdn.co/a-Kanye West' && Array.isArray(st.finds) && st.finds.length === 0, st.faves);
+  t('top: no day-one card data', st.day_one === undefined);
+  const lk = st.lowkey || {};
+  t('top: low-key artists from Deezer fans (Spotify sends no popularity)', lk.source === 'deezer_fans' && lk.of === 3 && lk.under === 33 && lk.artists && lk.artists.map(x => x.name).join() === 'Adele,Kanye West,Drake' && lk.artists[0].fans === 4e4 && lk.artists[0].url === 'https://open.spotify.com/artist/Adele', lk);
+  arts.forEach((a, i) => { a.popularity = [80, 30, 45][i]; });
+  const realCaches = globalThis.caches; globalThis.caches = { default: { match: async () => null, put: async () => {} } };
+  { const r3 = await worker.fetch(new Request('https://w.dev/music/top', { headers: { Origin: O } }), env, { waitUntil() {} }); const l2 = ((await r3.json()).stats || {}).lowkey || {};
+    t('top: low-key artists use Spotify popularity when sent', l2.source === 'popularity' && l2.under === 67 && l2.artists[0].name === 'Drake' && l2.artists[0].popularity === 30, l2); }
+  globalThis.caches = realCaches;
   t('top: years for the Time machine dots', Array.isArray(st.years) && st.years.length === 6 && st.years[0][0] === 2015 && st.years[0][1] === 'Song 1' && st.years[0][2] === 'Kanye West', st.years);
+  { const r2 = await worker.fetch(new Request('https://w.dev/music?limit=5', { headers: { Origin: O, 'CF-Connecting-IP': '6.7.8.9' } }), env, { waitUntil() {} }); const ms = (await r2.json()).stats || {};
+    t('music: today binge with songs', ms.day === '2026-12-10' && ms.binge && ms.binge.artist === 'Kanye West' && ms.binge.n === 3 && ms.binge.tracks.length === 2 && typeof ms.binge.at === 'string', ms.binge);
+    t('music: today longest session', ms.session && ms.session.songs === 11 && ms.session.minutes === 40, ms.session); }
   t('top: oldest and newest carry covers', st.oldest && st.oldest.year === 1999 && st.oldest.image && st.newest && st.newest.name === 'Song 5' && st.newest.url === 'https://open.spotify.com/track/5', [st.oldest, st.newest]);
-  globalThis.fetch = realFetch; }
+  Date.now = realNow; globalThis.fetch = realFetch; }
 console.log(out.join('\n'));

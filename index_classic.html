@@ -544,22 +544,40 @@
         .sp-tm-read { min-height: 2.7em; margin: 6px 0 0; padding: 6px 10px; border-radius: 10px; background: var(--sp-field); font-size: 12.5px; line-height: 1.35; color: var(--sp-muted); }
         .sp-tm-read b { color: var(--sp-ink); }
         .sp-tm-ends2 { margin-top: 6px; }
-        /* day-one fan: cover, play button and a release -> today timeline */
-        .sp-d1 { display: flex; align-items: center; gap: 14px; }
-        .sp-d1-cover { flex: 0 0 auto; width: clamp(64px, 18%, 84px); aspect-ratio: 1; border-radius: 10px; overflow: hidden; background: var(--sp-skel); box-shadow: 0 10px 20px -12px rgba(0,0,0,.6); }
-        .sp-d1-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
-        .sp-d1-info { flex: 1; min-width: 0; }
-        .sp-d1-info .sp-st-alb-name { font-size: 17px; }
-        .sp-d1 .sp-play { flex-shrink: 0; }
-        .sp-d1-tl { position: relative; height: 40px; margin: 18px 6px 0; }
-        .sp-d1-tl::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, #7652d6, var(--sp-green)); opacity: .35; }
-        .sp-d1-tl i { position: absolute; top: 14px; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--sp-green); border: 2px solid var(--card); transform: scale(0); transition: transform .5s cubic-bezier(.3,1.6,.5,1); transition-delay: calc(var(--i) * 120ms + .3s); }
-        .sp-d1-tl i.rel { background: #7652d6; width: 16px; height: 16px; margin: -8px 0 0 -8px; }
-        .sp-d1-tl i.now { background: var(--sp-ink); width: 10px; height: 10px; margin: -5px 0 0 -5px; }
-        .sp-st.in .sp-d1-tl i { transform: none; }
-        .sp-d1-tl span { position: absolute; top: 24px; font-size: 11.5px; font-weight: 700; color: var(--sp-muted); white-space: nowrap; }
-        .sp-d1-tl span.r { right: 0; } .sp-d1-tl span.l { left: 0; }
-        .sp-d1-tl span.mid { transform: translateX(-50%); color: var(--sp-green-text); }
+        /* today's road trip */
+        .sp-trip-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .sp-trip-to { margin: 0; min-width: 0; font-size: clamp(16px, 2.4cqi, 19px); font-weight: 700; color: var(--sp-muted); overflow-wrap: anywhere; }
+        .sp-trip-to b { color: var(--sp-ink); font-weight: 800; }
+        .spotify-section .sp-map { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; background: #117a3a; box-shadow: 0 8px 18px -10px rgba(17,122,58,.9); transition: transform .15s ease, background-color .2s ease; }
+        .spotify-section .sp-map:hover { background: #0e6b34; transform: scale(1.06); }
+        .spotify-section .sp-map:focus-visible { outline: 3px solid var(--sp-focus); outline-offset: 2px; }
+        .sp-map svg { width: 20px; height: 20px; }
+        /* old favourites / new finds: labelled groups of artist chips (links) */
+        .spotify-section .sp-st-gl { margin: 12px 0 0; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--sp-muted); }
+        .sp-st-artchips { margin-top: 6px; }
+        .spotify-section .sp-st-artchips > a, .sp-st-artchips > span { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 12px 3px 3px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--sp-ink); background: var(--sp-field); border: 1px solid var(--sp-line); text-decoration: none; max-width: 100%; }
+        .sp-st-artchips > span { padding-left: 12px; }
+        .spotify-section .sp-st-artchips > a:hover { background: var(--sp-hover); text-decoration: underline; }
+        .sp-st-artchips > a:focus-visible { outline: 3px solid var(--sp-focus); outline-offset: 2px; }
+        .sp-st-artchips img { width: 24px; height: 24px; border-radius: 50%; object-fit: cover; flex-shrink: 0; background: var(--sp-skel); }
+        .spotify-section .sp-st-artchips > a:not(:has(img)) { padding-left: 12px; }
+        /* deep cuts: centred */
+        .sp-st-center .sp-st-ringbox { justify-content: center; }
+        .sp-st-center .sp-st-txt { text-align: center; }
+        .sp-st-center .sp-st-ringbox svg { flex-basis: 120px; width: 120px; }
+        /* low-key artists */
+        .sp-lk { list-style: none; margin: 6px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 10px 18px; }
+        .sp-lk li { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .sp-lk-pic { position: relative; flex: 0 0 44px; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: #3b4450; color: #fff; font-weight: 800; }
+        .sp-lk-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .sp-lk-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+        .spotify-section .sp-lk-name { font-size: 14px; font-weight: 700; color: var(--sp-ink); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .spotify-section a.sp-lk-name:hover { text-decoration: underline; }
+        .spotify-section a.sp-lk-name:focus-visible { outline: 3px solid var(--sp-focus); outline-offset: 2px; border-radius: 4px; }
+        .sp-lk-bar { display: block; height: 6px; border-radius: 6px; background: var(--sp-line); overflow: hidden; }
+        .sp-lk-bar i { display: block; height: 100%; width: var(--w); border-radius: inherit; background: linear-gradient(90deg, #7652d6, #e0489a); transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.3,1,.4,1); transition-delay: calc(var(--i) * 90ms + .2s); }
+        .sp-st.in .sp-lk-bar i { transform: none; }
+        .sp-lk small { font-size: 11.5px; color: var(--sp-muted); }
         /* the stats grid follows its own width (container queries): 4 columns, then 2, then 1 */
         .sp-st-wrap { container-type: inline-size; }
         .sp-st-grid { gap: clamp(10px, 1.4cqi, 14px); }
@@ -584,7 +602,7 @@
             .sp-st-replay { min-height: 44px; }
         }
         @media screen and (max-width: 360px) { .sp-st-ringbox { flex-direction: column; align-items: flex-start; } .sp-st-cover { margin-right: 14px; flex-basis: 84px; height: 84px; } .sp-st-cover img, .sp-st-cover .sp-noimg { width: 84px; height: 84px; } .sp-st-cover i { width: 74px; height: 74px; } .sp-st.in .sp-st-cover i { transform: translateX(22px) rotate(200deg); } }
-        @media (prefers-reduced-motion: reduce) { .sp-st { opacity: 1; transform: none; } .sp-st.in .sp-heart, .sp-st.in .sp-ecg .mv, .sp-tm-dot, .sp-d1-tl i { animation: none; transition: none; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { .sp-st { opacity: 1; transform: none; } .sp-st.in .sp-heart, .sp-st.in .sp-ecg .mv, .sp-tm-dot, .sp-lk-bar i { animation: none; transition: none; transform: none; } }
         @media screen and (max-width: 1099px) {
             .sp-songs { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; grid-auto-flow: row; }
         }
@@ -1074,7 +1092,8 @@
             heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z" fill="currentColor"/>',
             replay: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
             now: '<circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 18.4a9 9 0 0 0 0-12.8M8.5 8.5a4.5 4.5 0 0 0 0 7M15.5 15.5a4.5 4.5 0 0 0 0-7"/>',
-            taste: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
+            taste: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+            map: '<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>'
         };
         function ring(pcts, colors, center, sub) {   // donut: segments in order, starting at 12 o'clock
             const s = svgEl('svg', { viewBox: '0 0 120 120', 'aria-hidden': 'true' });
@@ -1132,7 +1151,37 @@
             return s;
         }
         const statImg = (u, cls) => { const im = new Image(); im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; if (cls) im.className = cls; im.onerror = () => im.remove(); im.src = u; return im; };
-        const BPM = 72;   // "Music in heartbeats": the count, the text and the animation speed all come from this
+        const BPM = 72;
+        // "Today's road trip": places with roughly matching driving time from Louisville (well-known approximate minutes).
+        // [name shown, Google Maps destination, minutes]; under 20 minutes picks one of the local spots.
+        const TRIPS = [
+            ['the Big Four Bridge', 'Big Four Bridge, Louisville, KY', 8], ['Waterfront Park', 'Waterfront Park, Louisville, KY', 7], ['the Muhammad Ali Center', 'Muhammad Ali Center, Louisville, KY', 9],
+            ['the Louisville Slugger Museum', 'Louisville Slugger Museum, Louisville, KY', 10], ['Churchill Downs', 'Churchill Downs, Louisville, KY', 12], ['Cherokee Park', 'Cherokee Park, Louisville, KY', 12],
+            ['the Louisville Mega Cavern', 'Louisville Mega Cavern, Louisville, KY', 14], ['Iroquois Park', 'Iroquois Park, Louisville, KY', 17],
+            ['La Grange, KY', 'La Grange, KY', 30], ['Corydon, IN', 'Corydon, IN', 30], ['Shelbyville, KY', 'Shelbyville, KY', 35], ['Bernheim Forest', 'Bernheim Arboretum and Research Forest, KY', 35],
+            ['Elizabethtown, KY', 'Elizabethtown, KY', 45], ['Fort Knox, KY', 'Fort Knox, KY', 45], ['Bardstown, KY', 'Bardstown, KY', 50], ['Frankfort, KY', 'Frankfort, KY', 55],
+            ['Madison, IN', 'Madison, IN', 60], ['Columbus, IN', 'Columbus, IN', 70], ['Lexington, KY', 'Lexington, KY', 75], ['Mammoth Cave', 'Mammoth Cave National Park, KY', 90],
+            ['Cincinnati, OH', 'Cincinnati, OH', 100], ['Bloomington, IN', 'Bloomington, IN', 110], ['Owensboro, KY', 'Owensboro, KY', 110], ['Indianapolis, IN', 'Indianapolis, IN', 115],
+            ['Bowling Green, KY', 'Bowling Green, KY', 120], ['Evansville, IN', 'Evansville, IN', 120], ['Dayton, OH', 'Dayton, OH', 150], ['Nashville, TN', 'Nashville, TN', 165],
+            ['Columbus, OH', 'Columbus, OH', 200], ['Paducah, KY', 'Paducah, KY', 210], ['Charleston, WV', 'Charleston, WV', 230], ['Knoxville, TN', 'Knoxville, TN', 245],
+            ['Huntsville, AL', 'Huntsville, AL', 250], ['Chattanooga, TN', 'Chattanooga, TN', 255], ['St. Louis, MO', 'St. Louis, MO', 255], ['Gatlinburg, TN', 'Gatlinburg, TN', 270],
+            ['Chicago, IL', 'Chicago, IL', 290], ['Birmingham, AL', 'Birmingham, AL', 330], ['Asheville, NC', 'Asheville, NC', 330], ['Cleveland, OH', 'Cleveland, OH', 340],
+            ['Detroit, MI', 'Detroit, MI', 360], ['Memphis, TN', 'Memphis, TN', 370], ['Pittsburgh, PA', 'Pittsburgh, PA', 375], ['Milwaukee, WI', 'Milwaukee, WI', 375],
+            ['Atlanta, GA', 'Atlanta, GA', 380], ['Charlotte, NC', 'Charlotte, NC', 420], ['Kansas City, MO', 'Kansas City, MO', 495], ['Des Moines, IA', 'Des Moines, IA', 540],
+            ['Richmond, VA', 'Richmond, VA', 545], ['Toronto, ON', 'Toronto, ON', 570], ['Myrtle Beach, SC', 'Myrtle Beach, SC', 570], ['Washington, DC', 'Washington, DC', 600],
+            ['Savannah, GA', 'Savannah, GA', 600], ['New Orleans, LA', 'New Orleans, LA', 630], ['Omaha, NE', 'Omaha, NE', 640], ['Philadelphia, PA', 'Philadelphia, PA', 660],
+            ['Minneapolis, MN', 'Minneapolis, MN', 680], ['Oklahoma City, OK', 'Oklahoma City, OK', 690], ['New York City', 'New York, NY', 720], ['Dallas, TX', 'Dallas, TX', 780],
+            ['Orlando, FL', 'Orlando, FL', 780], ['Houston, TX', 'Houston, TX', 870], ['Boston, MA', 'Boston, MA', 870], ['Miami, FL', 'Miami, FL', 1020], ['Denver, CO', 'Denver, CO', 1080]
+        ];
+        // closest drive to today's listening minutes; near-ties rotate by the (Louisville) date, so it's the same all day
+        function roadTrip(min, day) {
+            const local = min < 20, pool = TRIPS.filter(t => local ? t[2] < 20 : t[2] >= 20), longest = Math.max(...pool.map(t => t[2]));
+            const round = !local && min > longest * 1.1, m = round ? min / 2 : min, diff = t => Math.abs(t[2] - m);
+            const best = Math.min(...pool.map(diff)), near = pool.filter(t => diff(t) <= Math.max(best + 8, m * .12));
+            let h = 7; for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+            const t = near[h % near.length];
+            return { name: t[0], short: t[0].replace(/^the /, '').replace(/, [A-Z]{2}$/, ''), dest: t[1], drive: t[2], round, beyond: round && m > longest * 1.1 };
+        }   // "Music in heartbeats": the count, the text and the animation speed all come from this
         // a song from the stats ({name, artist, image, url, isrc}) as a list row with a sample button, like the top songs
         const lfm = o => ({ name: str(o && o.name), artist: { '#text': str(o && o.artist) }, image: [{ '#text': https(o && o.image) }], url: https(o && o.url), isrc: str(o && o.isrc) || undefined, preview: https(o && o.preview) || undefined });
         function songList(arr, decorate, keep) {
@@ -1148,7 +1197,6 @@
             return frag;
         }
         const tagIn = (li, text, cls) => { const a = li.querySelector('.sp-a'); if (a) a.insertBefore(el('span', 'sp-st-tag' + (cls ? ' ' + cls : ''), text), a.firstChild); };
-        const dayFmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
         // "Time machine": one dot per top song, stacked by release year, with the average year marked; tap or arrow keys to read a song
         function timeMachine(songs, y0, y1, avg) {
             const box = el('div', 'sp-tm'), read = el('p', 'sp-tm-read');
@@ -1216,7 +1264,7 @@
                 .filter(m => m.name && m.now >= 1 && m.now <= 10).sort((a, b) => a.now - b.now).slice(0, 10);
             if (list.length < 3) return null;
             list.forEach(m => { const from = m.six || m.all; m.isNew = !m.six && !m.all; m.climb = from ? from - m.now : 0; m.hot = !m.isNew && m.climb >= 10; });
-            const c = card('Climbing the charts', 'sp-st-mv w2 h2'), head = el('div', 'sp-st-mv-head');
+            const c = card('Climbing the charts', 'sp-st-mv w2'), head = el('div', 'sp-st-mv-head');
             head.appendChild(c.firstChild);
             const rp = el('button', 'sp-st-replay'); rp.type = 'button'; rp.appendChild(svgHtml(ICO.replay, 'sp-ri')); rp.lastChild.className = ''; rp.appendChild(document.createTextNode('Replay'));
             rp.querySelector('span').replaceWith(...rp.querySelector('span').childNodes);
@@ -1315,7 +1363,7 @@
         }
 
         function drawStats(st) {
-            const grid = $('spStatsGrid'), secs = { now: [], taste: [], fun: [] };
+            const grid = $('spStatsGrid'), secs = { today: [], now: [], taste: [], fun: [] };
             st = st && typeof st === 'object' ? st : {};
             const add = (k, c) => { if (c) secs[k].push(c); };
             const rp = posInt(st.recent_plays) || 50;
@@ -1357,57 +1405,29 @@
                 if (link) { nm.href = link; nm.target = '_blank'; nm.rel = 'noopener'; nm.setAttribute('aria-label', alb.name + ', open on Spotify'); }
                 info.appendChild(nm); if (str(alb.artist)) info.appendChild(el('p', '', str(alb.artist)));
                 const n = posInt(alb.songs); if (n) { const pill = el('span', 'sp-st-pill', n + ' of my top songs'); info.appendChild(pill); }
-                row.appendChild(cov); row.appendChild(info); c.appendChild(row); add('now', c);
-            }
-            const d1 = st.day_one && str(st.day_one.song) && posInt(st.day_one.plays) ? st.day_one : null;
-            const d1Rel = d1 && /^\d{4}-\d{2}-\d{2}$/.test(str(d1.release)) ? new Date(+d1.release.slice(0, 4), +d1.release.slice(5, 7) - 1, +d1.release.slice(8, 10)) : null;
-            if (d1 && d1Rel) {
-                const c = card('Day-one fan', 'w2'), head = el('div', 'sp-d1'), cov = el('span', 'sp-d1-cover'), u = https(d1.image), link = https(d1.url), n = posInt(d1.plays);
-                cov.setAttribute('aria-hidden', 'true'); if (u) cov.appendChild(statImg(u));
-                const info = el('div', 'sp-d1-info'), nm = el(link ? 'a' : 'p', 'sp-st-alb-name', d1.song);
-                if (link) { nm.href = link; nm.target = '_blank'; nm.rel = 'noopener'; nm.setAttribute('aria-label', d1.song + ', open on Spotify'); }
-                info.appendChild(nm); if (str(d1.artist)) info.appendChild(el('p', '', str(d1.artist)));
-                const pill = el('span', 'sp-st-pill', 'Out ' + dayFmt(d1Rel)); info.appendChild(pill);
-                head.appendChild(cov); head.appendChild(info);
-                head.appendChild(spPreview.button(d1.song, str(d1.artist), link || spUrl(lfm({ name: d1.song, artist: d1.artist })), '', str(d1.isrc) || undefined));
-                c.appendChild(head);
-                // timeline: release day -> each play -> today
-                const now = Date.now(), t0 = d1Rel.getTime(), spanMs = Math.max(now - t0, 864e5), at = ms => Math.max(0, Math.min(100, (ms - t0) / spanMs * 100));
-                const plays = (Array.isArray(d1.played) ? d1.played : []).map(x => Date.parse(x)).filter(x => x > 0).sort((a, b) => a - b);
-                const tl = el('div', 'sp-d1-tl'); tl.setAttribute('aria-hidden', 'true');
-                const rel = el('i', 'rel'); rel.style.left = '0%'; rel.style.setProperty('--i', 0); tl.appendChild(rel);
-                plays.forEach((ms, k) => { const d = el('i'); d.style.left = at(ms).toFixed(1) + '%'; d.style.setProperty('--i', k + 1); tl.appendChild(d); });
-                const nw = el('i', 'now'); nw.style.left = '100%'; nw.style.setProperty('--i', plays.length + 1); tl.appendChild(nw);
-                tl.appendChild(el('span', 'l', 'Released ' + dayFmt(d1Rel))); tl.appendChild(el('span', 'r', 'Today'));
-                const days = plays.length ? Math.floor((plays[0] - t0) / 864e5) : -1;
-                if (plays.length && at(plays[0]) > 30 && at(plays[0]) < 72) { const m = el('span', 'mid', '1st play'); m.style.left = at(plays[0]).toFixed(1) + '%'; tl.appendChild(m); }
-                c.appendChild(tl);
-                const more = posInt(d1.songs) > 1 ? ' Plus ' + (posInt(d1.songs) - 1) + ' other brand-new ' + (posInt(d1.songs) === 2 ? 'song' : 'songs') + ' in my recent plays.' : '';
-                c.appendChild(txt(['Played ', { b: n + (n === 1 ? ' time' : ' times') }, days < 0 ? ' within 2 weeks of its release.' : days === 0 ? ', starting on release day.' : ', first ' + days + (days === 1 ? ' day' : ' days') + ' after it came out.', more]));
+                row.appendChild(cov); row.appendChild(info); c.appendChild(row);
+                const tr = Array.isArray(alb.tracks) ? alb.tracks.filter(t => t && str(t.name)) : [];
+                if (tr.length) c.appendChild(songList(tr, (li, o) => { if (posInt(o.n)) tagIn(li, 'Track ' + posInt(o.n), 'old'); }, 4));
                 add('now', c);
-            } else if (d1) {
-                const c = card('Day-one fan', 'w2'), r = el('div', 'sp-mag');
-                r.appendChild(svgHtml(ICO.cal)); r.firstChild.style.cssText = 'background:rgba(118,82,214,.14)';
-                const p = el('p', 'sp-st-txt'); p.style.margin = '0';
-                p.appendChild(document.createTextNode('Played ')); p.appendChild(el('b', '', d1.song)); if (str(d1.artist)) p.appendChild(document.createTextNode(' by ' + d1.artist));
-                p.appendChild(document.createTextNode(' ' + posInt(d1.plays) + (posInt(d1.plays) === 1 ? ' time' : ' times') + ' within 2 weeks of its release.'));
-                r.appendChild(p); c.appendChild(r); add('now', c);
             }
-            const ses = st.session && posInt(st.session.songs) ? st.session : null;
+            const tdS = lastToday && typeof lastToday === 'object' ? lastToday : null;
+            const sesT = tdS && tdS.session && posInt(tdS.session.songs) ? tdS.session : null;
+            const ses = sesT || (st.session && posInt(st.session.songs) ? st.session : null);
             if (ses) {
-                const c = card('Longest session', 'w2'), n = posInt(ses.songs), min = posInt(ses.minutes), row = el('div', 'sp-st-row');
+                const c = card(sesT ? 'Longest session today' : 'Longest session (recent plays)', 'w2'), n = posInt(ses.songs), min = posInt(ses.minutes), row = el('div', 'sp-st-row');
                 const big = el('span', 'sp-st-num', String(n)); big.appendChild(el('small', '', ' songs')); row.appendChild(big);
                 if (min) { const b2 = el('span', 'sp-st-num', hm(min).replace(/ (?=\d)/, ' ')); b2.style.fontSize = '24px'; row.appendChild(b2); }
                 c.appendChild(row);
                 const wave = el('div', 'sp-wave'); wave.setAttribute('aria-hidden', 'true');
                 for (let i = 0; i < Math.min(n, 40); i++) { const b = el('i'); b.style.setProperty('--h', 28 + Math.round(72 * Math.abs(Math.sin(i * 1.7) * Math.cos(i * .45)))); b.style.setProperty('--i', i); wave.appendChild(b); }
                 c.appendChild(wave);
-                c.appendChild(txt(['My longest run without a break: ', { b: n + ' songs' }, min ? ' in ' + hm(min) + ' (one bar per song).' : '.']));
-                add('now', c);
+                c.appendChild(txt([sesT ? 'My longest run without a break today: ' : 'No long session yet today. My longest run in my last ' + rp + ' plays: ', { b: n + ' songs' }, min ? ' in ' + hm(min) + ' (one bar per song).' : '.']));
+                add(sesT ? 'today' : 'now', c);
             }
-            const bin = st.binge && str(st.binge.artist) && posInt(st.binge.n) > 1 ? st.binge : null;
+            const okB = b => b && str(b.artist) && posInt(b.n) > 1 ? b : null;
+            const binT = okB(tdS && tdS.binge), bin = binT || okB(st.binge);
             if (bin) {
-                const c = card('Binge mode', 'w2'), n = posInt(bin.n), row = el('div', 'sp-binge');
+                const c = card(binT ? 'Binge mode today' : 'Latest binge', 'w2'), n = posInt(bin.n), row = el('div', 'sp-binge');
                 row.setAttribute('aria-hidden', 'true');
                 for (let i = 0; i < Math.min(n, 6); i++) { const s = el('span'); s.style.setProperty('--i', i); s.style.setProperty('--c', ['#1DB954', '#ff9f43', '#e0489a', '#7652d6', '#3aa0ff', '#ffd36b'][i]); row.appendChild(s); }
                 row.appendChild(el('b', '', n + ' in a row'));
@@ -1417,8 +1437,9 @@
                     chip.appendChild(https(al.image) ? statImg(https(al.image)) : el('i')); chip.appendChild(el('span', '', 'All from ' + al.name)); c.appendChild(chip); }
                 const tr = Array.isArray(bin.tracks) ? bin.tracks.filter(t => t && str(t.name)) : [];
                 if (tr.length) c.appendChild(songList(tr, (li, o, i) => { tagIn(li, String(i + 1)); if (posInt(o.x) > 1) tagIn(li, '×' + posInt(o.x), 'ft'); }, 5));
-                const min = posInt(bin.minutes);
-                c.appendChild(txt([{ b: n + ' ' + bin.artist + ' songs' }, ' back to back in my recent plays' + (min ? ' (' + hm(min) + ').' : '.')])); add('now', c);
+                const min = posInt(bin.minutes), when = !binT && ago(bin.at);
+                c.appendChild(txt([{ b: n + ' ' + bin.artist + ' songs' }, ' back to back ' + (binT ? 'today' : 'in my recent plays' + (when ? ' (' + when + ')' : '')) + (min ? ', over ' + hm(min) + '.' : '.')]));
+                add(binT ? 'today' : 'now', c);
             }
             const ob = st.obsession && str(st.obsession.artist) && +st.obsession.share >= 8 ? st.obsession : null;
             if (ob) {
@@ -1471,7 +1492,7 @@
                 c.appendChild(txt([{ b: v + '%' }, ' of my top songs are singles; ', { b: (100 - v) + '%' }, ' come from albums and EPs.'])); add('taste', c);
             }
             if (pctOk(st.deep_cuts)) {
-                const v = Math.round(+st.deep_cuts), c = card('Deep cuts', 'st-fill'), rb = el('div', 'sp-st-ringbox');
+                const v = Math.round(+st.deep_cuts), c = card('Deep cuts', 'st-fill sp-st-center'), rb = el('div', 'sp-st-ringbox');
                 rb.appendChild(ring([v], ['#7652d6'], v + '%', 'deep cuts'));
                 c.appendChild(rb); c.appendChild(txt([{ b: v + '%' }, ' of my favourite album tracks sit past track 3.'])); add('taste', c);
             }
@@ -1501,9 +1522,18 @@
                 const a = el('li', '', L + '% old favourites'); a.style.setProperty('--c', '#1DB954');
                 const b = el('li', '', (100 - L) + '% new finds'); b.style.setProperty('--c', '#ff9f43');
                 lg.appendChild(a); lg.appendChild(b); rb.appendChild(lg); c.appendChild(rb);
-                const finds = (Array.isArray(st.new_finds) ? st.new_finds : []).filter(x => typeof x === 'string' && x).slice(0, 6);
-                if (finds.length) { const ch = el('div', 'sp-st-chips'); finds.forEach(f => ch.appendChild(el('span', '', f))); c.appendChild(ch); }
-                c.appendChild(txt([{ b: L + '%' }, ' of my top artists right now are long-time favourites' + (finds.length ? '. New finds: ' + finds.join(', ') + '.' : '.')]));
+                const arts = v => (Array.isArray(v) ? v : []).map(a => typeof a === 'string' ? { name: str(a) } : { name: str(a && a.name), url: https(a && a.url), image: https(a && a.image) }).filter(a => a.name).slice(0, 8);
+                const faves = arts(st.faves), finds = Array.isArray(st.finds) ? arts(st.finds) : arts(st.new_finds);
+                const group = (label, list, cls) => {   // a labelled row of artist chips, each a link to the artist on Spotify
+                    if (!list.length) return;
+                    c.appendChild(el('p', 'sp-st-gl', label));
+                    const ch = el('div', 'sp-st-chips sp-st-artchips ' + cls);
+                    list.forEach(a => { const x = el(a.url ? 'a' : 'span'); if (a.url) { x.href = a.url; x.target = '_blank'; x.rel = 'noopener'; x.setAttribute('aria-label', a.name + ', open on Spotify'); }
+                        if (a.image) { const im = statImg(a.image); x.appendChild(im); } x.appendChild(document.createTextNode(a.name)); ch.appendChild(x); });
+                    c.appendChild(ch);
+                };
+                group('Old favourites', faves, 'fav'); group('New finds', finds, 'new');
+                c.appendChild(txt([{ b: L + '%' }, ' of my top artists right now are long-time favourites' + (finds.length ? '; the rest are new finds.' : '.')]));
                 add('taste', c);
             }
             const genres = (Array.isArray(st.genres) ? st.genres : []).filter(g => g && g.name && pctOk(g.share)).slice(0, 8);
@@ -1514,28 +1544,54 @@
                 add('taste', c);
             }
 
+            const lk = st.lowkey && Array.isArray(st.lowkey.artists) ? st.lowkey : null, lka = lk ? lk.artists.filter(a => a && str(a.name)).slice(0, 5) : [];
+            if (lka.length >= 3) {
+                const pop = lka.some(a => Number.isFinite(+a.popularity) && a.popularity != null), c = card('Low-key artists', 'w2'), ul = el('ol', 'sp-lk');
+                const big = n => n >= 1e6 ? (Math.round(n / 1e5) / 10) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'K' : String(n);
+                lka.forEach((a, i) => {
+                    const li = el('li'), url = https(a.url), ph = el('span', 'sp-lk-pic', str(a.name).charAt(0).toUpperCase());
+                    ph.setAttribute('aria-hidden', 'true'); if (https(a.image)) ph.appendChild(statImg(https(a.image)));
+                    const nm = el(url ? 'a' : 'span', 'sp-lk-name', a.name); if (url) { nm.href = url; nm.target = '_blank'; nm.rel = 'noopener'; nm.setAttribute('aria-label', a.name + ', open on Spotify'); }
+                    const v = pop ? Math.max(0, Math.min(100, +a.popularity)) : Math.max(0, +a.fans || 0);
+                    const w = pop ? v : Math.max(3, Math.min(100, Math.log10(v + 1) / 7 * 100));   // fans on a log scale (10M = full)
+                    const meter = el('span', 'sp-lk-bar'); meter.setAttribute('aria-hidden', 'true'); const fill = el('i'); fill.style.setProperty('--w', w.toFixed(1) + '%'); fill.style.setProperty('--i', i); meter.appendChild(fill);
+                    const info = el('span', 'sp-lk-info'); info.appendChild(nm); info.appendChild(meter);
+                    info.appendChild(el('small', '', pop ? 'popularity ' + v + '/100' : big(v) + (v === 1 ? ' fan' : ' fans') + ' on Deezer'));
+                    li.appendChild(ph); li.appendChild(info); ul.appendChild(li);
+                });
+                c.appendChild(ul);
+                const under = Math.round(+lk.under), of = posInt(lk.of);
+                if (pctOk(under) && of) c.appendChild(txt([{ b: under + '%' }, ' of my top ' + of + ' artists are under the radar (' + (pop ? 'Spotify popularity under ' + (posInt(lk.line) || 50) : 'fewer than ' + big(posInt(lk.line) || 1e5) + ' fans on Deezer') + ').']));
+                add('taste', c);
+            }
+
             // ---- fun facts ----
             if (pctOk(st.skips)) {
                 const v = 100 - Math.round(+st.skips), c = card('Skip-o-meter (est.)');
                 c.appendChild(gauge(v, '#ff9f43', v + '%', '', true));
                 c.appendChild(txt(['I let about ', { b: v + '%' }, ' of songs play (an estimate from my recent plays).'])); add('fun', c);
             }
-            const ms50 = +st.top50_ms;
-            if (ms50 > 3e5) {
-                const min = ms50 / 6e4, hrs = min / 60, c = card('My top 50, back to back', 'w2');
-                const drive = hrs >= 2.4 && hrs <= 3.2;
-                const comp = drive ? 'about a Louisville → Nashville drive' : '≈ ' + (Math.round(hrs / 2 * 10) / 10) + ' feature films (2 h each)';
+            const td = lastToday, tms = td ? +td.today_ms || 0 : 0;
+            if (tms >= 6e4) {
+                const day = str(td.day) || new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), trip = roadTrip(tms / 6e4, day);
+                const c = card('Today’s road trip', 'w2'), head = el('div', 'sp-trip-head');
+                const big = el('p', 'sp-trip-to'); big.appendChild(document.createTextNode('Louisville → ')); big.appendChild(el('b', '', trip.name)); head.appendChild(big);
+                const map = el('a', 'sp-map'); map.href = 'https://www.google.com/maps/dir/?api=1&origin=' + encodeURIComponent('Louisville,KY') + '&destination=' + encodeURIComponent(trip.dest) + '&travelmode=driving';
+                map.target = '_blank'; map.rel = 'noopener'; map.setAttribute('aria-label', 'Driving directions from Louisville to ' + trip.name + ' on Google Maps');
+                map.appendChild(svgHtml(ICO.map, '').firstChild); head.appendChild(map); c.appendChild(head);
                 const s = svgEl('svg', { viewBox: '0 0 320 58', class: 'sp-road', 'aria-hidden': 'true' });
                 s.appendChild(svgEl('path', { d: 'M20 34 C90 10 150 50 210 30 S280 22 300 30', class: 'rd' }));
                 s.appendChild(svgEl('path', { d: 'M20 34 C90 10 150 50 210 30 S280 22 300 30', class: 'ln' }));
                 s.appendChild(svgEl('circle', { cx: 20, cy: 34, r: 6, class: 'end' })); s.appendChild(svgEl('circle', { cx: 300, cy: 30, r: 6, class: 'end' }));
-                if (drive) { s.appendChild(svgEl('text', { x: 8, y: 56 }, 'Louisville')); s.appendChild(svgEl('text', { x: 312, y: 54, 'text-anchor': 'end' }, 'Nashville')); }
+                s.appendChild(svgEl('text', { x: 8, y: 56 }, 'Louisville'));
+                s.appendChild(svgEl('text', { x: 312, y: 54, 'text-anchor': 'end', style: trip.short.length > 16 ? 'font-size:9.5px' : '' }, trip.short));
                 const car = svgEl('g', { class: 'car' }); car.style.setProperty('--dx', '270px');
                 car.appendChild(svgEl('circle', { cx: 24, cy: 14, r: 9, fill: '#1DB954' })); car.appendChild(svgEl('path', { d: 'M21 10v8l7-4z', fill: '#fff' }));
                 s.appendChild(car); c.appendChild(s);
-                c.appendChild(txt(['Played back to back, my top 50 songs last ', { b: hm(min) }, ' — ' + comp + '.'])); add('fun', c);
+                const each = trip.round ? ' and back (about ' + hm(trip.drive) + ' each way)' : ' (about ' + hm(trip.drive) + ')';
+                c.appendChild(txt(['I listened for ', { b: (td.capped ? 'at least ' : '') + hm(tms / 6e4) }, ' today, ' + (trip.beyond ? 'even longer than' : 'about') + ' the drive from Louisville to ' + trip.name + each + '.']));
+                add('today', c);
             }
-            const td = lastToday, tms = td ? +td.today_ms || 0 : 0;
             if (tms >= 6e4) {
                 const beats = tms / 6e4 * BPM, nice = beats >= 1000 ? Math.round(beats / 100) * 100 : Math.round(beats);
                 const c = card('Music in heartbeats', 'w2'), r = el('div', 'sp-st-row');
@@ -1548,7 +1604,7 @@
                 s.appendChild(svgEl('path', { class: 'flat', d: 'M0 26 H320' }));
                 let d = 'M0 26'; for (let x = 0; x < 400; x += 80) d += ` H${x + 18} q4 -7 8 0 H${x + 34} l3 4 l4 -26 l4 32 l3 -10 H${x + 54} q7 -10 14 0 H${x + 80}`;
                 const mv = svgEl('g', { class: 'mv' }); mv.appendChild(svgEl('path', { d })); s.appendChild(mv); c.appendChild(s);
-                c.appendChild(txt(['Today’s ' + hm(tms / 6e4) + ' of music, counted at a resting ' + BPM + ' beats per minute.'])); add('fun', c);
+                c.appendChild(txt(['Today’s ' + hm(tms / 6e4) + ' of music, counted at a resting ' + BPM + ' beats per minute.'])); add('today', c);
             }
             if (clock && clock.some(v => v > 0)) {
                 const tot = clock.reduce((a, b) => a + b, 0), morn = [5, 6, 7, 8, 9, 10, 11].reduce((a, h) => a + clock[h], 0), night = [21, 22, 23, 0, 1, 2, 3, 4].reduce((a, h) => a + clock[h], 0);
@@ -1563,7 +1619,12 @@
             if (td && +td.today_songs > 0) tiles.appendChild(tile('note', (td.capped ? '50+' : td.today_songs) + ' songs today', tms >= 6e4 ? hm(tms / 6e4) + ' of music' : ''));
             if (tiles.children.length) { const c = card('By the numbers', 'st-fill'); c.appendChild(tiles); add('fun', c); }
 
-            const heads = { now: ['Right now', ICO.now], taste: ['My taste', ICO.taste], fun: ['Fun facts', ICO.spark] }, out = [];
+            const heads = { today: ['Today', ICO.cal], now: ['Right now', ICO.now], taste: ['My taste', ICO.taste], fun: ['Fun facts', ICO.spark] }, out = [];
+            // pair cards of similar height in the bento rows (titles not listed keep their place at the end)
+            const ORDER = ['Today’s road trip', 'Binge mode today', 'Longest session today', 'Music in heartbeats',
+                'Time machine', 'Average song year', 'Feature magnet', 'Decades', 'Fresh off the press', 'Collabs & features', 'Deep cuts', 'Singles vs album tracks', 'Old favourites vs new finds', 'Low-key artists'];
+            const rank = c => { const i = ORDER.indexOf(c.getAttribute('aria-label')); return i < 0 ? 99 : i; };
+            ['today', 'taste'].forEach(k => { secs[k] = secs[k].map((c, i) => [c, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]); });
             Object.keys(secs).forEach(k => {
                 if (!secs[k].length) return;
                 const s = el('section', 'sp-st-sec'), h = el('h4', 'sp-st-sh'), id = 'spStSec-' + k;
@@ -1680,7 +1741,7 @@
         const topToggle = $('spTopToggle'), topBody = $('spTopBody');
         let topReq = null;
         function fetchTop() {
-            if (!topReq) topReq = fetch('https://vishal-chat.vishaljjohn.workers.dev/music/top')
+            if (!topReq) topReq = fetch('https://vishal-chat.vishaljjohn.workers.dev/music/top?v=11')
                 .then(r => { if (!r.ok) throw new Error('top ' + r.status); return r.json(); })
                 .then(d => { if (!d || !['short', 'medium', 'long'].some(r => listOf(d.artists, r).length + listOf(d.tracks, r).length > 0)) throw new Error('empty'); return d; })
                 .catch(e => { topReq = null; throw e; });
