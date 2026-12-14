@@ -1,0 +1,92 @@
+/* "Recommend me a song" card, shared by index_classic.html and index.html (built by assets/music-recs.js).
+   Colours come from the host's --sp-* variables (ink, muted, line, hover, green, field, pop, err, focus). */
+.sp-rec-wrap { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .35s ease, visibility 0s linear .35s; }
+.sp-rec-wrap.open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .35s ease; }
+.sp-rec-wrap > .sp-rec-clip { min-height: 0; overflow: hidden; }
+.sp-rec .sp-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@keyframes sp-rec-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* the "Recommend a song" toggle */
+.sp-rec-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 16px 0 12px; border: 0; border-radius: 999px; background: var(--sp-green, #1DB954); color: #fff; font: inherit; font-size: 13px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; box-shadow: 0 6px 14px -6px rgba(29,185,84,.8); transition: transform .15s, background-color .2s; }
+.sp-rec-btn:hover { background: #1ed760; transform: translateY(-1px); }
+.sp-rec-btn svg { width: 16px; height: 16px; flex-shrink: 0; transition: transform .25s ease; }
+.sp-rec-btn[aria-expanded="true"] svg { transform: rotate(45deg); }
+.sp-rec-btn:focus-visible { outline: 3px solid var(--sp-focus, #0a6db0); outline-offset: 2px; }
+/* ---- recommend me a song (search Spotify through the Worker; added straight to Vishal's private playlist) ---- */
+.sp-rec { margin-top: 18px; padding: 26px 28px; border-radius: 16px; border: 1px solid var(--sp-line); background: linear-gradient(135deg, rgba(29,185,84,.09) 0%, rgba(29,185,84,.02) 55%, transparent 100%); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px 36px; align-items: start; }
+.sp-rec[hidden], .sp-rec [hidden] { display: none !important; }
+.sp-rec-head { display: flex; gap: 14px; align-items: flex-start; }
+.sp-rec-icon { flex: 0 0 44px; height: 44px; border-radius: 12px; background: var(--sp-green); color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px -8px rgba(29,185,84,.8); }
+.sp-rec-icon svg { width: 22px; height: 22px; }
+.sp-rec h3 { margin: 2px 0 6px; font-size: 18px; color: var(--sp-ink); }
+.sp-rec-head p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--sp-muted); }
+.sp-rec-box { min-width: 0; }
+.sp-rec-field { position: relative; display: flex; align-items: center; }
+.sp-rec-field svg { position: absolute; left: 14px; width: 18px; height: 18px; color: var(--sp-muted); pointer-events: none; }
+#spRec input, #spRec textarea { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 14px; border: 1px solid var(--sp-line); border-radius: 12px; background: var(--sp-field, #fff); color: var(--sp-ink); font: inherit; font-size: 16px; transition: border-color .2s, box-shadow .2s; }
+#spRec input::placeholder, #spRec textarea::placeholder { color: var(--sp-muted); opacity: .85; }
+#spRec input:focus, #spRec textarea:focus { outline: none; border-color: var(--sp-green); box-shadow: 0 0 0 3px rgba(29,185,84,.22); }
+#spRec input.bad, #spRec textarea.bad { border-color: #d64545; box-shadow: 0 0 0 3px rgba(214,69,69,.18); }
+#spRec #spRecQ { padding-left: 42px; border-radius: 999px; }
+#spRec #spRecQ::-webkit-search-cancel-button { cursor: pointer; }
+.sp-rec-spin { position: absolute; right: 14px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--sp-ring); border-top-color: var(--sp-green); animation: sp-rec-spin .7s linear infinite; }
+@keyframes sp-rec-spin { to { transform: rotate(360deg); } }
+.sp-rec-list { list-style: none; margin: 8px 0 0; padding: 6px; border: 1px solid var(--sp-line); border-radius: 14px; background: var(--sp-pop, #fff); box-shadow: 0 14px 30px -18px rgba(18,24,33,.45); }
+.sp-rec-opt { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px; border-radius: 10px; cursor: pointer; }
+.sp-rec-opt[aria-selected="true"], .sp-rec-opt:hover { background: var(--sp-hover); }
+.sp-rec-opt[aria-selected="true"] { box-shadow: inset 3px 0 0 var(--sp-green); }
+.sp-rec-opt img, .sp-rec-noart { flex: 0 0 40px; width: 40px; height: 40px; border-radius: 6px; object-fit: cover; background: var(--sp-skel); }
+.sp-rec-txt { min-width: 0; flex: 1; }
+.sp-rec-txt b, .sp-rec-txt span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-rec-txt b { font-size: 14px; color: var(--sp-ink); }
+.sp-rec-txt span { font-size: 12.5px; color: var(--sp-muted); margin-top: 1px; }
+.sp-rec-empty { padding: 10px 8px; font-size: 13px; color: var(--sp-muted); }
+.sp-rec-chip { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 10px; border-radius: 14px; background: var(--sp-hover); border: 1px solid var(--sp-line); animation: sp-rec-in .35s ease both; }
+.sp-rec-chip img, .sp-rec-chip .sp-rec-noart { flex-basis: 48px; width: 48px; height: 48px; border-radius: 8px; }
+.sp-rec-chip .sp-rec-txt b { font-size: 15px; }
+.sp-rec-x { flex-shrink: 0; min-height: 36px; padding: 0 14px; border: 1px solid var(--sp-line); border-radius: 999px; background: transparent; color: var(--sp-ink); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.sp-rec-x:hover { background: var(--sp-line); }
+.sp-rec-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 14px; }
+.sp-rec label { display: block; margin-bottom: 5px; font-size: 12.5px; font-weight: 700; color: var(--sp-ink); }
+.sp-rec label span { font-weight: 400; color: var(--sp-muted); }
+#spRec textarea { min-height: 72px; resize: vertical; line-height: 1.45; }
+.sp-rec-count { margin-top: 4px; text-align: right; font-size: 11.5px; color: var(--sp-muted); font-variant-numeric: tabular-nums; }
+.sp-rec-count.over { color: #d64545; }
+.sp-rec-hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+#spRec .sp-rec-send { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--sp-green); color: #fff; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px -8px rgba(29,185,84,.85); transition: transform .15s, background-color .2s; }
+#spRec .sp-rec-send:hover { background: #1ed760; transform: translateY(-1px); }
+#spRec .sp-rec-send[disabled] { opacity: .6; cursor: default; transform: none; }
+.sp-rec-send:focus-visible, .sp-rec-x:focus-visible, .sp-rec-again:focus-visible { outline: 3px solid var(--sp-focus, #0a6db0); outline-offset: 2px; }
+.sp-rec-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
+.sp-rec-msg { margin: 0; font-size: 13px; color: var(--sp-muted); }
+.sp-rec-msg.err { color: var(--sp-err, #c43c3c); }
+.sp-rec-done { display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: var(--sp-hover); border: 1px solid var(--sp-line); animation: sp-rec-in .4s ease both; }
+.sp-rec-done .sp-rec-icon { flex-basis: 40px; height: 40px; border-radius: 50%; }
+.sp-rec-done p { margin: 0; flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: var(--sp-ink); }
+.sp-rec-done p span { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--sp-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-rec-again { flex-shrink: 0; min-height: 40px; padding: 0 16px; border: 1px solid var(--sp-ring); border-radius: 999px; background: transparent; color: var(--sp-green-text); font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.sp-rec-again:hover { background: var(--sp-green); color: #fff; border-color: var(--sp-green); }
+@media screen and (min-width: 1100px) { .sp-rec-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); } }
+@media screen and (max-width: 900px) { .sp-rec { grid-template-columns: minmax(0, 1fr); } }
+@media screen and (max-width: 480px) {
+    .sp-rec { padding: 18px 14px; border-radius: 14px; }
+    .sp-rec-btn { min-height: 44px; }
+    .sp-rec-icon { flex-basis: 40px; height: 40px; }
+    .sp-rec-x, .sp-rec-again { min-height: 44px; }
+    .sp-rec-send { width: 100%; }
+    .sp-rec-done { flex-wrap: wrap; }
+    .sp-rec-again { width: 100%; }
+}
+
+/* compact: inside the video-call page's small music panel */
+.sp-rec.compact { grid-template-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 12px; border-radius: 12px; }
+.sp-rec.compact .sp-rec-icon { flex-basis: 34px; height: 34px; border-radius: 10px; }
+.sp-rec.compact .sp-rec-icon svg { width: 18px; height: 18px; }
+.sp-rec.compact h3 { font-size: 15px; margin: 0 0 3px; }
+.sp-rec.compact .sp-rec-head p { font-size: 12px; }
+.sp-rec.compact .sp-rec-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 10px; }
+.sp-rec.compact .sp-rec-send, .sp-rec.compact .sp-rec-again { width: 100%; }
+.sp-rec.compact .sp-rec-done { flex-wrap: wrap; padding: 12px; }
+.sp-rec.compact .sp-rec-chip { padding: 8px; gap: 10px; }
+.sp-rec.compact .sp-rec-chip img, .sp-rec.compact .sp-rec-chip .sp-rec-noart { flex-basis: 40px; width: 40px; height: 40px; }
+.sp-rec.compact .sp-rec-list { box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .sp-rec-wrap, .sp-rec-wrap.open, .sp-rec *, .sp-rec-btn, .sp-rec-btn svg { transition: none !important; animation: none !important; } }
