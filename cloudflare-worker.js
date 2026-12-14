@@ -848,12 +848,6 @@ async function handleSpotifyAuth(request, env, url) {
 }
 // Spotify -> the widget's Last.fm-shaped tracks. Returns null if Spotify isn't connected, or "down" if it is
 // connected but didn't answer this time (then /music shows the last Spotify list, not ListenBrainz).
-// Artists Vishal doesn't want on the site: their songs (lead or featured) are left out of every list and stat.
-const HIDE_ARTISTS = new Set(["drake", "kanye west", "ye"]);
-const hideName = n => HIDE_ARTISTS.has(String(n || "").toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").trim());
-const hideTitle = t => /\b(drake|kanye)\b/i.test(String(t || ""));
-function hiddenRaw(track) { return !track || hideTitle(track.name) || (track.artists || []).some(a => hideName(a && a.name)); }
-function hiddenShaped(t) { return !t || hideTitle(t.name) || String((t.artist && t.artist["#text"]) || "").split(",").some(hideName); }
 function spTrack(it, playedAt, playing) {
   const imgs = (it.album && it.album.images) || [];
   const big = (imgs[0] && imgs[0].url) || "", mid = (imgs[1] && imgs[1].url) || big, small = (imgs[2] && imgs[2].url) || mid;
@@ -881,9 +875,8 @@ async function spotifyTracks(env, limit) {
   const get = spGetter(access);
   const [now, recent] = await Promise.all([get("player/currently-playing"), get("player/recently-played?limit=50")]);
   if (!recent) { SP_MEM = null; return "down"; }
-  recent.items = (recent.items || []).filter(it => !hiddenRaw(it.track));
   const tracks = [];
-  const playing = !!(now && now.is_playing && now.currently_playing_type === "track" && now.item && !hiddenRaw(now.item));
+  const playing = !!(now && now.is_playing && now.currently_playing_type === "track" && now.item);
   if (playing) {
     const t = spTrack(now.item, null, true);
     // for the live progress bar: where the song was when Spotify answered (the page counts forward from "at")
@@ -908,7 +901,7 @@ async function spotifyTracks(env, limit) {
 }
 // Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
 async function handleMusicTop(env, cors, ctx) {
-  const cache = caches.default, key = new Request("https://music.cache/top/v7");
+  const cache = caches.default, key = new Request("https://music.cache/top/v8");
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
   const access = await spAccess(env).catch(() => null);
@@ -920,8 +913,6 @@ async function handleMusicTop(env, cors, ctx) {
       Promise.all(Object.values(ranges).flatMap(r => [get("top/tracks?limit=50&time_range=" + r), get("top/artists?limit=50&time_range=" + r)])),
       get("player/recently-played?limit=50")]);
     if (res.every(Boolean)) {
-      res.forEach((r, i) => { r.items = (r.items || []).filter(i % 2 ? a => !hideName(a.name) : t => !hiddenRaw(t)); });
-      if (recent) recent.items = (recent.items || []).filter(it => !hiddenRaw(it.track));
       body = { tracks: {}, artists: {}, updated: new Date().toISOString() }; status = 200; ttl = 6 * 3600;
       Object.keys(ranges).forEach((k, i) => {
         body.tracks[k] = (res[2 * i].items || []).slice(0, 10).map(it => spTrack(it, null, false));
@@ -1212,7 +1203,7 @@ async function handleMusic(url, env, cors, ctx) {
   let sp = await spotifyTracks(env, limit).catch(() => "down"), tracks = Array.isArray(sp) ? sp : [], source = "spotify";
   if (sp === "down") {
     const prev = env.VISITS ? await env.VISITS.get("music_last", "json").catch(() => null) : null;
-    if (prev && prev.via === "spotify") return musicReply({ recenttracks: { track: prev.tracks.filter(t => !hiddenShaped(t)) }, source: "backup", via: "spotify", updated: prev.at }, 200, cache, key, cors, ctx);
+    if (prev && prev.via === "spotify") return musicReply({ recenttracks: { track: prev.tracks }, source: "backup", via: "spotify", updated: prev.at }, 200, cache, key, cors, ctx);
   }
   if (sp === null) {
     source = "listenbrainz"; tracks = [];
@@ -1232,11 +1223,10 @@ async function handleMusic(url, env, cors, ctx) {
       return t;
     };
     const np = now && now.payload && now.payload.listens && now.payload.listens[0];
-    if (np && !hiddenShaped(toTrack(np, true))) tracks.push(toTrack(np, true));
+    if (np) tracks.push(toTrack(np, true));
     for (const l of (recent && recent.payload && recent.payload.listens) || []) {
       if (tracks.length >= limit) break;
       const t = toTrack(l, false);
-      if (hiddenShaped(t)) continue;
       const last = tracks[tracks.length - 1];
       if (last && last.name === t.name && last.artist["#text"] === t.artist["#text"]) continue;   // Spotify import can double a listen
       tracks.push(t);
@@ -1270,7 +1260,7 @@ async function handleMusic(url, env, cors, ctx) {
     }
   } else {
     const prev = kv ? await kv.get("music_last", "json").catch(() => null) : null;
-    if (prev) { ok = true; body = { recenttracks: { track: prev.tracks.filter(t => !hiddenShaped(t)).map(t => { const c = { ...t }; delete c["@attr"]; return c; }) }, source: "backup", via: prev.via || "listenbrainz", updated: prev.at }; }
+    if (prev) { ok = true; body = { recenttracks: { track: prev.tracks.map(t => { const c = { ...t }; delete c["@attr"]; return c; }) }, source: "backup", via: prev.via || "listenbrainz", updated: prev.at }; }
     else body = { error: "no listens" };
   }
   return musicReply(body, ok ? 200 : 404, cache, key, cors, ctx);
