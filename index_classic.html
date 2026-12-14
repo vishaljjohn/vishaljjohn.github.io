@@ -1612,20 +1612,6 @@
                 for (let i = 0; i < 50; i++) { const d = el('i', i < on ? 'on' : ''); d.style.setProperty('--i', i); w.appendChild(d); }
                 c.appendChild(w); c.appendChild(txt([{ b: v + '%' }, ' of my top songs are collabs or features (one dot = 2%).'])); add('taste', c);
             }
-            if (pctOk(st.singles)) {
-                const v = Math.round(+st.singles), c = card('Singles vs album tracks', 'w2'), bar = el('div', 'sp-split');
-                bar.setAttribute('aria-hidden', 'true');
-                const a = el('span', '', v >= 12 ? v + '%' : ''), b = el('span', '', 100 - v >= 12 ? (100 - v) + '%' : '');
-                a.style.flex = Math.max(v, 1) + ' 1 0'; b.style.flex = Math.max(100 - v, 1) + ' 1 0';
-                bar.appendChild(a); bar.appendChild(b); c.appendChild(bar);
-                const l = el('div', 'sp-split-l'); l.setAttribute('aria-hidden', 'true'); l.appendChild(el('span', '', 'Singles')); l.appendChild(el('span', '', 'Album tracks')); c.appendChild(l);
-                c.appendChild(txt([{ b: v + '%' }, ' of my top songs are singles; ', { b: (100 - v) + '%' }, ' come from albums and EPs.'])); add('taste', c);
-            }
-            if (pctOk(st.deep_cuts)) {
-                const v = Math.round(+st.deep_cuts), c = card('Deep cuts', 'st-fill sp-st-center'), rb = el('div', 'sp-st-ringbox');
-                rb.appendChild(ring([v], ['#7652d6'], v + '%', 'deep cuts'));
-                c.appendChild(rb); c.appendChild(txt([{ b: v + '%' }, ' of my favourite album tracks sit past track 3.'])); add('taste', c);
-            }
             const mag = st.magnet && str(st.magnet.artist) && posInt(st.magnet.songs) > 1 ? st.magnet : null;
             if (mag) {
                 const tr = Array.isArray(mag.tracks) ? mag.tracks.filter(t => t && str(t.name)) : [];
@@ -1740,7 +1726,6 @@
                 else {
                     const kn = Math.max(0, Math.round(+hb.known) || 0), of = posInt(hb.of);
                     c.appendChild(txt(['Today’s ' + hm(tms / 6e4) + ' of music, counted at each song’s real tempo; average ', { b: bpm + ' bpm' }, '.']));
-                    if (of) { const n = el('p', 'sp-st-txt', kn ? 'BPM known for ' + kn + ' of ' + of + ' songs' + (kn < of ? '; the rest count at the average.' : '.') : 'No tempo data for today’s songs yet, so they count at ' + bpm + ' bpm.'); n.style.cssText = 'margin-top:4px;font-size:12px;color:var(--sp-muted)'; c.appendChild(n); }
                 }
                 add('today', c);
             }
