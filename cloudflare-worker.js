@@ -901,7 +901,7 @@ async function spotifyTracks(env, limit) {
 }
 // Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
 async function handleMusicTop(env, cors, ctx) {
-  const cache = caches.default, key = new Request("https://music.cache/top/v4");
+  const cache = caches.default, key = new Request("https://music.cache/top/v5");
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
   const access = await spAccess(env).catch(() => null);
@@ -1003,6 +1003,11 @@ function spStats(res, recent) {
   const medIds = new Set(aM.map(a => a.id));
   const rising = aS.slice(0, 10).filter(a => !medIds.has(a.id)).slice(0, 3).map(a => a.name);
   if (rising.length) st.rising = rising;
+  // movers: this month's top 10 artists with their rank over 6 months and all time (null = outside that top 50),
+  // for the animated "climbing the charts" chart
+  const rankIn = (list, id) => { const i = list.findIndex(a => a.id === id); return i < 0 ? null : i + 1; };
+  st.movers = aS.slice(0, 10).map((a, i) => { const im = a.images || [];
+    return { name: a.name || "", image: ((im[2] || im[1] || im[0]) || {}).url || "", now: i + 1, six: rankIn(aM, a.id), all: rankIn(aL, a.id) }; });
   // spotlight: this month's #1 artist
   const sp = aS[0];
   if (sp) { const im = sp.images || []; st.spotlight = { name: sp.name || "", image: ((im[1] || im[0]) || {}).url || "" }; }
