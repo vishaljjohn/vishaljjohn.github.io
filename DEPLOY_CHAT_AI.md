@@ -74,7 +74,7 @@ page shows only Vishal's welcome note and says it couldn't pin new ones.
   meantime, marked "Waiting for approval".
 - To moderate, open **https://www.vishaljohn.com/pages/guestbook.html?admin**, enter your
   `ASK_LOG_KEY`, and tap **Show pending notes**. Approve or reject each one; published notes get a
-  Delete button. The key is remembered on that device.
+  Delete button. The key is remembered only until that browser tab is closed.
 - Built-in protection: links are blocked, a word filter and the AI screen out rude notes, one note
   per visitor every 5 minutes, at most 100 notes waiting, and hidden-field bot trapping.
 

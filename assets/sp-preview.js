@@ -22,7 +22,7 @@
           var hit = (d.results || []).filter(function (r) {
             return r.previewUrl && close(title(r.trackName), title(name)) && close(r.artistName, artist);
           })[0];
-          return hit ? hit.previewUrl : '';
+          return hit && /^https:\/\//.test(hit.previewUrl) ? hit.previewUrl : '';   // only ever play https audio
         })
         .catch(function () { return ''; });
     }
@@ -52,6 +52,7 @@
 
   function button(name, artist, spotifyUrl, preview) {
     var key = name + '|' + artist;
+    if (!/^https:\/\//.test(preview || '')) preview = '';   // the sample link comes from the Worker: https only
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'sp-play';
     b.dataset.key = key; b.dataset.label = name + ' by ' + artist; b.dataset.url = '';

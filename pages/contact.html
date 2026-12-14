@@ -4,6 +4,8 @@
 <head>
 <script>(function(){try{if(localStorage.getItem("vj-theme")==="dark")document.documentElement.classList.add("dark");}catch(e){}})();</script>
     <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>/* Content-Security-Policy, skipped on Google Translate's copy (it adds its own scripts) */(function(){if(/\.translate\.goog$/.test(location.hostname))return;var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://vishal-chat.vishaljjohn.workers.dev; frame-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://vishal-chat.vishaljjohn.workers.dev";document.head.appendChild(m);})();</script>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
     <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
     <link rel="manifest" href="../site.webmanifest">
@@ -202,11 +204,18 @@
         });
         // ---- Vishal's inbox: contact.html?admin (same key as the guestbook) ----
         if (/[?&]admin\b/.test(location.search)) {
+            // never let another site frame the inbox (clickjacking): break out, or stay hidden
+            if (window.top !== window.self) { document.documentElement.style.display = 'none'; try { window.top.location = location.href; } catch (e) {} }
             var box = document.createElement('section'); box.className = 'ct-inbox';
             box.innerHTML = '<h2>Inbox</h2><form class="ct-key"><input type="password" placeholder="Moderation key" aria-label="Moderation key" autocomplete="current-password"><button type="submit">Show messages</button></form><p class="ct-msg" role="status"></p><div class="ct-list"></div>';
             form.parentNode.insertBefore(box, form.parentNode.firstChild);
             var keyIn = box.querySelector('input'), msgEl = box.querySelector('.ct-msg'), list = box.querySelector('.ct-list'), key = '';
-            try { keyIn.value = JSON.parse(localStorage.getItem('vj_gb_key') || '""') || ''; } catch (e) {}
+            // the key lives only for this tab (sessionStorage); an older copy left in localStorage moves over once
+            try {
+                var saved = sessionStorage.getItem('vj_gb_key'), old = localStorage.getItem('vj_gb_key');
+                if (old !== null) { localStorage.removeItem('vj_gb_key'); if (!saved) { saved = old; sessionStorage.setItem('vj_gb_key', saved); } }
+                keyIn.value = JSON.parse(saved || '""') || '';
+            } catch (e) {}
             function show(msgs) {
                 list.textContent = '';
                 msgEl.textContent = msgs.length ? msgs.length + ' message' + (msgs.length === 1 ? '' : 's') + ', newest first.' : 'No messages yet.';
@@ -235,7 +244,7 @@
                 e.preventDefault(); key = keyIn.value.trim(); msgEl.textContent = 'Loading\u2026';
                 fetch(INBOX + '?key=' + encodeURIComponent(key))
                     .then(function (r) { if (r.status === 401) throw new Error('key'); if (r.status === 429) throw new Error('locked'); if (!r.ok) throw new Error('down'); return r.json(); })
-                    .then(function (d) { try { localStorage.setItem('vj_gb_key', JSON.stringify(key)); } catch (e) {} show(d.messages || []); })
+                    .then(function (d) { try { sessionStorage.setItem('vj_gb_key', JSON.stringify(key)); } catch (e) {} show(d.messages || []); })
                     .catch(function (err) { msgEl.textContent = err.message === 'key' ? 'That key didn\u2019t work.' : err.message === 'locked' ? 'Too many wrong keys. Try again in 15 minutes.' : 'Couldn\u2019t load the inbox. Is the Worker deployed?'; });
             });
             if (keyIn.value) box.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));

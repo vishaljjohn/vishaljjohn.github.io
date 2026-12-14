@@ -4,6 +4,8 @@
 <head>
 <script>(function(){try{if(localStorage.getItem("vj-theme")==="dark")document.documentElement.classList.add("dark");}catch(e){}})();</script>
     <meta charset="UTF-8">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <script>/* Content-Security-Policy, skipped on Google Translate's copy (it adds its own scripts) */(function(){if(/\.translate\.goog$/.test(location.hostname))return;var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://vishal-chat.vishaljjohn.workers.dev; frame-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://vishal-chat.vishaljjohn.workers.dev";document.head.appendChild(m);})();</script>
     <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
     <link rel="apple-touch-icon" href="../assets/icons/apple-touch-icon.png">
     <link rel="manifest" href="../site.webmanifest">
@@ -362,7 +364,7 @@
         fetch('../assets/presentations.json').then(r => r.json()).then(j => j.data),
         fetch('../assets/citations.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))
     ]).then(([pubs, pres, cites]) => {
-        CITES = cites.counts || {}; TOTAL = cites.total || 0;
+        CITES = cites.counts || {}; TOTAL = +cites.total || 0;
         // newest first by actual date, not just year
         const dateKey = p => {
             const m = String(p.date || p.year_detail || '').match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s*(\d{1,2})?\b/i);

@@ -59,6 +59,8 @@ def short_links():
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Vishal John</title>
 <meta name="robots" content="noindex">
 <link rel="canonical" href="{url}">
@@ -77,11 +79,16 @@ def slugify(title):
     return re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:60].rstrip("-")
 
 
+# Referrer policy + Content-Security-Policy (same as the hand-written pages; skipped on Google Translate's copy)
+HEAD_SECURITY = '<meta name="referrer" content="strict-origin-when-cross-origin">\n    <script>/* Content-Security-Policy, skipped on Google Translate\'s copy (it adds its own scripts) */(function(){if(/\\.translate\\.goog$/.test(location.hostname))return;var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\' https://cdnjs.cloudflare.com; font-src \'self\' data: https://cdnjs.cloudflare.com; img-src \'self\' data: blob: https:; media-src \'self\' blob: https:; connect-src \'self\' https://vishal-chat.vishaljjohn.workers.dev; frame-src \'none\'; worker-src \'self\'; object-src \'none\'; base-uri \'self\'; form-action \'self\' https://vishal-chat.vishaljjohn.workers.dev";document.head.appendChild(m);})();</script>'
+
+
 PAPER = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <script>(function(){{try{{if(localStorage.getItem("vj-theme")==="dark")document.documentElement.classList.add("dark");}}catch(e){{}}}})();</script>
     <meta charset="UTF-8">
+    {security}
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{title} | Vishal John</title>
     <meta name="description" content="{desc}">
@@ -178,7 +185,7 @@ def paper_pages():
             cut -= 5
         out = PAPER.format(title=e("title"), desc=desc, slug=p["slug"], journal=e("journal"), year=e("year"), doi=e("doi"),
                            detail=e("year_detail"), authors=authors, plain=e("plain"), abstract=e("abstract"), url=e("url"),
-                           jsonld=paper_jsonld(p, names), citation_authors="\n    ".join(f'<meta name="citation_author" content="{html.escape(n, quote=True)}">' for n in names))
+                           jsonld=paper_jsonld(p, names), security=HEAD_SECURITY, citation_authors="\n    ".join(f'<meta name="citation_author" content="{html.escape(n, quote=True)}">' for n in names))
         f = f"pages/papers/{p['slug']}.html"
         keep.add(f)
         old = open(f).read() if os.path.exists(f) else None
