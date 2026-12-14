@@ -540,6 +540,18 @@
         .sp-panel .sp-rec-wrap.open { margin-bottom: 2px; }
         .sp-now { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 4px 10px; align-items: center; padding: 8px; margin-bottom: 6px; border-radius: 10px; background: linear-gradient(135deg, rgba(29,185,84,.16), rgba(255,255,255,.03)); }
         .sp-now[hidden] { display: none; }
+        .sp-now { grid-template-columns: 64px minmax(0, 1fr) auto; transition: box-shadow .6s ease; }
+        .sp-now.live { box-shadow: 0 0 0 1px rgba(29,185,84,.35), 0 10px 28px -10px rgba(29,185,84,.55); }
+        .sp-now-artbox { position: relative; width: 64px; height: 52px; }
+        .sp-now-art { position: relative; z-index: 1; display: block; width: 52px; }
+        .sp-vinyl { position: absolute; left: 14px; top: 3px; width: 46px; height: 46px; border-radius: 50%; transform: translateX(-10px); transition: transform .7s cubic-bezier(.2,.8,.2,1);
+            background: radial-gradient(circle, #ddd 0 4%, #1DB954 5% 26%, #0b0b0b 27% 29%, transparent 30%), conic-gradient(from 20deg, transparent 0deg, rgba(255,255,255,.16) 30deg, transparent 70deg, transparent 180deg, rgba(255,255,255,.1) 215deg, transparent 250deg), repeating-radial-gradient(circle, #141414 0 1px, #222 1px 2.4px);
+            animation: spvinyl 3.6s linear infinite paused; }
+        .sp-now.live .sp-vinyl { transform: none; animation-play-state: running; }
+        @keyframes spvinyl { from { rotate: 0deg; } to { rotate: 360deg; } }
+        .sp-top-stats { margin: 4px 6px 8px; font-size: 11.5px; line-height: 1.45; color: var(--muted); }
+        .sp-top-stats[hidden] { display: none; }
+        .sp-top-stats b { color: #fff; }
         .sp-now-art img, .sp-now-art .sp-noart { width: 52px; height: 52px; border-radius: 7px; object-fit: cover; display: flex; box-shadow: 0 6px 14px rgba(0,0,0,.4); }
         .sp-now-meta { min-width: 0; }
         .sp-now-label { display: flex; align-items: center; gap: 6px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #1ed760; }
@@ -588,7 +600,7 @@
         .sp-rank { flex: 0 0 14px; font-size: 12px; font-weight: 800; color: var(--muted); text-align: center; }
         .sp-panel :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
         @media (max-width: 680px) { .sp-panel .sp-rec-btn, .sp-rtab { min-height: 40px; } .sp-panel { max-height: calc(100vh - 240px); max-height: calc(100dvh - 240px); } }
-        @media (prefers-reduced-motion: reduce) { .sp-eq i, .sp-fill, .sp-top-body, .sp-top-body.open, .sp-top-toggle i, .sp-top-load span { animation: none; transition: none; } }
+        @media (prefers-reduced-motion: reduce) { .sp-vinyl, .sp-eq i, .sp-fill, .sp-top-body, .sp-top-body.open, .sp-top-toggle i, .sp-top-load span { animation: none; transition: none; } }
         /* Google Translate copy (translate.js sets html.vj-gt and --vj-gt to the height of Google's bar):
            start the full-screen call below that bar instead of under it, and don't let it add a scroll */
         html.vj-gt body { margin-top: 0 !important; position: relative; top: var(--vj-gt, 0px); height: calc(100% - var(--vj-gt, 0px)); }
@@ -628,7 +640,7 @@
         <div id="spRecHost"></div>
         <div class="sp-body">
             <div class="sp-now" id="spNow" hidden>
-                <span class="sp-now-art" id="spNowArt"></span>
+                <span class="sp-now-artbox"><span class="sp-vinyl" aria-hidden="true"></span><span class="sp-now-art" id="spNowArt"></span></span>
                 <div class="sp-now-meta">
                     <div class="sp-now-label"><span class="sp-eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="spNowLabel"></span></div>
                     <a class="sp-now-title" id="spNowTitle" target="_blank" rel="noopener"></a>
@@ -640,11 +652,12 @@
             <p class="sp-stats" id="spStatsLine" hidden></p>
             <h4 class="sp-sub">Recently played</h4>
             <ul class="sp-list" id="spList"></ul>
-            <button type="button" class="sp-top-toggle" id="spTopToggle" aria-expanded="false" aria-controls="spTopView">My top artists &amp; songs<i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+            <button type="button" class="sp-top-toggle" id="spTopToggle" aria-expanded="false" aria-controls="spTopView">My top artists, songs &amp; stats<i class="fas fa-chevron-down" aria-hidden="true"></i></button>
             <div class="sp-top-body" id="spTopView"><div class="sp-top-clip">
                 <div class="sp-top-load" id="spTopLoad" hidden aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
                 <p class="sp-top-na" id="spTopNa" hidden>Not available right now. Try again later.</p>
                 <div id="spTopInner" hidden>
+                <p class="sp-top-stats" id="spTopStats" hidden></p>
                 <div class="sp-ranges" role="tablist" aria-label="Time range">
                     <button type="button" class="sp-rtab" role="tab" data-range="short" aria-selected="true">4 weeks</button>
                     <button type="button" class="sp-rtab" role="tab" data-range="medium" aria-selected="false" tabindex="-1">6 months</button>
@@ -2166,6 +2179,13 @@
                     rTabs.forEach(function (t) { t.disabled = !has(t.dataset.range); });
                     var first = rTabs.filter(function (t) { return !t.disabled; })[0]; select(rTabs, first); range = first.dataset.range;
                     drawTop(); document.getElementById('spTopInner').hidden = false;
+                    var st = d.stats || {}, bits = [], line = document.getElementById('spTopStats');
+                    if (st.peak_hour >= 0 && st.peak_hour < 24) bits.push(['Peak hour ', (st.peak_hour % 12 || 12) + ' ' + (st.peak_hour < 12 ? 'AM' : 'PM')]);
+                    if (st.favorite_decade) bits.push(['Mostly the ', String(st.favorite_decade)]);
+                    if (st.loyalty >= 0 && st.loyalty <= 100) bits.push(['', Math.round(st.loyalty) + '% old favourites']);
+                    if (st.recent_artists > 0) bits.push(['', st.recent_artists + ' artists', ' in my last ' + (st.recent_plays || 50) + ' plays']);
+                    bits.forEach(function (b, i) { if (i) line.appendChild(document.createTextNode(' \u00b7 ')); line.appendChild(document.createTextNode(b[0])); line.appendChild(el('b', '', b[1])); if (b[2]) line.appendChild(document.createTextNode(b[2])); });
+                    line.hidden = !bits.length;
                 }).catch(function () { topAsked = false; document.getElementById('spTopNa').hidden = false; })
                   .then(function () { document.getElementById('spTopLoad').hidden = true; });
             }
