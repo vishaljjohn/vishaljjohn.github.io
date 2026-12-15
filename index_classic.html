@@ -1605,7 +1605,7 @@
             if (cbSongs.length >= 5) add('taste', collabsCard(cbSongs));
             const tpOk = cbSongs.filter(o => posInt(o.b) >= 40 && posInt(o.b) <= 250);
             if (tpOk.length >= 5 && tpOk.length * 2 >= cbSongs.length) add('taste', tempoCard(tpOk, cbSongs.length));
-            else if (pctOk(st.collabs)) {   // older payload: just the share
+            if (cbSongs.length < 5 && pctOk(st.collabs)) {   // older payload: just the share
                 const v = Math.round(+st.collabs), c = card('Collabs & features'), w = el('div', 'sp-waf'), on = Math.round(v / 2);
                 w.setAttribute('aria-hidden', 'true');
                 for (let i = 0; i < 50; i++) { const d = el('i', i < on ? 'on' : ''); d.style.setProperty('--i', i); w.appendChild(d); }
