@@ -1,51 +1,51 @@
 {
  "tools": {
   "anki-face-control": {
-   "downloads": 42,
+   "downloads": 44,
    "forks": 0,
-   "github_views": 4,
+   "github_views": 5,
    "release_downloads": 3,
    "stars": 0,
    "traffic_since": "2026-11-23",
    "uses": 0
   },
   "ankimedref": {
-   "downloads": 57,
+   "downloads": 59,
    "forks": 0,
-   "github_views": 8,
+   "github_views": 9,
    "release_downloads": 5,
    "stars": 1,
    "traffic_since": "2026-11-23",
    "uses": 5
   },
   "owensboro-white-flag": {
-   "uses": 2
+   "uses": 3
   },
   "qbank2anki": {
-   "downloads": 44,
+   "downloads": 56,
    "forks": 0,
-   "github_views": 3,
+   "github_views": 4,
    "release_downloads": 8,
    "stars": 0,
    "traffic_since": "2026-11-23",
    "uses": 0
   },
   "test-simulator": {
-   "downloads": 54,
+   "downloads": 55,
    "forks": 0,
-   "github_views": 2,
+   "github_views": 5,
    "release_downloads": 0,
    "stars": 0,
    "traffic_since": "2026-11-23",
    "uses": 4
   },
   "visview": {
-   "downloads": 0,
+   "downloads": 28,
    "forks": 0,
-   "github_views": 0,
+   "github_views": 2,
    "release_downloads": 4,
    "stars": 0,
-   "traffic_since": "2026-12-01",
+   "traffic_since": "2026-11-30",
    "uses": 0
   }
  }
