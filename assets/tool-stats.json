@@ -10,19 +10,19 @@
    "uses": 0
   },
   "ankimedref": {
-   "downloads": 59,
+   "downloads": 60,
    "forks": 0,
    "github_views": 9,
-   "release_downloads": 5,
+   "release_downloads": 6,
    "stars": 1,
    "traffic_since": "2026-11-23",
    "uses": 5
   },
   "owensboro-white-flag": {
-   "uses": 3
+   "uses": 4
   },
   "qbank2anki": {
-   "downloads": 56,
+   "downloads": 71,
    "forks": 0,
    "github_views": 4,
    "release_downloads": 9,
@@ -31,7 +31,7 @@
    "uses": 0
   },
   "test-simulator": {
-   "downloads": 55,
+   "downloads": 56,
    "forks": 0,
    "github_views": 5,
    "release_downloads": 0,
@@ -40,7 +40,7 @@
    "uses": 4
   },
   "visview": {
-   "downloads": 28,
+   "downloads": 102,
    "forks": 0,
    "github_views": 2,
    "release_downloads": 4,
