@@ -91,8 +91,11 @@ async function solve(c, bits) {
     if (z >= bits) return n;
   }
 }
+// the clock stands still while the puzzle is solved, so a slow machine can't outlast the 3-second trap
+const realNow = Date.now, clock = realNow(); Date.now = () => clock;
 [s, j] = await call('GET', '/contact/challenge'); t('challenge issued', s === 200 && j.c.split('.').length === 3 && j.bits > 0);
 let ch = j; let nonce = await solve(ch.c, ch.bits);
+Date.now = () => clock + 1000;
 [s, j] = await call('POST', '/contact', { name: 'Fast', email: 'f@x.co', message: 'too quick', c: ch.c, n: nonce });
 t('instant submit held (time trap)', s === 200 && JSON.parse(store.get('contact_inbox'))[0].e === 'held' && sent.length === 0);
 const old = (Date.now() - 5000) + '.' + ch.c.split('.')[1] + 'aa';
@@ -100,11 +103,11 @@ const old = (Date.now() - 5000) + '.' + ch.c.split('.')[1] + 'aa';
 t('forged challenge held', s === 200 && JSON.parse(store.get('contact_inbox'))[0].v === 'bad' && sent.length === 0);
 [s, j] = await call('POST', '/contact', { name: 'Reuse', email: 'r@x.co', message: 'again', c: ch.c, n: nonce });
 t('challenge cannot be reused', JSON.parse(store.get('contact_inbox'))[0].v === 'bad' && sent.length === 0);
-const realNow = Date.now; [s, ch] = await call('GET', '/contact/challenge'); nonce = await solve(ch.c, ch.bits);
-Date.now = () => realNow() + 4000;
+[s, ch] = await call('GET', '/contact/challenge'); nonce = await solve(ch.c, ch.bits);
+Date.now = () => clock + 5000;
 [s, j] = await call('POST', '/contact', { name: 'Real Person', email: 'p@x.co', subject: 'Hello', message: 'Loved the book!', c: ch.c, n: nonce });
 t('real message emailed', s === 200 && sent.length === 1 && sent[0]._replyto === 'p@x.co' && /^sent/.test(JSON.parse(store.get('contact_inbox'))[0].e), sent);
-[s, ch] = await call('GET', '/contact/challenge'); nonce = await solve(ch.c, ch.bits); Date.now = () => realNow() + 8000;
+[s, ch] = await call('GET', '/contact/challenge'); nonce = await solve(ch.c, ch.bits); Date.now = () => clock + 9000;
 [s, j] = await call('POST', '/contact', { name: 'Seo', email: 's@x.co', message: 'We can boost your SEO and backlinks', c: ch.c, n: nonce });
 t('spam words held', JSON.parse(store.get('contact_inbox'))[0].v === 'spam' && sent.length === 1);
 Date.now = realNow;
@@ -251,7 +254,7 @@ globalThis.fetch = realFetch;
     if (u.includes('listenbrainz')) return new Response(JSON.stringify({ payload: { listens: [] } }));
     return new Response(JSON.stringify({ error: {} })); };
   r = await sp('/music?limit=4', { headers: { Origin: O } }); m2 = await r.json();
-  t('Spotify revoked: ListenBrainz is the backup', m2.via === 'listenbrainz' && m2.recenttracks.track[0].name === 'LB Song' && !store.has('sp_auth'), m2);
+  t('Spotify revoked: ListenBrainz is the backup', m2.via === 'listenbrainz' && m2.recenttracks.track[0].name === 'LB Song' && store.has('sp_auth'), m2);
   globalThis.fetch = realFetch; }
 // ---- song recommendations (search, send, moderate -> private playlist) ----
 { const realFetch = globalThis.fetch, calls = [];
@@ -337,6 +340,7 @@ globalThis.fetch = realFetch;
       return new Response(JSON.stringify({ content: ids.filter(i => RB[i.slice(-1)]).reverse().map(i => ({ id: 'uuid-' + i, href: 'https://open.spotify.com/track/' + i, tempo: RB[i.slice(-1)], energy: .5 })) })); }
     if (u.includes('api.deezer.com/track/isrc:')) { const i = u.split('isrc:')[1]; dzIsrc.push(i); const k = i.slice(-1);
       return new Response(JSON.stringify(k in BPMS ? { id: 1, isrc: i, title: 'x', bpm: BPMS[k] } : { error: { type: 'DataException', message: 'no data', code: 800 } })); }
+    if (u.includes('api.deezer.com/search?')) return new Response(JSON.stringify({ data: [] }));
     if (u.includes('/me/top/tracks')) return new Response(JSON.stringify({ items: tops }));
     if (u.includes('/me/top/artists')) return new Response(JSON.stringify({ items: arts }));
     if (u.includes('/player/recently-played')) return new Response(JSON.stringify({ items: recent }));
@@ -380,7 +384,7 @@ globalThis.fetch = realFetch;
   t('top: oldest and newest carry covers', st.oldest && st.oldest.year === 1999 && st.oldest.image && st.newest && st.newest.name === 'Song 5' && st.newest.url === 'https://open.spotify.com/track/5', [st.oldest, st.newest]);
   Date.now = realNow; globalThis.fetch = realFetch; }
 // BPM lookups: at most 2 ReccoBeats calls (40 IDs each) and 12 Deezer calls per /music/top refresh; failed or
-// rate-limited answers store nothing; an unknown song is asked again after 14 days
+// rate-limited answers store nothing; an unknown song is asked again after 14 days (3 for a new release)
 { const realFetch = globalThis.fetch, realCaches = globalThis.caches, realNow = Date.now; let dz = 0, rb = [], rbStatus = 429;
   globalThis.caches = { default: { match: async () => null, put: async () => {} } };
   const many = Array.from({ length: 50 }, (_, k) => ({ id: 'cap' + String(k).padStart(19, '0'), name: 'M' + k, artists: [{ name: 'Z', id: 'Z' }], album: { images: [] }, duration_ms: 180000, external_ids: { isrc: 'ZZCAP' + String(k).padStart(7, '0') } }));
@@ -397,18 +401,150 @@ globalThis.fetch = realFetch;
   t('bpm: ReccoBeats rate-limited -> nothing kept, Deezer not asked', rb.join() === '40,10' && dz === 0 && kept().length === 0, [rb, dz]);
   t('bpm: no tempo summary without known BPMs', j.stats && j.stats.songs && j.stats.songs.length === 50 && !j.stats.tempo);
   rb = []; rbStatus = 200; j = await top();
-  t('bpm: at most 12 Deezer fallbacks per refresh; its rate limit keeps nothing', rb.join() === '40,10' && dz === 12 && kept().length === 0, [rb, dz]);
+  t('bpm: Deezer rate limit keeps nothing and stops the asking', rb.join() === '40,10' && dz > 0 && dz <= 12 && kept().length === 0, [rb, dz]);
   globalThis.fetch = async u => { u = String(u);
     if (u.includes('api.reccobeats.com')) { rb.push(1); return new Response(JSON.stringify({ content: [] })); }
     if (u.includes('api.deezer.com/track/isrc:')) { dz++; return new Response(JSON.stringify({ error: { code: 800 } })); }
+    if (u.includes('api.deezer.com')) { dz++; return new Response(JSON.stringify({ data: [] })); }
     if (u.startsWith('https://accounts.spotify.com/api/token')) return new Response(JSON.stringify({ access_token: 'AT2', refresh_token: 'RT', expires_in: 3600 }));
     if (u.includes('/me/top/tracks')) return new Response(JSON.stringify({ items: many.slice(0, 5) }));
     if (u.includes('/me/top/')) return new Response(JSON.stringify({ items: [] }));
     return new Response(JSON.stringify({ items: [] })); };
-  rb = []; dz = 0; await top();
-  t('bpm: songs nobody knows are kept as unknown', kept().length === 5 && rb.length === 1 && dz === 5, [kept(), rb, dz]);
+  rb = []; dz = 0; await top(); const dz1 = dz; await top();   // 3 calls a song: 3 songs fit in the first refresh, the rest in the next
+  t('bpm: at most 12 Deezer calls per refresh', dz1 === 9 && dz === 15, [dz1, dz]);
+  t('bpm: songs nobody knows are kept as unknown', kept().length === 5 && rb.length === 2, [kept(), rb]);
   rb = []; dz = 0; await top(); const again1 = rb.length;
   Date.now = () => realNow() + 15 * 864e5; rb = []; await top(); const again2 = rb.length; Date.now = realNow;
   t('bpm: unknown songs are asked again only after 14 days', again1 === 0 && again2 === 1, [again1, again2]);
   globalThis.fetch = realFetch; globalThis.caches = realCaches; }
+
+// ---- reliability (Dec 23): music backup writes, contact delivery, Spotify sign-in, BPM list ----
+// isolate(): a fresh copy of the Worker, like another Cloudflare server; kvEnv(): its own KV that counts and can fail
+let isoN = 0; const isolate = async () => (await import('../../cloudflare-worker.js?isolate=' + ++isoN)).default;
+function kvEnv(data = {}) {
+  const kv = { data: new Map(Object.entries(data).map(([k, v]) => [k, JSON.stringify(v)])), puts: [], gets: [], failPut: () => false, failGet: () => false };
+  const e = { ASK_LOG_KEY: 'secret123', VISITS: {
+    get: async (k, type) => { kv.gets.push(k); if (kv.failGet(k)) throw new Error('KV read failed'); const v = kv.data.get(k) ?? null; return v != null && type === 'json' ? JSON.parse(v) : v; },
+    put: async (k, v) => { if (kv.failPut(k)) throw new Error('KV write failed'); kv.puts.push(k); kv.data.set(k, v); },
+    delete: async k => { kv.data.delete(k); } } };
+  return { kv, e, json: k => JSON.parse(kv.data.get(k) || 'null'), wrote: k => kv.puts.filter(x => x === k).length };
+}
+const reply = o => new Response(JSON.stringify(o)), tick = () => new Promise(done => setTimeout(done, 5));
+const ask = async (w, e, path, init = {}) => {
+  const jobs = [], res = await w.fetch(new Request('https://w.dev' + path, { ...init, headers: { 'Content-Type': 'application/json', Origin: O, 'CF-Connecting-IP': '5.5.5.' + (++ip), ...(init.headers || {}) } }), e, { waitUntil: p => jobs.push(p) });
+  await Promise.all(jobs); await tick(); return [res.status, await res.json().catch(() => null)];
+};
+const AUTH = (o = {}) => ({ refresh: 'RT', access: 'AT', exp: 9e15, ...o }), DEAD = { status: 400 };
+const noCache = { default: { match: async () => null, put: async () => {} } };
+
+{ const realFetch = globalThis.fetch, realCaches = globalThis.caches, realNow = Date.now; globalThis.caches = noCache;
+  const base = Date.parse('2026-12-20T17:00:00Z'); let now = base, calls = 0, playing = null; Date.now = () => now;
+  const song = n => ({ id: 'mus' + String(n).padStart(19, '0'), name: 'Track ' + n, artists: [{ name: 'Art' + n }], album: { images: [{ url: 'https://i.scdn.co/' + n }] }, duration_ms: 200000, external_ids: { isrc: 'USMUS' + String(n).padStart(7, '0') } });
+  let plays = Array.from({ length: 50 }, (_, k) => ({ played_at: new Date(base - (k + 1) * 240e3).toISOString(), track: song(50 - k) }));
+  globalThis.fetch = async u => { u = String(u); calls++;
+    if (u.includes('currently-playing')) return playing ? reply({ is_playing: true, currently_playing_type: 'track', progress_ms: 1, item: playing }) : new Response(null, { status: 204 });
+    if (u.includes('recently-played')) return reply({ items: plays });
+    if (u.includes('reccobeats')) return reply({ content: [] });
+    if (u.includes('api.deezer.com/track/isrc:')) return reply({ error: { code: 800 } });
+    if (u.includes('api.deezer.com')) return reply({ data: [] });
+    return new Response('{}', { status: 404 }); };
+  const A = await isolate(), B = await isolate(), k = kvEnv({ sp_auth: AUTH() });
+  let j = (await ask(A, k.e, '/music?limit=1'))[1];
+  t('music: limit=1 replies with one song but the backup keeps ten', j.recenttracks.track.length === 1 && k.json('music_last').tracks.length === 10, k.json('music_last').tracks.length);
+  t('music: worst case stays under 50 subrequests, KV and cache included', calls + k.kv.gets.length + k.kv.puts.length + 2 <= 50, [calls, k.kv.gets, k.kv.puts]);
+  for (let i = 0; i < 40; i++) { now += 15e3; playing = i % 3 ? song(50 + (i % 2)) : null; j = (await ask(i % 4 < 2 ? A : B, k.e, '/music?limit=' + (i % 2 ? 6 : 8)))[1]; }
+  t('music: two pages with different limits, play and pause: no more backup writes', k.wrote('music_last') === 1 && j.recenttracks.track.length === 6, k.wrote('music_last'));
+  now += 10 * 60e3; plays = [{ played_at: new Date(now - 60e3).toISOString(), track: song(60) }, ...plays]; playing = null;
+  for (const w of [A, B, A, B]) { now += 15e3; await ask(w, k.e, '/music?limit=6'); await ask(w, k.e, '/music?limit=8'); }
+  t('music: a newly finished song is one write', k.wrote('music_last') === 2 && k.json('music_last').tracks[0].name === 'Track 60', k.wrote('music_last'));
+  for (let i = 0; i < 20; i++) { now += 15e3; plays = [{ played_at: new Date(now).toISOString(), track: song(100 + i) }, ...plays]; await ask(A, k.e, '/music?limit=6'); }
+  t('music: skipping through songs writes at most every 5 minutes', k.wrote('music_last') === 3, k.wrote('music_last'));
+  // Spotify stumbles: the backup answers, cut to the requested limit
+  globalThis.fetch = async () => new Response('{}', { status: 502 });
+  j = (await ask(B, k.e, '/music?limit=3'))[1];
+  t('music: the backup reply respects the limit', j.source === 'backup' && j.via === 'spotify' && j.recenttracks.track.length === 3, j.recenttracks);
+  globalThis.fetch = realFetch; globalThis.caches = realCaches; Date.now = realNow; }
+
+{ const realFetch = globalThis.fetch; let mails = 0, mailOk = true;
+  globalThis.fetch = async () => { mails++; return new Response('{"ok":true}', { status: mailOk ? 200 : 500 }); };
+  const w = await isolate(), realNow = Date.now, base = realNow();
+  const send = async (k, name, o = {}) => {   // a message that passes the bot checks
+    Date.now = () => base; const c = (await ask(w, k.e, '/contact/challenge'))[1], n = await solve(c.c, c.bits);
+    Date.now = () => base + 5000; const r = await ask(w, k.e, '/contact', { method: 'POST', body: JSON.stringify({ name, email: 'a@b.co', message: 'hello', c: c.c, n }), ...o }); Date.now = realNow; return r; };
+  let k = kvEnv(), s; k.kv.failPut = x => /^ct_/.test(x);
+  [s] = await send(k, 'Counters down');
+  t('contact: saved and emailed even when the counters fail', s === 200 && (k.json('contact_inbox') || [{}])[0].name === 'Counters down' && mails === 1, s);
+  const same = { headers: { 'CF-Connecting-IP': '5.6.7.8' } }; let last = 0; for (let i = 0; i < 4; i++) [last] = await send(k, 'Again', same);
+  t('contact: still rate limited while the counters fail', last === 429 && k.json('contact_inbox').length === 4, last);
+  k = kvEnv(); await send(k, 'Order'); t('contact: inbox written before the counters', k.kv.puts.join().replace(/:[^,]*/g, '') === 'ct_used,contact_inbox,ct_ip,ct_day', k.kv.puts);
+  k = kvEnv(); k.kv.failPut = () => true; mails = 0; [s] = await send(k, 'Only email');
+  t('contact: inbox down, email sent -> success', s === 200 && mails === 1, s);
+  mailOk = false; let j; [s, j] = await send(k, 'Nothing works'); t('contact: inbox and email both down -> the visitor is told', s === 503 && /try again/.test(j.error || ''), [s, j]);
+  k = kvEnv({ contact_inbox: [{ id: 'old', name: 'Old' }] }); k.kv.failGet = x => x === 'contact_inbox'; mailOk = true; await send(k, 'Read fails');
+  t('contact: a failed inbox read never wipes the inbox', k.json('contact_inbox').length === 1 && k.json('contact_inbox')[0].id === 'old');
+  globalThis.fetch = realFetch; }
+
+{ const realFetch = globalThis.fetch, realCaches = globalThis.caches, realNow = Date.now; globalThis.caches = noCache;
+  let used = [], token = () => new Response('{}', { status: 503 }), lb = 0;
+  globalThis.fetch = async (u, init) => { u = String(u);
+    if (u.includes('accounts.spotify.com')) { const r = new URLSearchParams(init.body).get('refresh_token'); used.push(r); await tick(); return token(r); }
+    if (u.includes('listenbrainz')) { lb++; return reply({ payload: { listens: u.includes('/listens') ? [{ listened_at: 1765650000, track_metadata: { track_name: 'LB Song', artist_name: 'D' } }] : [] } }); }
+    if (u.includes('recently-played')) return reply({ items: [{ played_at: '2026-12-20T12:00:00Z', track: { name: 'Sp Song', artists: [{ name: 'S' }] } }] });
+    return reply({}); };
+  const invalid = () => new Response(JSON.stringify({ error: 'invalid_grant' }), DEAD), fresh = r => reply({ access_token: 'AT-' + r, refresh_token: r + '+', expires_in: 3600 });
+  // five requests at once: one refresh
+  let w = await isolate(), k = kvEnv({ sp_auth: AUTH({ exp: 0 }) }); token = fresh;
+  let rs = await Promise.all([1, 2, 3, 4, 5].map(() => ask(w, k.e, '/music?limit=2')));
+  t('spotify: requests at the same moment share one token refresh', used.length === 1 && rs.every(r => r[1].via === 'spotify') && k.json('sp_auth').refresh === 'RT+', used);
+  // KV still shows the old token that another server has replaced
+  w = await isolate(); k = kvEnv({ sp_auth: AUTH({ exp: 0 }) }); used = []; token = r => r === 'RT' ? invalid() : fresh(r);
+  let j = (await ask(w, k.e, '/music?limit=2'))[1];
+  t('spotify: a refused token from an old KV read never deletes the sign-in', k.json('sp_auth') && k.json('sp_auth').refresh === 'RT' && j.via === 'listenbrainz', [k.json('sp_auth'), j.via]);
+  used = []; await ask(w, k.e, '/music?limit=2'); await ask(w, k.e, '/music/top');
+  t('spotify: a refused sign-in is left alone for a few minutes', used.length === 0, used);
+  j = (await ask(w, k.e, '/recs', { headers: { 'X-Admin-Key': 'secret123' } }))[1]; t('spotify: the admin log says not connected', j.connected === false, j);
+  k.kv.data.set('sp_auth', JSON.stringify(AUTH({ refresh: 'NEW', exp: 0 }))); lb = 0;
+  j = (await ask(w, k.e, '/music?limit=2'))[1]; t('spotify: a newer sign-in is used right away, without ListenBrainz', j.via === 'spotify' && j.recenttracks.track[0].name === 'Sp Song' && lb === 0, j.via);
+  // KV refuses the new token: it stays in memory and is saved later
+  w = await isolate(); k = kvEnv({ sp_auth: AUTH({ exp: 0 }) }); used = []; token = fresh; k.kv.failPut = x => x === 'sp_auth';
+  j = (await ask(w, k.e, '/music?limit=2'))[1]; const viaUnsaved = j.via, base = realNow();
+  Date.now = () => base + 3600e3; j = (await ask(w, k.e, '/music?limit=2'))[1];
+  t('spotify: an unsaved new token is kept and used for the next refresh', viaUnsaved === 'spotify' && j.via === 'spotify' && used.join() === 'RT,RT+', [viaUnsaved, j.via, used]);
+  k.kv.failPut = () => false; Date.now = () => base + 3600e3 + 90e3; await ask(w, k.e, '/music?limit=2');
+  t('spotify: saving the token is tried again later', k.json('sp_auth').refresh === 'RT++', k.json('sp_auth'));
+  // ...but never over a newer sign-in
+  k.kv.failPut = x => x === 'sp_auth'; Date.now = () => base + 7300e3; await ask(w, k.e, '/music?limit=2');
+  k.kv.failPut = () => false; k.kv.data.set('sp_auth', JSON.stringify(AUTH({ refresh: 'RECONNECTED' }))); Date.now = () => base + 7400e3; await ask(w, k.e, '/music?limit=2');
+  t('spotify: a reconnect is never overwritten by an older unsaved token', k.json('sp_auth').refresh === 'RECONNECTED', k.json('sp_auth'));
+  Date.now = realNow;
+  // reconnecting clears the "refused" memory
+  w = await isolate(); k = kvEnv({ sp_auth: AUTH({ exp: 0 }) }); token = invalid; await ask(w, k.e, '/music?limit=2');
+  const r = await w.fetch(new Request('https://w.dev/spotify/connect', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'CF-Connecting-IP': '6.6.8.1' }, body: 'key=secret123' }), k.e, ctx);
+  token = () => fresh('RT'); await ask(w, k.e, '/spotify/callback?code=abc&state=' + new URL(r.headers.get('Location')).searchParams.get('state'));
+  j = (await ask(w, k.e, '/music?limit=2'))[1]; t('spotify: reconnecting works at once after a refusal', j.via === 'spotify', j.via);
+  globalThis.fetch = realFetch; globalThis.caches = realCaches; Date.now = realNow; }
+
+{ const realFetch = globalThis.fetch, realCaches = globalThis.caches, realNow = Date.now; globalThis.caches = noCache;
+  const id = n => 'bpmsong' + String(n).padStart(15, '0'), old = Object.fromEntries(Array.from({ length: 30 }, (_, n) => [id(900 + n), 100])); let rb = 0, album = { release_date: '2020-01-01' }, search = true;
+  globalThis.fetch = async u => { u = String(u);
+    if (u.includes('/me/top/tracks')) return reply({ items: [1, 2, 3, 4, 5].map(n => ({ id: id(n), name: 'Tune ' + n, artists: [{ name: 'Band' }], duration_ms: 2e5, track_number: 5, album: { ...album, album_type: 'album', images: [] }, external_ids: { isrc: 'USBPM000000' + n } })) });
+    if (u.includes('reccobeats')) { rb++; return reply({ content: [1, 2, 3, 4].map(n => ({ href: 'https://open.spotify.com/track/' + id(n), tempo: 120 })) }); }
+    if (u.includes('/track/isrc:')) return reply({ error: { code: 800 } });
+    if (u.includes('/search?')) return reply({ data: search ? [{ id: 77, title: 'Tune 5', preview: 'https://x.dzcdn.net/a', artist: { name: 'Band' } }] : [] });
+    if (u.endsWith('api.deezer.com/track/77')) return reply({ id: 77, bpm: 93.4 });
+    return reply({ items: [] }); };
+  let w = await isolate(), k = kvEnv({ sp_auth: AUTH(), bpm: old, sp_af: 'x' }); k.kv.failGet = x => x === 'bpm';
+  let j = (await ask(w, k.e, '/music/top'))[1];
+  t('bpm: a failed KV read never wipes the stored list', Object.keys(k.json('bpm')).length === 30 && j.stats.tempo.known === 5, Object.keys(k.json('bpm')).length);
+  t('bpm: title and artist find a song its ISRC does not', j.stats.songs[4].b === 93, j.stats.songs[4]);
+  k.kv.failGet = () => false; rb = 0; await ask(w, k.e, '/music/top');
+  t('bpm: answers found meanwhile are saved once reading works, in one write', Object.keys(k.json('bpm')).length === 35 && k.wrote('bpm') === 1 && rb === 0, [Object.keys(k.json('bpm')).length, k.wrote('bpm'), rb]);
+  // an unknown new release is asked again after 3 days, an old one is not
+  search = false; const base = realNow(), again = [];
+  for (const date of [new Date(base - 30 * 864e5).toISOString().slice(0, 10), '2020-01-01']) {
+    album = { release_date: date }; w = await isolate(); k = kvEnv({ sp_auth: AUTH(), sp_af: 'x' }); await ask(w, k.e, '/music/top');
+    Date.now = () => base + 4 * 864e5; rb = 0; await ask(w, k.e, '/music/top'); again.push(rb); Date.now = realNow; }
+  t('bpm: unknown new releases are asked again after 3 days', again.join() === '1,0', again);
+  t('top: removed stats are not sent', j.stats && !('deep_cuts' in j.stats) && !('singles' in j.stats) && !('top50_ms' in j.stats) && j.stats.tempo && j.stats.avg_year === 2020);
+  globalThis.fetch = realFetch; globalThis.caches = realCaches; Date.now = realNow; }
 console.log(out.join('\n'));

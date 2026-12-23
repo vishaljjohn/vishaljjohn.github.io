@@ -1,6 +1,6 @@
 # Handoff: vishaljohn.com and Vishal's projects
 
-Last updated Nov 30, 2026. Read this and `.claude/CLAUDE.md` before doing anything. This repo is public, so this file holds no secrets or private contact details.
+Last updated Dec 23, 2026. Read this and `.claude/CLAUDE.md` before doing anything. This repo is public, so this file holds no secrets or private contact details.
 
 ## 1. Who you're working for
 
@@ -59,7 +59,7 @@ Last updated Nov 30, 2026. Read this and `.claude/CLAUDE.md` before doing anythi
 
 ## 4. Testing (scripts live in `tools/tests/`, see its README)
 
-Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLEAN), `axe.js` (silent), `worker-test.mjs` (57 PASS), plus eslint, and a visual screenshot check at 320 / 375 / 1280. For chat changes also run `chat-widget-test.js`, `axe-chat.js`, and `ask-live-bot.sh` against the live bot after deploying.
+Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLEAN), `axe.js` (silent), `worker-test.mjs` (all PASS), plus eslint, and a visual screenshot check at 320 / 375 / 1280. For chat changes also run `chat-widget-test.js`, `axe-chat.js`, and `ask-live-bot.sh` against the live bot after deploying.
 
 ## 5. Recent work (Nov 2026, newest first)
 
@@ -84,8 +84,25 @@ Before pushing anything non-trivial: `checklist.js` (32/32), `smoke.js` (ALL CLE
 - `tools/fetch-tool-stats.py` (daily in refresh-data.yml) writes `assets/tool-stats.json`: GitHub stars/forks, site counts, and, if the `TRAFFIC_TOKEN` Actions secret exists (Vishal made the token Dec 7, 2026; he still has to save it as the secret), GitHub unique views/clones accumulated in `assets/tool-traffic.json` (GitHub keeps only 14 days).
 - Past a threshold (25 site uses, 5 stars; GitHub clones are stored but NOT shown, since most are bots/CI/Claude sessions) the script sets a `label` per tool: the Coding Projects page shows it under the tool name, and it is written as `"note": "Usage: …"` on the tool's entry in `assets/cv.json` (numbers rounded down, e.g. "1,200+"). When that changes, the daily job rebuilds the CV PDF and chat knowledge, so the site, CV and bot update themselves. Don't hand-edit those notes.
 
-### Music widget (Dec 7, 2026)
-- Last.fm's API needs a paid Pro account since Dec 1, 2026 (error 33). Vishal won't pay, so both homepages now get music from the Worker's `GET /music?limit=N`, which reads **ListenBrainz** (free, no key; user `LB_USER` in `cloudflare-worker.js`) and answers in Last.fm's JSON shape so the page code barely changed. Each track also gets `url` (exact Spotify link from the listen) and `preview` (30-s Deezer sample matched by ISRC, plus Deezer album art when MusicBrainz has none); `assets/sp-preview.js` falls back to Apple search only when there is no `preview`. If there are no listens the section hides itself. The last good list is kept in KV `music_last` and served (source "backup") if ListenBrainz fails; refresh-data.yml opens a "Music widget:" issue if the newest song (`updated` = its listened_at) is over 5 days old (= Spotify import stalled; fix is reconnecting Spotify in ListenBrainz settings).
+### Music widget (rewritten Dec 23, 2026)
+All in `cloudflare-worker.js`; shown on `index.html` and `index_classic.html`.
+- **Source: Vishal's Spotify**, his own app, PKCE (no client secret). Connect or reconnect at `https://vishal-chat.vishaljjohn.workers.dev/spotify/connect` with the guestbook admin key. Scopes: `user-read-currently-playing user-read-recently-played user-top-read playlist-modify-private` (`SP_SCOPES`; a new scope needs a reconnect). Code never deletes the sign-in; one Spotify refuses is skipped for 5 minutes (in memory).
+- **ListenBrainz is ONLY a backup** for when Spotify isn't connected or the sign-in was refused. Never mix the two. A passing Spotify error shows the last list from KV instead.
+- `GET /music?limit=N`: now playing + recent songs + today's stats, in Last.fm's old JSON shape. The Worker always builds 10 songs, caches them 15 s and cuts to N.
+- `GET /music/top`: top songs/artists + stats, cached 6 h (15 min while BPMs are missing). When its shape changes, bump the cache key (`top/v13`) in the Worker and the matching `?v=13` in `index_classic.html` (`index.html` sends no `?v=`).
+- `GET /music/preview`: a fresh 30-s Deezer sample (links expire). `assets/sp-preview.js` falls back to Apple.
+- `GET /music/search` + `POST /recs`: visitors pick a song and it goes straight into one private playlist. Who sent it is private: log at `pages/guestbook.html?admin` (`/recs`, `/recs/moderate`).
+- **BPM**: ReccoBeats by Spotify ID, then Deezer (ISRC, then title + artist). Unknown songs are asked again after 14 days, new releases after 3.
+- **KV keys**: `sp_auth` (sign-in), `sp_pkce:*` (10 min), `music_last` (backup list), `bpm`, `sp_af` (written once), `recs`, `recs_playlist`.
+- **Budgets (free plan)**: 1,000 KV writes a day for the whole Worker. `music_last`: one write per newly finished song, at most every 5 min; `sp_auth`: about 24 a day; `bpm`: only when new answers arrive. 50 outside requests per call: Deezer is capped at 20 (samples) + 10 (BPM) in `/music`, 20 + 12 in `/music/top`.
+- `refresh-data.yml` opens one "Music widget:" issue if the newest song is 5+ days old. Vishal declined more music alerts.
+- **Removed on purpose, don't bring back**: title word, explicit %, song length, day-one fan, decades, deep cuts, singles vs album, BPM-coverage notes, device, Up next, profile link.
+
+### Galleries
+`assets/gallery.js` + `assets/gallery.css` turn every `.spin-gallery` into the 3D carousel (arrows, counter, thumbnails, swipe, keys, slideshow, lightbox). Don't add native lazy loading (`loading="lazy"`) to its photos.
+
+### Design choices Vishal declined (Dec 14, 2026): don't propose again
+CV/Projects nav items; a link bar on the call screen; a medicine-first tagline or tile order; moving the publications photo; an Email row on Contact; narrower prose; moving the desktop floating buttons.
 
 ## 6. Open items
 

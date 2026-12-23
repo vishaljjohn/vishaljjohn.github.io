@@ -80,7 +80,7 @@ GROUND RULES
 - Lab on Wheels — mentor (2019–2021) who traveled to high schools teaching gel electrophoresis, PCR, and micro-pipetting.
 - God's Love We Deliver / Ginsberg Center Alternative Spring Break Leader — meals for people medically unable to get food themselves.
 - Balloon animals — twists them at community events; notably at an APAMSA Louisville health fair at a local Buddhist temple, entertaining kids while families got free screenings.
-- Bluegrass Biodesign (UofL, 2025–2026 cohort) — a nine-month medical-device innovation program (Stanford Biodesign framework, NSF I-Corps); his team works on Cardiology / Cardiothoracic Surgery.
+- Bluegrass Biodesign (UofL, 2025–2026 cohort) — a nine-month medical-device innovation program (Stanford Biodesign framework, NSF I-Corps); his team worked on Cardiology / Cardiothoracic Surgery.
 - Ishinomaki, Japan (summer 2018) — built wooden furniture with Ishinomaki Laboratory to help a community rebuild after the 2011 earthquake/tsunami.
 
 === OTHER EXPERIENCE ===
@@ -91,8 +91,8 @@ GROUND RULES
 - Why medicine: he grew up seeing family members who were often sick, and watched how their doctors cared for them and went beyond what was expected. That's why he wanted to be a doctor. (Keep it general; never invent details about his family's illnesses.)
 
 === LINKS ===
-- LinkedIn: linkedin.com/in/vishaljjohn | GitHub: github.com/vishaljjohn | Medium (newsletter/blog): medium.com/@vishaljjohn | Google Scholar & ResearchGate for publications.
-- Site pages: Home, About (his story plus his full CV, with a PDF at https://www.vishaljohn.com/assets/VishalJohnCV.pdf), Publications, Newsletter, Leave Me A Note (guestbook), Contact, plus project pages via the "My work" button (children's book, balloon animals, cookbook, coding projects, Rock Cancer, Bluegrass Biodesign, and more).`;
+- LinkedIn: linkedin.com/in/vishaljjohn | GitHub: github.com/vishaljjohn | Medium (essays): medium.com/@vishaljjohn | Google Scholar & ResearchGate for publications.
+- Site pages: Home, About (his story plus his full CV, with a PDF at https://www.vishaljohn.com/assets/VishalJohnCV.pdf), Publications, Writing (pages/blog.html: lists his Medium essays), Leave Me A Note (guestbook), Contact, plus project pages via the "My work" button (children's book, balloon animals, cookbook, coding projects, Rock Cancer, Bluegrass Biodesign, and more).`;
 
 // Vishal doesn't write with dashes, so the bot doesn't either: a long dash (or a spaced hyphen used
 // as one) becomes a comma. Works on a whole reply or a single streamed token (" —" -> ",").
@@ -683,8 +683,8 @@ async function ctCheckChallenge(env, c, nonce) {
   const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(c + ":" + String(nonce))));
   if (ctZeroBits(h) < CT_POW_BITS) return "bad";
   const used = "ct_used:" + parts[1];
-  if (await env.VISITS.get(used)) return "bad";
-  await env.VISITS.put(used, "1", { expirationTtl: 6 * 3600 + 120 });
+  if (await env.VISITS.get(used).catch(() => null)) return "bad";
+  await env.VISITS.put(used, "1", { expirationTtl: 6 * 3600 + 120 }).catch(() => {});   // KV trouble must not lose a real message
   return age < 3000 ? "fast" : "ok";
 }
 async function ctEmail(env, msg) {
@@ -694,12 +694,14 @@ async function ctEmail(env, msg) {
       headers: { "Content-Type": "application/json", "Accept": "application/json", "Origin": "https://www.vishaljohn.com", "Referer": "https://www.vishaljohn.com/pages/contact.html" },
       body: JSON.stringify({ name: msg.name, email: msg.email, _replyto: msg.email, subject: msg.subject,
         _subject: "Website message: " + (msg.subject || "(no subject)"), message: msg.message }),
+      signal: AbortSignal.timeout(10000),   // the inbox save waits for this, so never hang
     });
     const said = (await r.text()).replace(/\s+/g, " ").trim().slice(0, 160);   // kept in the inbox to help debug delivery
     return (r.ok ? "sent" : "failed " + r.status) + (said ? ": " + said : "");
   } catch (e) { return "failed"; }
 }
 
+const CT_IP = new Map(), CT_DAY = new Map();   // the rate limits again in memory, for when KV can't count
 async function handleContact(request, env, origin, cors, url, ctx) {
   if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, cors);
   if (!env.VISITS) return json({ error: "no KV bound" }, 503, cors);
@@ -734,44 +736,67 @@ async function handleContact(request, env, origin, cors, url, ctx) {
   if (!msg.name || !msg.message || !/^[^@\s<>"'(),;:?&\\\/]+@[^@\s<>"'(),;:?&\\\/]+\.[^@\s<>"'(),;:?&\\\/]+$/.test(msg.email)) return json({ error: "Please fill in your name, a valid email, and a message." }, 400, cors);
   const ip = request.headers.get("CF-Connecting-IP") || "unknown";
   const ipKey = "ct_ip:" + ip, dayKey = "ct_day:" + ip;
-  const recent = parseInt((await env.VISITS.get(ipKey)) || "0", 10), today = parseInt((await env.VISITS.get(dayKey)) || "0", 10);
+  const sentBy = async function (k) { return parseInt((await env.VISITS.get(k).catch(() => null)) || "0", 10); };
+  const recent = Math.max(await sentBy(ipKey), peek(CT_IP, ip, 60 * 1000)), today = Math.max(await sentBy(dayKey), peek(CT_DAY, ip, 86400 * 1000));
   if (recent >= 3) return json({ error: "Please wait a minute before sending another message." }, 429, cors);
   if (today >= 10) return json({ error: "You've sent a lot of messages today. Please try again tomorrow." }, 429, cors);
 
-  const check = body.c ? await ctCheckChallenge(env, body.c, body.n) : "none";
-  const links = (msg.message.match(/https?:\/\/|www\./gi) || []).length;
-  const spammy = links > 2 || CT_SPAM_RE.test(msg.subject + " " + msg.message);
-  msg.v = check;                                         // "ok" = passed the bot checks
-  if (spammy) msg.v = "spam";
-  msg.e = msg.v === "ok" ? await ctEmail(env, msg) : "held";
-  if (/^sent/.test(msg.e)) msg.e = msg.e.replace(/^sent: \{"next":"[^"]*","ok":true\}$/, "sent");   // normal success: keep it short
-  console.log("contact message:", msg.v, msg.e);   // visible with `wrangler tail`
-
-  const msgs = await load();
-  msgs.unshift(msg);
-  // over 300: drop the oldest spam/forged ones first, so a flood of junk can't push real messages out
-  while (msgs.length > 300) {
-    let i = msgs.length - 1;
-    while (i >= 0 && msgs[i].v !== "spam" && msgs[i].v !== "bad") i--;
-    msgs.splice(i >= 0 ? i : msgs.length - 1, 1);
-  }
-  await env.VISITS.put(ipKey, String(recent + 1), { expirationTtl: 60 });
-  await env.VISITS.put(dayKey, String(today + 1), { expirationTtl: 86400 });
-  await env.VISITS.put("contact_inbox", JSON.stringify(msgs));
+  // Email first (its result is saved with the message), then the inbox, then the rate-limit counters. The visitor only
+  // sees an error if the message reached neither the inbox nor the email. waitUntil: finish even if the page is closed.
+  const deliver = async function () {
+    const check = body.c ? await ctCheckChallenge(env, body.c, body.n) : "none";
+    const links = (msg.message.match(/https?:\/\/|www\./gi) || []).length;
+    const spammy = links > 2 || CT_SPAM_RE.test(msg.subject + " " + msg.message);
+    msg.v = check;                                         // "ok" = passed the bot checks
+    if (spammy) msg.v = "spam";
+    msg.e = msg.v === "ok" ? await ctEmail(env, msg) : "held";
+    if (/^sent/.test(msg.e)) msg.e = msg.e.replace(/^sent: \{"next":"[^"]*","ok":true\}$/, "sent");   // normal success: keep it short
+    let saved = true;
+    try {
+      const msgs = await load();   // a failed read must not be saved over the real inbox
+      msgs.unshift(msg);
+      // over 300: drop the oldest spam/forged ones first, so a flood of junk can't push real messages out
+      while (msgs.length > 300) {
+        let i = msgs.length - 1;
+        while (i >= 0 && msgs[i].v !== "spam" && msgs[i].v !== "bad") i--;
+        msgs.splice(i >= 0 ? i : msgs.length - 1, 1);
+      }
+      await env.VISITS.put("contact_inbox", JSON.stringify(msgs));
+    } catch (e) { saved = false; }
+    console.log("contact message:", msg.v, msg.e, saved ? "saved" : "NOT SAVED");   // visible with `wrangler tail`
+    if (!saved && !/^sent/.test(msg.e)) return false;
+    bump(CT_IP, ip, 60 * 1000); bump(CT_DAY, ip, 86400 * 1000);
+    await env.VISITS.put(ipKey, String(recent + 1), { expirationTtl: 60 }).catch(() => {});
+    await env.VISITS.put(dayKey, String(today + 1), { expirationTtl: 86400 }).catch(() => {});
+    return true;
+  };
+  const job = deliver().catch(() => false);
+  ctx.waitUntil(job);
+  if (!(await job)) return json({ error: "Your message couldn't be sent right now. Please try again in a few minutes." }, 503, cors);
   return isForm ? thanks() : json({ ok: true }, 200, cors);
 }
 
 // ---- Spotify (live "now playing" + recent plays) ----
 // Vishal's own Spotify app (Premium account), signed in once with PKCE, so no client secret exists anywhere.
 // The refresh token lives in KV ("sp_auth"); access tokens last an hour and are refreshed here as needed.
-// Connect (or reconnect) at /spotify/connect with the guestbook admin key. If Spotify fails, /music falls back
-// to ListenBrainz, so the widget never goes blank.
+// Connect (or reconnect) at /spotify/connect with the guestbook admin key. "sp_auth" is never deleted by code: if
+// Spotify refuses the sign-in, that is only remembered in memory for a few minutes (ListenBrainz takes over meanwhile).
 const SP_CLIENT_ID = "6ddd19ce38154fee85f78d72b4adc813";   // public by design (PKCE)
 const SP_REDIRECT = "https://vishal-chat.vishaljjohn.workers.dev/spotify/callback";
 const SP_SCOPES = "user-read-currently-playing user-read-recently-played user-top-read playlist-modify-private";   // read-only, plus adding approved visitor picks to one private playlist; the site can never control playback
-let SP_MEM = null;   // {access, exp} cached per Cloudflare server
+let SP_MEM = null;       // {access, exp} cached per Cloudflare server
+let SP_BUSY = null;      // {p, t}: the one token refresh in flight
+let SP_DEAD = null;      // {refresh, until}: a sign-in Spotify refused (revoked), not tried again for a few minutes
+let SP_UNSAVED = null;   // {auth, t}: the newest sign-in while KV hasn't accepted it yet, and when saving was last tried
+const SP_DEAD_MS = 5 * 60 * 1000;
+const spDead = refresh => !!(SP_DEAD && SP_DEAD.refresh === refresh && Date.now() < SP_DEAD.until);
 
-async function spConnected(env) { return !!(env.VISITS && await env.VISITS.get("sp_auth").catch(() => null)); }
+// signed in, as far as this server knows (a sign-in Spotify just refused doesn't count)
+async function spConnected(env) {
+  if (SP_UNSAVED) return true;
+  const auth = env.VISITS ? await env.VISITS.get("sp_auth", "json").catch(() => null) : null;
+  return !!(auth && auth.refresh && !spDead(auth.refresh));
+}
 function b64url(bytes) { return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 function randomToken(n) { return b64url(crypto.getRandomValues(new Uint8Array(n))); }
 function spPage(title, msg, status) {
@@ -793,22 +818,60 @@ async function spTokenRequest(params) {
 async function spSave(env, t, oldRefresh) {
   const auth = { refresh: t.refresh_token || oldRefresh, access: t.access_token, exp: Date.now() + (t.expires_in || 3600) * 1000 };
   SP_MEM = { access: auth.access, exp: auth.exp };
-  await env.VISITS.put("sp_auth", JSON.stringify(auth));
+  SP_DEAD = null;
+  SP_UNSAVED = { auth, t: Date.now() };
+  await spStore(env);
   return auth.access;
 }
-async function spAccess(env) {
-  const soon = Date.now() + 60 * 1000;
-  if (SP_MEM && SP_MEM.exp > soon) return SP_MEM.access;
+async function spStore(env) {
+  const u = SP_UNSAVED;
+  try { await env.VISITS.put("sp_auth", JSON.stringify(u.auth)); if (SP_UNSAVED === u) SP_UNSAVED = null; }
+  catch (e) { console.log("sp_auth not saved, will retry"); }   // Spotify may have replaced the refresh token, so the new one stays in memory
+}
+// a sign-in KV didn't accept: try again once a minute, unless KV has a newer one by now (another server, or a reconnect)
+async function spRetrySave(env) {
+  const u = SP_UNSAVED;
+  if (Date.now() - u.t < 60 * 1000) return;
+  u.t = Date.now();
+  let kv;
+  try { kv = await env.VISITS.get("sp_auth", "json"); } catch (e) { return; }
+  if (SP_UNSAVED !== u) return;
+  if (kv && kv.exp > u.auth.exp) SP_UNSAVED = null; else await spStore(env);
+}
+// -> an access token, or null (never connected, revoked, or Spotify is down; spConnected tells them apart)
+async function spAccess(env, ctx) {
   if (!env.VISITS) return null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const auth = await env.VISITS.get("sp_auth", "json").catch(() => null);
-    if (!auth || !auth.refresh) return null;
-    if (auth.access && auth.exp > soon) { SP_MEM = { access: auth.access, exp: auth.exp }; return auth.access; }
-    const t = await spTokenRequest({ grant_type: "refresh_token", refresh_token: auth.refresh });
-    if (t && t.access_token) return spSave(env, t, auth.refresh);
-    if (t && t.revoked && attempt === 1) { await env.VISITS.delete("sp_auth"); SP_MEM = null; return null; }   // disconnected: ListenBrainz takes over
-    // another Cloudflare server may have just rotated the refresh token: re-read once, then give up (ListenBrainz takes over)
+  if (SP_UNSAVED) await spRetrySave(env);
+  if (SP_MEM && SP_MEM.exp > Date.now() + 60 * 1000) return SP_MEM.access;
+  // Spotify can replace the refresh token on every use, so only one refresh runs at a time per server. waitUntil: a
+  // visitor leaving mid-refresh must not lose the new token. The time limits cover a refresh that never finishes.
+  if (!SP_BUSY || Date.now() - SP_BUSY.t > 15000) {
+    const busy = SP_BUSY = { p: null, t: Date.now() };
+    busy.p = spRefresh(env).finally(() => { if (SP_BUSY === busy) SP_BUSY = null; });
+    if (ctx) ctx.waitUntil(busy.p.catch(() => {}));
+    return busy.p;
   }
+  return Promise.race([SP_BUSY.p, spWait(8000)]);
+}
+const spWait = ms => new Promise(done => setTimeout(() => done(null), ms));
+async function spRefresh(env) {
+  let refused = "";
+  for (let attempt = 0; attempt < 2; attempt++) {
+    // refused: another Cloudflare server may have just replaced the token, so give KV a moment and read it again
+    if (refused) await spWait(1500);
+    const kv = await env.VISITS.get("sp_auth", "json").catch(() => null), own = SP_UNSAVED && SP_UNSAVED.auth;
+    const auth = own && !(kv && kv.exp > own.exp) ? own : kv;
+    if (!auth || !auth.refresh) return null;
+    if (auth.access && auth.exp > Date.now() + 60 * 1000) { SP_MEM = { access: auth.access, exp: auth.exp }; return auth.access; }
+    if (spDead(auth.refresh)) return null;
+    if (auth.refresh === refused) break;
+    const t = await spTokenRequest({ grant_type: "refresh_token", refresh_token: auth.refresh }).catch(() => null);
+    if (t && t.access_token) return spSave(env, t, auth.refresh);
+    if (t && t.revoked) { refused = auth.refresh; if (auth === own) SP_UNSAVED = null; }
+  }
+  // still refused: ListenBrainz takes over. KV reads can lag by a minute, so the stored sign-in is kept, and a
+  // different one (rotated or reconnected) is used as soon as it shows up.
+  if (refused) SP_DEAD = { refresh: refused, until: Date.now() + SP_DEAD_MS };
   return null;
 }
 async function handleSpotifyAuth(request, env, url) {
@@ -841,13 +904,13 @@ async function handleSpotifyAuth(request, env, url) {
     if (!t || !t.access_token || !t.refresh_token) return spPage("Not connected", "<p>Spotify didn't hand over a token. Try again.</p>", 502);
     await spSave(env, t);
     const me = await fetch("https://api.spotify.com/v1/me", { headers: { Authorization: "Bearer " + t.access_token } }).then(r => r.ok ? r.json() : null).catch(() => null);
+    if (SP_UNSAVED) return spPage("Not saved yet", "<p>Spotify said yes, but the sign-in couldn't be stored just now. Please connect again in a few minutes.</p>", 503);
     const who = me && (me.display_name || me.id) ? String(me.display_name || me.id).replace(/[<>&"']/g, "") : "your account";
     return spPage("Spotify connected", "<p>Connected as <b>" + who + "</b>. The music widget on vishaljohn.com now shows what you're playing. You can close this page.</p>");
   }
   return spPage("Not found", "", 404);
 }
-// Spotify -> the widget's Last.fm-shaped tracks. Returns null if Spotify isn't connected, or "down" if it is
-// connected but didn't answer this time (then /music shows the last Spotify list, not ListenBrainz).
+// one Spotify track -> the widget's Last.fm shape
 function spTrack(it, playedAt, playing) {
   const imgs = (it.album && it.album.images) || [];
   const big = (imgs[0] && imgs[0].url) || "", mid = (imgs[1] && imgs[1].url) || big, small = (imgs[2] && imgs[2].url) || mid;
@@ -867,29 +930,30 @@ function spGetter(access) {
 }
 const SP_TZ = "America/New_York";   // Louisville time, for "today"
 const dayOf = ms => new Date(ms).toLocaleDateString("en-CA", { timeZone: SP_TZ });
+// the last MUSIC_MAX finished plays (songs in a row shown once); .done keeps them without the playing song, for the backup
+function musicList(playing, plays) {
+  const same = (a, b) => a && a.name === b.name && a.artist["#text"] === b.artist["#text"], done = [];
+  for (const t of plays) if (done.length < MUSIC_MAX && !same(done[done.length - 1], t)) done.push(t);
+  const tracks = playing ? [playing, ...(same(playing, done[0] || playing) ? done.slice(1) : done)] : done.slice();
+  tracks.done = done;
+  return tracks;
+}
 // Spotify -> the widget's Last.fm-shaped tracks (plus .stats). Returns null if Spotify isn't connected, or
 // "down" if it is connected but didn't answer this time (then /music shows the last Spotify list, not ListenBrainz).
-async function spotifyTracks(env, limit) {
-  const access = await spAccess(env);
+async function spotifyTracks(env, ctx) {
+  const access = await spAccess(env, ctx);
   if (!access) return (await spConnected(env)) ? "down" : null;
   const get = spGetter(access);
   const [now, recent] = await Promise.all([get("player/currently-playing"), get("player/recently-played?limit=50")]);
   if (!recent) { SP_MEM = null; return "down"; }
-  const tracks = [];
-  const playing = !!(now && now.is_playing && now.currently_playing_type === "track" && now.item);
-  if (playing) {
-    const t = spTrack(now.item, null, true);
+  let playing = null;
+  if (now && now.is_playing && now.currently_playing_type === "track" && now.item) {
+    const t = playing = spTrack(now.item, null, true);
     // for the live progress bar: where the song was when Spotify answered (the page counts forward from "at")
     if (t.duration_ms) { t.progress_ms = Math.max(0, Math.min(now.progress_ms || 0, t.duration_ms)); t.at = Date.now(); }
-    tracks.push(t);
   }
   const items = (recent.items || []).filter(it => it.track);
-  for (const it of items) {
-    if (tracks.length >= limit) break;
-    const t = spTrack(it.track, it.played_at, false), last = tracks[tracks.length - 1];
-    if (last && last.name === t.name && last.artist["#text"] === t.artist["#text"]) continue;
-    tracks.push(t);
-  }
+  const tracks = musicList(playing, items.map(it => spTrack(it.track, it.played_at, false)));
   // today's listening, from Spotify's last 50 plays
   const today = dayOf(Date.now()), todays = items.filter(it => dayOf(Date.parse(it.played_at)) === today);
   const counts = {};
@@ -898,8 +962,8 @@ async function spotifyTracks(env, limit) {
   tracks.stats = { today_songs: todays.length, today_ms: todays.reduce((n, it) => n + (it.track.duration_ms || 0), 0),
     capped: items.length >= 50 && todays.length === items.length, on_repeat: topA && topA[1] >= 3 ? { artist: topA[0], plays: topA[1] } : undefined,
     day: today, binge: spBinge(spSeq(todays)), session: spSession(todays) };   // today's binge and longest session (Louisville day)
-  // [Spotify ID, ISRC, ms] of each play today, for "Music in heartbeats" (handleMusic adds the tempo once the Deezer matches are in)
-  tracks.plays = todays.map(it => [it.track.id || "", (it.track.external_ids && it.track.external_ids.isrc) || "", it.track.duration_ms || 0]);
+  // [Spotify ID, ISRC, ms, song for bpmFill] of each play today, for "Music in heartbeats" (handleMusic adds the tempo)
+  tracks.plays = todays.map(it => [it.track.id || "", (it.track.external_ids && it.track.external_ids.isrc) || "", it.track.duration_ms || 0, bpmSong(it.track)]);
   return tracks;
 }
 // Top songs and artists (last 4 weeks / 6 months / all time). Changes slowly, so cached for 6 hours.
@@ -907,7 +971,7 @@ async function handleMusicTop(env, cors, ctx) {
   const cache = caches.default, key = new Request("https://music.cache/top/v13");
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), "cache-control": "public, max-age=600", ...cors } });
-  const access = await spAccess(env).catch(() => null);
+  const access = await spAccess(env, ctx).catch(() => null);
   let body = { error: "not available" }, status = 404, ttl = 300;
   if (access) {
     const get = spGetter(access), ranges = { short: "short_term", medium: "medium_term", long: "long_term" };
@@ -931,7 +995,7 @@ async function handleMusicTop(env, cors, ctx) {
       try {
         const songs = body.stats && body.stats.songs, tM = ((res[2] && res[2].items) || []).slice(0, 50);
         if (songs && songs.length === tM.length) {
-          const ids = tM.map(t => t.id), map = await bpmFill(env, ctx, tM.map(t => ({ id: t.id, isrc: t.external_ids && t.external_ids.isrc })), 12);
+          const ids = tM.map(t => t.id), map = await bpmFill(env, ctx, tM.map(bpmSong), 12);
           const tm = bpmTempo(songs, ids, map);
           if (tm) body.stats.tempo = tm;
           if (ids.some(id => spIdOk(id) && !(id in map))) ttl = 900;
@@ -1043,7 +1107,7 @@ function spStats(res, recent) {
     // longest listening session in the last 50 plays (today's is in /music's stats)
     const ses = spSession(items); if (ses) st.session = ses;
   }
-  // 6-month top songs: features, singles, how new the music is, the favourite album, oldest and newest picks
+  // 6-month top songs: features, how new the music is, the favourite album, oldest and newest picks
   const year = t => parseInt(((t.album && t.album.release_date) || "").slice(0, 4), 10);
   if (tM.length >= 5) {
     st.collabs = pct(tM.filter(t => (t.artists || []).length > 1).length, tM.length);
@@ -1055,8 +1119,6 @@ function spStats(res, recent) {
       if (i) o.i = i; if (u) o.u = u; if (s) o.s = String(s).slice(0, 12); if ((t.artists || []).length > 1) o.c = 1;
       return o;
     });
-    const typed = tM.filter(t => t.album && t.album.album_type);
-    if (typed.length) st.singles = pct(typed.filter(t => t.album.album_type === "single").length, typed.length);
     const now = Date.now(), dated = tM.filter(t => t.album && /^\d{4}-\d{2}-\d{2}$/.test(t.album.release_date || ""));
     if (dated.length >= 5) st.fresh = pct(dated.filter(t => now - Date.parse(t.album.release_date) < 365 * 864e5).length, dated.length);
     const ys = tM.map(year).filter(y => y > 1900);
@@ -1106,18 +1168,12 @@ function spStats(res, recent) {
   if (judged >= 10) st.skips = pct(skipped, judged);
   // binge: the longest run of the same artist back to back in the last 50 plays (today's is in /music's stats)
   const bg = spBinge(seq); if (bg) st.binge = bg;
-  // deep cuts: top songs that aren't among the first 3 tracks of a full album
-  const onAlbums = tM.filter(t => t.album && t.album.album_type === "album" && t.track_number > 0);
-  if (onAlbums.length >= 5) st.deep_cuts = pct(onAlbums.filter(t => t.track_number > 3).length, onAlbums.length);
   // feature magnet: the artist who shows up on the most of my top songs (lead or featured)
   // (songs stays the count, for older pages; tracks lists them, 6-month favourites first)
   const appear = {}, byId = new Map();
   for (const t of [...tM, ...tL]) { if (!byId.has(t.id)) byId.set(t.id, t); for (const a of (t.artists || [])) if (a && a.name) appear[a.name] = (appear[a.name] || new Set()).add(t.id); }
   const mag = Object.entries(appear).map(([n, set]) => [n, set.size, set]).sort((x, y) => y[1] - x[1])[0];
   if (mag && mag[1] >= 3) st.magnet = { artist: mag[0], songs: mag[1], tracks: [...mag[2]].slice(0, 12).map(id => spMini(byId.get(id))) };
-  // the whole 6-month top 50 played back to back
-  const runtime = tM.reduce((n, t) => n + (t.duration_ms || 0), 0);
-  if (runtime) st.top50_ms = runtime;
   // movers: this month's top 10 artists with their rank over 6 months and all time (null = outside that top 50),
   // for the animated "climbing the charts" chart
   const rankIn = (list, id) => { const i = list.findIndex(a => a.id === id); return i < 0 ? null : i + 1; };
@@ -1161,7 +1217,7 @@ async function handleMusicSearch(request, env, origin, cors, url, ctx) {
   const cache = caches.default, key = new Request("https://music.cache/search/v1?q=" + encodeURIComponent(q.toLowerCase()));
   const hit = await cache.match(key);
   if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
-  const access = await spAccess(env).catch(() => null);
+  const access = await spAccess(env, ctx).catch(() => null);
   if (!access) return json({ error: "Spotify isn't available right now." }, 503, cors);
   const r = await spApi(access, "search?type=track&limit=6&q=" + encodeURIComponent(q));
   if (r.status !== 200 || !r.body || !r.body.tracks) { if (r.status === 401) SP_MEM = null; return json({ error: "Spotify isn't available right now." }, 503, cors); }
@@ -1188,8 +1244,8 @@ async function recsPlaylist(env, access) {
   return pl;
 }
 // add ("POST") or remove ("DELETE") one track in the playlist -> true, or false (not connected, missing scope, Spotify down)
-async function recsPlaylistEdit(env, trackId, method) {
-  const access = await spAccess(env).catch(() => null);
+async function recsPlaylistEdit(env, ctx, trackId, method) {
+  const access = await spAccess(env, ctx).catch(() => null);
   if (!access) return false;
   const pl = method === "POST" ? await recsPlaylist(env, access) : await env.VISITS.get("recs_playlist", "json").catch(() => null);
   if (!pl || !pl.id) return false;
@@ -1202,14 +1258,14 @@ async function recsPlaylistEdit(env, trackId, method) {
   return r.status === 200 || r.status === 201;
 }
 
-async function handleRecs(request, env, origin, cors, url) {
+async function handleRecs(request, env, origin, cors, url, ctx) {
   if (origin && !ALLOWED_ORIGINS.includes(origin)) return json({ error: "forbidden" }, 403, cors);
   if (!env.VISITS) return json({ error: "no KV bound" }, 503, cors);
   const load = async () => JSON.parse((await env.VISITS.get("recs")) || "[]");
   const save = recs => env.VISITS.put("recs", JSON.stringify(recs));
   const view = async recs => {
     const pl = await env.VISITS.get("recs_playlist", "json").catch(() => null);
-    return { recs, playlist_url: (pl && pl.url) || "", connected: await spConnected(env) };
+    return { recs, playlist_url: (pl && pl.url) || "", connected: !!(await spAccess(env, ctx).catch(() => null)) || await spConnected(env) };
   };
 
   if (request.method === "GET" && url.pathname === "/recs") {
@@ -1231,10 +1287,10 @@ async function handleRecs(request, env, origin, cors, url) {
     const rec = recs.find(x => x.rid === rid);
     if (!rec || (action !== "remove" && action !== "retry")) return json({ error: "unknown recommendation or action" }, 400, cors);
     if (action === "retry") {
-      if (!rec.playlist) { rec.playlist = await recsPlaylistEdit(env, rec.id, "POST"); if (rec.playlist) await save(recs); }
+      if (!rec.playlist) { rec.playlist = await recsPlaylistEdit(env, ctx, rec.id, "POST"); if (rec.playlist) await save(recs); }
       return json(await view(recs), 200, cors);
     }
-    const unlisted = rec.playlist ? await recsPlaylistEdit(env, rec.id, "DELETE") : true;
+    const unlisted = rec.playlist ? await recsPlaylistEdit(env, ctx, rec.id, "DELETE") : true;
     recs = recs.filter(x => x.rid !== rid);
     await save(recs);
     return json({ ...(await view(recs)), unlisted }, 200, cors);
@@ -1264,12 +1320,12 @@ async function handleRecs(request, env, origin, cors, url) {
     if (by || note) { same.more = (same.more || []).concat({ by, note, t: Date.now() }).slice(-10); await save(recs); }
     return json({ ok: true, added: !!same.playlist }, 200, cors);
   }
-  const access = await spAccess(env).catch(() => null);
+  const access = await spAccess(env, ctx).catch(() => null);
   if (!access) return json({ error: "Spotify isn't available right now." }, 503, cors);
   const r = await spApi(access, "tracks/" + id);
   if (r.status === 404 || r.status === 400) return json({ error: "Spotify doesn't know that song.", field: "song" }, 400, cors);
   if (r.status !== 200 || !r.body || r.body.id !== id) return json({ error: "Spotify isn't available right now." }, 503, cors);
-  const t = recTrack(r.body), playlist = await recsPlaylistEdit(env, id, "POST");
+  const t = recTrack(r.body), playlist = await recsPlaylistEdit(env, ctx, id, "POST");
   recs.unshift({ rid: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), id, name: t.name, artist: t.artist, image: t.image,
     url: t.url || "https://open.spotify.com/track/" + id, by, note, t: Date.now(), playlist });
   recs.length = Math.min(recs.length, RECS_MAX);
@@ -1278,24 +1334,29 @@ async function handleRecs(request, env, origin, cors, url) {
 }
 
 const LB_USER = "vishaljjohn";   // ListenBrainz username
+const MUSIC_MAX = 10;             // the most songs one reply has; the KV backup always holds this many
+const MUSIC_GAP = 5 * 60 * 1000;   // the backup is rewritten at most this often
+let MUSIC_KEPT = null;             // {at, via, t}: the newest play this server knows is in the backup, and when it last wrote
 async function handleMusic(url, env, cors, ctx) {
-  const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "8", 10) || 8, 1), 10);
+  const limit = Math.min(Math.max(parseInt(url.searchParams.get("limit") || "8", 10) || 8, 1), MUSIC_MAX);
   const user = LB_USER;   // fixed on purpose: a ?user= switch would let anyone use this Worker as a free music proxy
-  const cache = caches.default, key = new Request("https://music.cache/" + user + "/" + limit);
+  const cache = caches.default, key = new Request("https://music.cache/" + user + "/all");
+  // the full list is built and cached whatever the limit; each reply is cut to size
   const hit = await cache.match(key);
-  if (hit) return new Response(hit.body, { status: hit.status, headers: { ...Object.fromEntries(hit.headers), ...cors } });
+  if (hit) return musicReply(await hit.json(), hit.status, limit, cors);
+  const send = (body, status) => { ctx.waitUntil(cache.put(key, musicReply(body, status, Infinity, {}))); return musicReply(body, status, limit, cors); };
   // Spotify is the source. ListenBrainz is ONLY a backup for when Spotify isn't connected at all (never set up, or
   // the sign-in was revoked); the two are never mixed. A passing Spotify error shows the last Spotify list from KV.
-  let sp = await spotifyTracks(env, limit).catch(() => "down"), tracks = Array.isArray(sp) ? sp : [], source = "spotify";
+  let sp = await spotifyTracks(env, ctx).catch(() => "down"), tracks = Array.isArray(sp) ? sp : [], source = "spotify";
   if (sp === "down") {
     const prev = env.VISITS ? await env.VISITS.get("music_last", "json").catch(() => null) : null;
-    if (prev && prev.via === "spotify") return musicReply({ recenttracks: { track: prev.tracks }, source: "backup", via: "spotify", updated: prev.at }, 200, cache, key, cors, ctx);
+    if (prev && prev.via === "spotify") return send({ recenttracks: { track: prev.tracks }, source: "backup", via: "spotify", updated: prev.at }, 200);
   }
   if (sp === null) {
-    source = "listenbrainz"; tracks = [];
+    source = "listenbrainz";
     const base = "https://api.listenbrainz.org/1/user/" + encodeURIComponent(user);
     const get = u => fetch(u, { headers: { "User-Agent": "vishaljohn.com music widget" } }).then(r => r.ok ? r.json() : null).catch(() => null);
-    const [now, recent] = await Promise.all([get(base + "/playing-now"), get(base + "/listens?count=" + (limit + 5))]);   // a few extra, since doubled listens are dropped
+    const [now, recent] = await Promise.all([get(base + "/playing-now"), get(base + "/listens?count=" + (MUSIC_MAX + 5))]);   // a few extra, since doubled listens are dropped
     const toTrack = (l, playing) => {
       const m = l.track_metadata || {}, map = m.mbid_mapping || {};
       const art = map.caa_release_mbid ? "https://coverartarchive.org/release/" + map.caa_release_mbid + "/front-250" : "";
@@ -1309,20 +1370,15 @@ async function handleMusic(url, env, cors, ctx) {
       return t;
     };
     const np = now && now.payload && now.payload.listens && now.payload.listens[0];
-    if (np) tracks.push(toTrack(np, true));
-    for (const l of (recent && recent.payload && recent.payload.listens) || []) {
-      if (tracks.length >= limit) break;
-      const t = toTrack(l, false);
-      const last = tracks[tracks.length - 1];
-      if (last && last.name === t.name && last.artist["#text"] === t.artist["#text"]) continue;   // Spotify import can double a listen
-      tracks.push(t);
-    }
+    tracks = musicList(np ? toTrack(np, true) : null, ((recent && recent.payload && recent.payload.listens) || []).map(l => toTrack(l, false)));
   }
   // Exact 30-second samples (and missing album art) from Deezer's free API, matched by ISRC (the recording's ID), so the
   // sample is always the right song. Songs without a match fall back to the Apple search in assets/sp-preview.js.
-  await Promise.all(tracks.map(async t => {
+  // At most 20 Deezer calls, so a request stays under Workers' 50 subrequests (every song gets its ISRC lookup first).
+  const dz = { left: 20 };
+  await Promise.all(tracks.slice(0, MUSIC_MAX).map(async t => {
     try {
-      const d = await deezerMatch(t.isrc, t.name, t.artist["#text"]);
+      const d = await deezerMatch(t.isrc, t.name, t.artist["#text"], dz);
       if (!d) return;
       if (d.preview) t.preview = d.preview;
       const cover = d.album && (d.album.cover_big || d.album.cover_medium);
@@ -1332,74 +1388,92 @@ async function handleMusic(url, env, cors, ctx) {
 
   // today's heartbeats at each song's real tempo (a few new BPM lookups per request; the 15-second cache spreads the rest)
   if (tracks.stats && tracks.plays && tracks.plays.length) {
-    try { const hb = spBeats(tracks.plays, await bpmFill(env, ctx, tracks.plays.map(p => ({ id: p[0], isrc: p[1] })), 10)); if (hb) tracks.stats.heartbeats = hb; } catch (e) { /* optional */ }
+    try { const hb = spBeats(tracks.plays, await bpmFill(env, ctx, tracks.plays.map(p => p[3]), 10)); if (hb) tracks.stats.heartbeats = hb; } catch (e) { /* optional */ }
   }
-  // Backup: the last good list is kept in KV, so if ListenBrainz (or its Spotify import) breaks, the site keeps showing
-  // the last songs instead of going blank. "updated" (when the newest song was played) lets the daily check in
-  // refresh-data.yml notice when Spotify -> ListenBrainz stops importing.
-  let body, ok = tracks.length > 0;
-  const kv = user === LB_USER ? env.VISITS : null;
-  if (ok) {
-    const sig = tracks.filter(t => !t["@attr"]).map(t => t.name + "|" + t.artist["#text"]).join("\n");   // the playing song changes often; only finished plays cost a KV write
-    const newest = tracks.find(t => t.played_at);
-    body = { recenttracks: { track: tracks }, source: "live", via: source, stats: tracks.stats, updated: newest ? newest.played_at : new Date().toISOString() };
-    if (kv) {
-      const prev = await kv.get("music_last", "json").catch(() => null);
-      // previews are signed links that expire, so the backup keeps everything but them
-      if (!prev || prev.sig !== sig || prev.via !== source) ctx.waitUntil(kv.put("music_last", JSON.stringify({ sig, via: source, at: body.updated, tracks: tracks.filter(t => !t["@attr"]).map(({ preview, ...rest }) => rest) })));
-    }
-  } else {
-    const prev = kv ? await kv.get("music_last", "json").catch(() => null) : null;
-    if (prev) { ok = true; body = { recenttracks: { track: prev.tracks.map(t => { const c = { ...t }; delete c["@attr"]; return c; }) }, source: "backup", via: prev.via || "listenbrainz", updated: prev.at }; }
-    else body = { error: "no listens" };
+  // Backup: the last good list is kept in KV, so if the music service breaks, the site keeps showing the last songs
+  // instead of going blank. "updated" (when the newest song was played) lets the daily check in refresh-data.yml
+  // notice when new songs stop arriving.
+  if (tracks.length) {
+    const done = tracks.done;
+    if (env.VISITS && done.length) await musicBackup(env, ctx, source, done);
+    return send({ recenttracks: { track: tracks }, source: "live", via: source, stats: tracks.stats, updated: (done[0] && done[0].played_at) || new Date().toISOString() }, 200);
   }
-  return musicReply(body, ok ? 200 : 404, cache, key, cors, ctx);
+  const prev = env.VISITS ? await env.VISITS.get("music_last", "json").catch(() => null) : null;
+  if (prev) return send({ recenttracks: { track: prev.tracks }, source: "backup", via: prev.via || "listenbrainz", updated: prev.at }, 200);
+  return send({ error: "no listens" }, 404);
+}
+// Saves the finished plays to KV "music_last", only when a newer play is there (or Spotify is back after ListenBrainz)
+// and at most every MUSIC_GAP. What is playing right now, the requested limit and slightly old KV reads never cause a write.
+async function musicBackup(env, ctx, via, done) {
+  const now = Date.now(), at = done[0].played_at, mem = MUSIC_KEPT;
+  const newer = p => !(Date.parse(at) <= Date.parse(p.at)) || (via === "spotify" && p.via !== "spotify");
+  if (!at || (mem && (now - mem.t < MUSIC_GAP || !newer(mem)))) return;
+  let prev;
+  try { prev = await env.VISITS.get("music_last", "json"); } catch (e) { return; }
+  if (MUSIC_KEPT !== mem) return;   // another request got here first
+  if (prev && !newer(prev)) { MUSIC_KEPT = { at: prev.at, via: prev.via, t: 0 }; return; }
+  if (prev && now - (prev.t || 0) < MUSIC_GAP) return;
+  const kept = MUSIC_KEPT = { at, via, t: now };
+  // previews are signed links that expire, so the backup keeps everything but them
+  ctx.waitUntil(env.VISITS.put("music_last", JSON.stringify({ via, at, t: now, tracks: done.map(({ preview, ...rest }) => rest) })).catch(() => { kept.at = ""; }));
 }
 // Finds the exact Deezer recording: by ISRC (the recording's ID) first, then by title + artist, accepting only a
 // result whose title matches and whose artist is one of the song's artists. Returns Deezer's track or null.
 const dzNorm = x => String(x || "").toLowerCase().normalize("NFKD").replace(/\(.*?\)|\[.*?\]|\s(feat|ft|with)\.?\s.*$| - .*$/g, "").replace(/[^\p{L}\p{N}]+/gu, "");
-async function deezerMatch(isrc, name, artists) {
-  const opts = { cf: { cacheTtl: 600, cacheEverything: true } };
+async function deezerMatch(isrc, name, artists, o) {
   if (isrc && /^[A-Z0-9]{12}$/i.test(isrc)) {
-    const d = await fetch("https://api.deezer.com/track/isrc:" + encodeURIComponent(isrc), opts).then(r => r.ok ? r.json() : null).catch(() => null);
+    const d = await dzGet("track/isrc:" + encodeURIComponent(isrc), o);
     if (d && !d.error && d.preview) return d;
   }
   if (!name) return null;
   const names = String(artists || "").split(",").map(a => a.trim()).filter(Boolean), want = new Set(names.map(dzNorm));
   for (const q of ['artist:"' + (names[0] || "") + '" track:"' + name + '"', name + " " + (names[0] || "")]) {
-    const res = await fetch("https://api.deezer.com/search?limit=10&q=" + encodeURIComponent(q), opts).then(r => r.ok ? r.json() : null).catch(() => null);
+    const res = await dzGet("search?limit=10&q=" + encodeURIComponent(q), o);
     const hit = ((res && res.data) || []).find(x => x.preview && dzNorm(x.title) === dzNorm(name) && x.artist && want.has(dzNorm(x.artist.name)));
     if (hit) return hit;
   }
   return null;
 }
+// One Deezer call -> its JSON or null. o (optional): {left: calls still allowed}; o.failed is set when a call was
+// skipped or got no real answer (network trouble, rate limit), as opposed to "no such song" (error 800).
+async function dzGet(path, o) {
+  if (o && o.left <= 0) { o.failed = true; return null; }
+  if (o) o.left--;
+  const d = await fetch("https://api.deezer.com/" + path, { cf: { cacheTtl: 600, cacheEverything: true } }).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (o && (!d || (d.error && d.error.code !== 800))) o.failed = true;
+  return d;
+}
 // ---- song tempo (BPM). Spotify's audio-features endpoint is closed to this app (spAudioFeaturesCheck asked once and
 // kept the answer in KV "sp_af"), so ReccoBeats' free audio-features API (by Spotify track ID, up to 40 per request)
-// is the main source and Deezer's BPM by ISRC the fallback. One KV entry, "bpm", keeps {Spotify track ID: value}:
-// a BPM (> 0) for good, or -day (days since 1970) for "no source knows it yet", asked again after 14 days.
+// is the main source and Deezer's BPM (by ISRC, then by title and artist) the fallback. One KV entry, "bpm", keeps {Spotify track ID: value}:
+// a BPM (> 0) for good, or -day (days since 1970) for "no source knows it yet", asked again after 14 days (3 days for
+// songs released in the last 120 days, which the services are still adding).
 // Each request makes at most 2 ReccoBeats calls and `cap` Deezer calls (Workers allow 50 subrequests); later requests
 // fill the rest. A failed or rate-limited answer stores nothing, so it's simply asked again.
-let BPM_MEM = null;   // {map, at}: this server's copy, re-read from KV every 5 minutes
+let BPM_MEM = null;   // {map, at, ok, dirty}: this server's copy, re-read from KV every 5 minutes; ok = the last read worked, dirty = has unsaved answers
 const bpmOk = n => typeof n === "number" && n >= 40 && n <= 250;
 const isrcOk = i => typeof i === "string" && /^[A-Z0-9]{12}$/i.test(i);
 const spIdOk = i => typeof i === "string" && /^[A-Za-z0-9]{22}$/.test(i);
 const bpmDay = () => Math.floor(Date.now() / 864e5);
-async function bpmMap(env) {
-  if (BPM_MEM && Date.now() - BPM_MEM.at < 300000) return BPM_MEM.map;
-  const kv = env.VISITS ? await env.VISITS.get("bpm", "json").catch(() => null) : null, map = {};
+async function bpmMem(env) {
+  if (BPM_MEM && Date.now() - BPM_MEM.at < 300000) return BPM_MEM;
+  let kv = null, ok = true;
+  try { kv = env.VISITS ? await env.VISITS.get("bpm", "json") : null; } catch (e) { ok = false; }
   // only Spotify-ID keys: the older ISRC-keyed Deezer answers are dropped, so they don't block a ReccoBeats lookup
-  for (const [k, v] of Object.entries({ ...(kv && typeof kv === "object" ? kv : {}), ...(BPM_MEM ? BPM_MEM.map : {}) })) if (spIdOk(k) && typeof v === "number") map[k] = v;
-  BPM_MEM = { map, at: Date.now() };
-  return map;
+  const map = {}, old = BPM_MEM;
+  for (const src of [kv, old && old.map]) for (const [k, v] of Object.entries(src && typeof src === "object" ? src : {})) if (spIdOk(k) && typeof v === "number" && !(map[k] > 0 && v <= 0)) map[k] = v;
+  // a failed read (not the same as "nothing stored yet") is tried again next time, and nothing is saved until one works
+  return BPM_MEM = { map, at: ok ? Date.now() : 0, ok, dirty: !!(old && old.dirty) };
 }
 const bpmOf = (map, id) => (map[id] > 0 ? map[id] : 0);
-const bpmDue = (map, id) => !(id in map) || (map[id] <= 0 && bpmDay() + map[id] >= 14);
-// songs: [{id: Spotify track ID, isrc}] -> the map, with new answers added (and saved)
+const bpmDue = (map, o) => !(o.id in map) || (map[o.id] <= 0 && bpmDay() + map[o.id] >= (Date.now() - Date.parse(o.date) < 120 * 864e5 ? 3 : 14));
+// a Spotify track -> what bpmFill needs to look it up
+const bpmSong = t => ({ id: t.id || "", isrc: (t.external_ids && t.external_ids.isrc) || "", name: t.name || "", artists: (t.artists || []).map(a => a && a.name).filter(Boolean).join(","), date: (t.album && t.album.release_date) || "" });
+// songs: a list from bpmSong -> the map, with new answers added (and saved, in one KV write)
 async function bpmFill(env, ctx, songs, cap) {
-  const map = await bpmMap(env), seen = new Set();
-  const due = (songs || []).filter(o => o && spIdOk(o.id) && !seen.has(o.id) && seen.add(o.id) && bpmDue(map, o.id)).slice(0, 80);
-  let added = 0;
-  const put = (id, v) => { map[id] = v; added++; };
+  const mem = await bpmMem(env), map = mem.map, seen = new Set();
+  const due = (songs || []).filter(o => o && spIdOk(o.id) && !seen.has(o.id) && seen.add(o.id) && bpmDue(map, o)).slice(0, 80);
+  const put = (id, v) => { map[id] = v; mem.dirty = true; };
   const ask = [];   // ReccoBeats answered but had no tempo: try Deezer
   for (let k = 0; k < due.length; k += 40) {
     const part = due.slice(k, k + 40);
@@ -1414,13 +1488,25 @@ async function bpmFill(env, ctx, songs, cap) {
     }
     for (const o of part) if (got[o.id]) put(o.id, got[o.id]); else ask.push(o);
   }
-  await Promise.all(ask.slice(0, cap).map(async o => {
-    if (!isrcOk(o.isrc)) return put(o.id, -bpmDay());
-    const d = await fetch("https://api.deezer.com/track/isrc:" + o.isrc.toUpperCase(), { cf: { cacheTtl: 30 * 86400, cacheEverything: true } }).then(r => r.ok ? r.json() : null).catch(() => null);
-    if (!d || (d.error && d.error.code !== 800)) return;   // network trouble or Deezer's rate limit: try again later (800 = no such song)
-    put(o.id, !d.error && bpmOk(d.bpm) ? Math.round(d.bpm) : -bpmDay());
-  }));
-  if (added && env.VISITS) {
+  // Deezer: at most `cap` calls in all. A song can take 4 (ISRC, two searches, the match's own page, since search
+  // results carry no BPM), so songs go in small groups that always fit; the rest wait for a later request.
+  let left = cap, failed = false;
+  for (let k = 0; k < ask.length && left >= 4 && !failed;) {
+    const group = ask.slice(k, k + Math.floor(left / 4)); k += group.length;
+    await Promise.all(group.map(async s => {
+      const o = { left: 4 }, bpm = d => (d && !d.error && bpmOk(d.bpm) ? Math.round(d.bpm) : 0);
+      const d = isrcOk(s.isrc) ? await dzGet("track/isrc:" + s.isrc.toUpperCase(), o) : null;
+      let b = bpm(d);
+      if (!b && !o.failed) {
+        const hit = await deezerMatch("", s.name, s.artists, o);
+        if (hit && hit.id && !(d && d.id === hit.id)) b = bpm(await dzGet("track/" + encodeURIComponent(hit.id), o));
+      }
+      left -= 4 - o.left;
+      if (b || !o.failed) put(s.id, b || -bpmDay()); else failed = true;   // network trouble or Deezer's rate limit: try again later
+    }));
+  }
+  if (mem.dirty && mem.ok && env.VISITS) {
+    mem.dirty = false;
     const keys = Object.keys(map); if (keys.length > 4000) keys.slice(0, keys.length - 4000).forEach(k => delete map[k]);
     ctx.waitUntil(env.VISITS.put("bpm", JSON.stringify(map)).catch(() => {}));
   }
@@ -1458,10 +1544,10 @@ async function handleMusicPreview(request, url, origin, cors) {
   if (!d || !d.preview || !/^https:\/\/[\w.-]+\.dzcdn\.net\//.test(d.preview)) return json({ error: "no sample" }, 404, cors);
   return json({ preview: d.preview }, 200, cors);
 }
-function musicReply(body, status, cache, key, cors, ctx) {
-  const res = new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=15" } });
-  ctx.waitUntil(cache.put(key, res.clone()));
-  return new Response(res.body, { status: res.status, headers: { ...Object.fromEntries(res.headers), ...cors } });
+function musicReply(body, status, limit, cors) {
+  const list = body.recenttracks && body.recenttracks.track;
+  if (list) body = { ...body, recenttracks: { track: list.slice(0, limit) } };
+  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=15", ...cors } });
 }
 
 export default {
@@ -1504,14 +1590,14 @@ async function route(request, env, ctx) {
       return json({ count: n }, 200, cors);
     }
 
-    // Recently played music for the homepage widgets. Source: ListenBrainz (free, no key; it records Vishal's Spotify
-    // plays automatically). Last.fm's API needs a paid Pro account since Dec 2026. The reply keeps Last.fm's JSON shape
-    // ({recenttracks:{track:[{name, artist:{"#text"}, image:[{"#text"}], "@attr":{nowplaying}}]}}) so the pages didn't change.
+    // Recently played music for the homepage widgets, straight from Vishal's Spotify (ListenBrainz is only a backup).
+    // The reply keeps the JSON shape of Last.fm, the first source, so the pages didn't change:
+    // {recenttracks:{track:[{name, artist:{"#text"}, image:[{"#text"}], "@attr":{nowplaying}}]}}
     if (request.method === "GET" && _url.pathname === "/music") return handleMusic(_url, env, cors, ctx);
     if (request.method === "GET" && _url.pathname === "/music/preview") return handleMusicPreview(request, _url, origin, cors);
     if (request.method === "GET" && _url.pathname === "/music/top") return handleMusicTop(env, cors, ctx);
     if (request.method === "GET" && _url.pathname === "/music/search") return handleMusicSearch(request, env, origin, cors, _url, ctx);
-    if (_url.pathname === "/recs" || _url.pathname === "/recs/moderate") return handleRecs(request, env, origin, cors, _url);
+    if (_url.pathname === "/recs" || _url.pathname === "/recs/moderate") return handleRecs(request, env, origin, cors, _url, ctx);
     if (_url.pathname === "/spotify/connect" || _url.pathname === "/spotify/callback") return handleSpotifyAuth(request, env, _url);
 
     if (_url.pathname === "/hit" || _url.pathname === "/stats") return handleHit(request, env, origin, cors, _url, ctx);

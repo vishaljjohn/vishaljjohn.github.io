@@ -36,14 +36,14 @@ jobs:
       - run: if ! git diff --quiet -- assets/cv.json; then ./tools/build-cv-pdf.sh; fi
       # the chat bot's knowledge (newsletter posts, citation counts, every page)
       - run: python3 tools/build-chat-knowledge.py
-      # Music widget check: if the newest song on the site was played more than 5 days ago, the Spotify -> ListenBrainz
-      # import has probably stalled, so open one GitHub issue (Vishal gets an email). Skipped until the first song arrives.
+      # Music widget check: the songs come straight from Vishal's Spotify. If the newest one was played 5 or more days
+      # ago, the sign-in has probably stopped working, so open one GitHub issue (Vishal gets an email).
       - name: Check music widget
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          d=$(curl -s --max-time 30 https://vishal-chat.vishaljjohn.workers.dev/music?limit=1 || true)
+          d=$(curl -s --max-time 30 https://vishal-chat.vishaljjohn.workers.dev/music?limit=10 || true)
           at=$(printf '%s' "$d" | python3 -c "import json,sys;print(json.load(sys.stdin).get('updated',''))" 2>/dev/null || true)
           [ -z "$at" ] && { echo "no songs yet"; exit 0; }
           age=$(( ( $(date +%s) - $(date -d "$at" +%s) ) / 86400 ))
@@ -52,7 +52,7 @@ jobs:
           t="Music widget: no new songs for $age days"
           open=$(gh api "repos/$REPO/issues?state=open&per_page=100" --jq '[.[]|select(.title|startswith("Music widget:"))]|length')
           [ "$open" != "0" ] && exit 0
-          gh api "repos/$REPO/issues" -f title="$t" -f body="The newest song on the homepage was played at $at. If you've listened since, the Spotify import has stalled: on listenbrainz.org go to Settings, Connect services, and disconnect then reconnect Spotify (Record listens). Private Session plays are never recorded. The site keeps showing the last songs meanwhile. Details: handleMusic in cloudflare-worker.js."
+          gh api "repos/$REPO/issues" -f title="$t" -f body="The newest song on the homepage was played at $at. If you've listened since, the site's Spotify sign-in has probably stopped working: reconnect it at https://vishal-chat.vishaljjohn.workers.dev/spotify/connect with the guestbook admin key. Private Session plays are never shown. The site keeps showing the last songs meanwhile. Details: the music section of .claude/HANDOFF.md."
       - name: Commit if changed
         env:
           GH_TOKEN: ${{ github.token }}
