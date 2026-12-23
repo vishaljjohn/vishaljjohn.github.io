@@ -16,7 +16,7 @@
   "name": "Vishal John",
   "headline": "M.D. Candidate, Class of 2028 · University of Louisville School of Medicine",
   "location": "Louisville, KY",
-  "updated": "2026-12-16",
+  "updated": "2026-12-23",
   "contact": [
     {
       "label": "vishal.john@louisville.edu",
@@ -147,7 +147,7 @@
           "org": "Free open-source desktop app",
           "dates": "Sep 2026",
           "bullets": [
-            "Built an Anki add-on that enables hands-free flashcard review through webcam-based head and face tracking, designed for students with disabilities or limited mobility."
+            "Built a desktop app that enables hands-free Anki flashcard review through webcam-based head and face tracking, designed for students with disabilities or limited mobility."
           ]
         },
         {

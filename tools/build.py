@@ -6,7 +6,7 @@
 - Generates a shareable page for each paper in assets/publications.json
 - Generates the short links (/cv, /book, /rockcancer, ...)
 - Rewrites sitemap.xml
-- Creates missing project-tile thumbnails in images/thumbs/
+- Creates missing project-tile thumbnails in images/thumbs/ and gallery photo copies in images/gallery/
 
 The result is plain HTML, so GitHub Pages serves it with no build step.
 Share images are separate: python3 tools/build-share-images.py
@@ -240,6 +240,36 @@ def sitemap():
         open("sitemap.xml", "w").write(new)
 
 
+def gallery_photos():
+    """Project-page galleries: 1000px copies for the carousel and 168px ones for its thumbnails (images/gallery/).
+    New cards can just use src="../images/photo.jpg"; the original moves to data-full, which the enlarged view opens."""
+    for page in sorted(glob.glob("pages/*.html")):
+        html = open(page).read()
+        def fix(m):
+            tag = m.group(0)
+            src = re.search(r'\ssrc="\.\./images/((?!gallery/)[^"]+)"', tag)
+            if not src:
+                return tag
+            name = src.group(1)
+            out = "gallery/" + name.replace("/", "-") + ".webp"
+            try:
+                from PIL import Image, ImageOps
+            except ImportError:
+                print("gallery: install Pillow to create", out)
+                return tag
+            os.makedirs("images/gallery/t", exist_ok=True)
+            im = ImageOps.exif_transpose(Image.open("images/" + name)).convert("RGB")
+            for size, dest, q in ((1000, out, 80), (168, out.replace("gallery/", "gallery/t/"), 72)):
+                c = im.copy()
+                c.thumbnail((size, size) if size > 200 else (size * 2, size), Image.LANCZOS)
+                c.save("images/" + dest, "WEBP", quality=q, method=6)
+            return tag.replace(src.group(0), ' src="../images/%s" data-full="../images/%s"' % (out, name))
+        done = re.sub(r'(?<=<div class="spin-card")[^>]*>\s*(?:<a[^>]*>\s*)?<img\b[^>]*>', fix, html)
+        if done != html:
+            open(page, "w").write(done)
+            print("gallery photos:", page)
+
+
 def thumbs():
     """Make 600px copies (images/thumbs/) for the project tiles on both homepages."""
     want = set(re.findall(r'images/thumbs/([^"\'\s)]+)', open("index_classic.html").read()))
@@ -265,6 +295,7 @@ def thumbs():
 def main():
     paper_pages()
     thumbs()
+    gallery_photos()
     short_links()
     pages = ["index_classic.html", "404.html"] + sorted(glob.glob("pages/*.html")) + sorted(glob.glob("pages/papers/*.html"))
     for page in pages:

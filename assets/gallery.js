@@ -6,7 +6,7 @@
    <div class="spin-gallery">
      <div class="spin-stage"><div class="spin-ring">
         <div class="spin-card" data-caption="..."><img src="..." alt="..."></div> ...
-     </div></div>
+     </div></div>          (tools/build.py swaps in smaller copies and adds data-full, the photo the lightbox opens)
      <div class="spin-caption"></div>
      <p class="spin-hint">...</p>   (hidden once enhanced)
      <div class="spin-controls">
@@ -155,7 +155,7 @@
     function buildItems() {
       return cards.map(function (c) {
         var im = c.querySelector('img');
-        return { src: im ? (im.currentSrc || im.src) : '', alt: im ? im.alt : '', caption: captionOf(c) };
+        return { src: im ? (im.getAttribute('data-full') || im.currentSrc || im.src) : '', alt: im ? im.alt : '', caption: captionOf(c) };
       });
     }
 
@@ -229,7 +229,7 @@
           var s = im.getAttribute('src');             // re-set src so engines that ignore the
           im.removeAttribute('src'); im.setAttribute('src', s);   // loading change still fetch it
         }
-        if (thumbs[i]) thumbs[i].querySelector('img').src = im.getAttribute('src');
+        if (thumbs[i]) thumbs[i].querySelector('img').src = im.getAttribute('src').replace('/images/gallery/', '/images/gallery/t/');
       });
     }
     if ('IntersectionObserver' in window) {

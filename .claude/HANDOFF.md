@@ -99,7 +99,7 @@ All in `cloudflare-worker.js`; shown on `index.html` and `index_classic.html`.
 - **Removed on purpose, don't bring back**: title word, explicit %, song length, day-one fan, decades, deep cuts, singles vs album, BPM-coverage notes, device, Up next, profile link.
 
 ### Galleries
-`assets/gallery.js` + `assets/gallery.css` turn every `.spin-gallery` into the 3D carousel (arrows, counter, thumbnails, swipe, keys, slideshow, lightbox). Don't add native lazy loading (`loading="lazy"`) to its photos.
+`assets/gallery.js` + `assets/gallery.css` turn every `.spin-gallery` into the 3D carousel (arrows, counter, thumbnails, swipe, keys, slideshow, lightbox). Don't add native lazy loading (`loading="lazy"`) to its photos. Cards use small copies in `images/gallery/` made by `tools/build.py`; `data-full` is the original, opened when enlarged.
 
 ### Design choices Vishal declined (Dec 14, 2026): don't propose again
 CV/Projects nav items; a link bar on the call screen; a medicine-first tagline or tile order; moving the publications photo; an Email row on Contact; narrower prose; moving the desktop floating buttons.
