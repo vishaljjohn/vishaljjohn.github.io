@@ -393,7 +393,7 @@
     { re: /codingprojects/, text: "hi! ask me about any of these tools. yes, i built them between flashcards." },
     { re: /publications|koschmannlab/, text: "hi! ask me about my research. i promise to explain it without too many acronyms." },
     { re: /rockcancer/, text: "hey! ask me anything about Rock Cancer, the free climbing program i help with." },
-    { re: /bluegrassbiodesign/, text: "hi! ask me about Bluegrass Biodesign and the device my team is working on." },
+    { re: /bluegrassbiodesign/, text: "hi! ask me about Bluegrass Biodesign and the device my team built." },
     { re: /guestbook/, text: "hi! leaving a note? ask me anything while you think of something nice to say." },
     { re: /contact/, text: "hi! the form above reaches the real me. in the meantime, ask me anything." }
   ];
@@ -421,7 +421,7 @@
     { k: ['atriflow','atri flow','wearable'],
       a: "ATriFlow is my Bluegrass Biodesign team's idea: a clinician-prescribed three-band wearable (arm, wrist, ankle) with light-based pulse sensors that tracks markers of vascular health between clinic visits, to catch early warning signs of heart attack, stroke and heart failure. the technical details are confidential. more on the <a href='" + P + "bluegrassbiodesign.html'>Bluegrass Biodesign</a> page." },
     { k: ['biodesign','bluegrass','medical device'],
-      a: "Bluegrass Biodesign is a nine-month medical-device innovation program at UofL (2025-2026 cohort). my team works on cardiology and cardiothoracic surgery. more on the <a href='" + P + "bluegrassbiodesign.html'>Bluegrass Biodesign</a> page." },
+      a: "Bluegrass Biodesign is a nine-month medical-device innovation program at UofL (2025-2026 cohort). my team worked on cardiology and cardiothoracic surgery, and we built a working prototype. more on the <a href='" + P + "bluegrassbiodesign.html'>Bluegrass Biodesign</a> page." },
     { k: ['japan','ishinomaki','tsunami'],
       a: "in summer 2018 i went to Ishinomaki, Japan, and built wooden furniture with Ishinomaki Laboratory to help the town rebuild after the 2011 earthquake and tsunami. photos are on my <a href='" + P + "japan.html'>Japan</a> page." },
     { k: ['mircore'],
