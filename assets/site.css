@@ -201,7 +201,7 @@ html.dark nav a { color: #d7dce3; }
 html.dark nav a:hover { background-color: #222831; }
 html.dark nav ul { background: #161a20; box-shadow: 0 4px 10px rgba(0,0,0,0.5); }
 html.dark .hamburger span { background: #d7dce3; }
-html.dark .container, html.dark .main-content, html.dark .spotify-section { background-color: #161a20; box-shadow: 0 3px 10px rgba(0,0,0,0.5); }
+html.dark .main-content, html.dark .spotify-section { background-color: #161a20; box-shadow: 0 3px 10px rgba(0,0,0,0.5); }
 html.dark .main-content, html.dark .container { color: #d7dce3; }
 html.dark h1, html.dark h2, html.dark h3, html.dark h4 { color: #f0f3f7; }
 html.dark p, html.dark li, html.dark td, html.dark th { color: #cdd4de; }
@@ -229,10 +229,15 @@ html:not(.dark) .vj-theme-toggle { background: #fff; color: #444; }
 /* Phones: floating buttons sit in one low row in each bottom corner
    (theme + translate side by side on the left, video call + chat on
    the right) so they no longer cover the edges of the body text. */
-@media (max-width: 480px) {
+@media (max-width: 480px), (max-height: 500px) {   /* second part: phones held sideways */
   .vj-theme-toggle { left: 8px; bottom: 8px; width: 40px; height: 40px; font-size: 18px; }
   html body .vjw-launch { right: 8px; bottom: 8px; width: 48px; height: 48px; }
-  html body .vjw-call { right: 64px; bottom: 12px; width: 40px; height: 40px; }
+  html body .vjw-call { right: 64px; bottom: 12px; width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; }
+  html body .vjw-call-t { display: none; }
+}
+/* while the phone menu is open (site.js sets .menu-open) the floating buttons get out of its way */
+@media (max-width: 900px) {
+  html.menu-open .vj-theme-toggle, html.menu-open .vj-lang, html.menu-open .vjw-launch, html.menu-open .vjw-call, html.menu-open .vjw-tip { visibility: hidden; }
 }
 
 /* Dark mode — forms (contact page) and generic inputs */
@@ -479,7 +484,23 @@ html.dark .step-title { color: #f0f3f7; }
   .container { padding: 24px 0 32px; }
   .contact-form { width: calc(100% - 24px); margin: 24px auto 32px !important; }
 }
-@media print { body { display: block; min-height: 0; } }
+/* ---- Printing: just the page's content, dark text on white (in dark mode too) ---- */
+@media print {
+  body { display: block; min-height: 0; background: #fff; }
+  body::before { display: none; }
+  nav, .hamburger, .skip-link, .vj-theme-toggle, .vj-lang, .vjw-launch, .vjw-call, .vjw-tip, .vjw-panel,
+  .project-nav, iframe, .rc-deck, .spin-controls, .spin-hint { display: none !important; }
+  h2:has(+ iframe) { display: none; }   /* the heading of a video that isn't printed */
+  .reveal { opacity: 1 !important; transform: none !important; }   /* sections not scrolled to yet */
+  .container { width: auto; padding: 0; }
+  header, .main-content, .contact-form, .publication-item { box-shadow: none !important; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  img, .spin-gallery { break-inside: avoid; }
+  html.dark, html.dark body { background: #fff !important; }
+  html.dark:not(#_) body *:not(svg *) {   /* :not(#_) outranks the dark colors marked !important */
+    color: #1f2328 !important; background-color: transparent !important; border-color: #ccc !important; box-shadow: none !important;
+  }
+}
 
 /* ---- Paper pages ---- */
 .paper-page > h2 { margin-top: 20px !important; }

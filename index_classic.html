@@ -14,14 +14,14 @@
     <link rel="stylesheet" href="assets/music-recs.css">
     <!-- SEO -->
     <title>Vishal John | Classic Site: Medical Student, Coffee Shop Dreamer & Balloon Artist</title>
-    <meta name="description" content="Vishal John is a third-year medical student at the University of Louisville who researches pediatric brain cancer, co-wrote a children's book, and volunteers in his community.">
+    <meta name="description" content="Vishal John is a third-year medical student at the University of Louisville who researched pediatric brain cancer, co-wrote a children's book, and volunteers in his community.">
     <meta name="author" content="Vishal John">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://www.vishaljohn.com/index_classic.html">
     <!-- Open Graph -->
     <meta property="og:type" content="website">
     <meta property="og:title" content="Vishal John | Medical Student, Children's Book Author & Balloon Artist">
-    <meta property="og:description" content="Vishal John is a third-year medical student at the University of Louisville who researches pediatric brain cancer, co-wrote a children's book, and volunteers in his community.">
+    <meta property="og:description" content="Vishal John is a third-year medical student at the University of Louisville who researched pediatric brain cancer, co-wrote a children's book, and volunteers in his community.">
     <meta property="og:url" content="https://www.vishaljohn.com/index_classic.html">
     <meta property="og:image" content="https://www.vishaljohn.com/assets/og/home.jpg">
     <meta property="og:image:width" content="1200">
@@ -30,7 +30,7 @@
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Vishal John | Medical Student, Children's Book Author & Balloon Artist">
-    <meta name="twitter:description" content="Vishal John is a third-year medical student at the University of Louisville who researches pediatric brain cancer, co-wrote a children's book, and volunteers in his community.">
+    <meta name="twitter:description" content="Vishal John is a third-year medical student at the University of Louisville who researched pediatric brain cancer, co-wrote a children's book, and volunteers in his community.">
     <meta name="twitter:image" content="https://www.vishaljohn.com/assets/og/home.jpg">
     <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -129,7 +129,7 @@
         .spotify-section .sp-play.on::after { left: calc(50% - 1px); clip-path: polygon(34% 0, 100% 0, 100% 100%, 34% 100%); }
         .spotify-section .sp-play[data-url=""]:not(.on)::after { display: none; }
         .spotify-section .sp-play[data-url=""]:not(.on)::before { content: "\2197"; left: 0; width: 100%; height: auto; margin-top: -.6em; background: none; clip-path: none; font: bold 16px/1.2 Arial, sans-serif; text-align: center; }
-        .spotify-section .sp-play i { display: none; }
+        .spotify-section .sp-play i, .spotify-section .sp-play i svg { display: none; }
         .spotify-section .sp-play.on i { display: block; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none; background: conic-gradient(var(--sp-green) calc(var(--p, 0) * 1turn), rgba(29,185,84,.18) 0);
             -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
         .spotify-section .sp-play.on i::before { content: none; }
@@ -347,7 +347,7 @@
         .sp-st { --card: rgba(255,255,255,.86); position: relative; min-width: 0; padding: 18px; border-radius: 20px; background: var(--card); border: 1px solid rgba(18,24,33,.07); box-shadow: 0 10px 28px -22px rgba(18,24,33,.6); overflow: hidden; opacity: 0; transform: translateY(10px); transition: opacity .5s ease, transform .6s cubic-bezier(.3,1.2,.5,1); }
         html.dark .sp-st { --card: rgba(20,24,30,.8); border-color: rgba(255,255,255,.07); box-shadow: 0 12px 30px -20px rgba(0,0,0,.9); }
         .sp-st.in { opacity: 1; transform: none; }
-        .sp-st.w2 { grid-column: span 2; } .sp-st.w4 { grid-column: 1 / -1; } .sp-st.h2 { grid-row: span 2; }
+        .sp-st.w2 { grid-column: span 2; } .sp-st.x4 { grid-column: 1 / -1; } .sp-st.h2 { grid-row: span 2; } .sp-st.h1 { grid-row: auto; }
         .spotify-section .sp-st h4 { margin: 0 0 10px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--sp-muted); }
         .sp-st-txt { margin: 10px 0 0; font-size: 13px; line-height: 1.45; color: var(--sp-ink); }
         .sp-st-txt b { color: var(--sp-green-text); }
@@ -591,7 +591,7 @@
         .spotify-section .sp-map:hover { background: #0e6b34; transform: scale(1.06); }
         .spotify-section .sp-map:focus-visible { outline: 3px solid var(--sp-focus); outline-offset: 2px; }
         .sp-map svg { width: 20px; height: 20px; }
-        /* old favourites / new finds: labelled groups of artist chips (links) */
+        /* old favorites / new finds: labelled groups of artist chips (links) */
         .spotify-section .sp-st-gl { margin: 12px 0 0; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--sp-muted); }
         .sp-st-artchips { margin-top: 6px; }
         .spotify-section .sp-st-artchips > a, .sp-st-artchips > span { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 12px 3px 3px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: var(--sp-ink); background: var(--sp-field); border: 1px solid var(--sp-line); text-decoration: none; max-width: 100%; }
@@ -624,13 +624,13 @@
         .sp-st-num { font-size: clamp(28px, 3.6cqi, 34px); }
         @container (max-width: 879px) {
             .sp-st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .sp-st.w2 { grid-column: span 1; } .sp-st.w4, .sp-st-grid > .sp-st:last-child:nth-child(odd) { grid-column: 1 / -1; }
+            .sp-st.w2, .sp-st.x4 { grid-column: span 1; } .sp-st-grid > .sp-st:last-child:nth-child(odd) { grid-column: 1 / -1; }
             .sp-st.h2 { grid-row: auto; }
         }
         @container (max-width: 519px) { .sp-st-grid { grid-template-columns: minmax(0, 1fr); } }
         @supports not (container-type: inline-size) { @media screen and (max-width: 1099px) {
             .sp-st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .sp-st.w2, .sp-st.w4 { grid-column: 1 / -1; }
+            .sp-st.w2, .sp-st.x4 { grid-column: span 1; } .sp-st-grid > .sp-st:last-child:nth-child(odd) { grid-column: 1 / -1; }
             .sp-st.h2 { grid-row: auto; }
         } @media screen and (max-width: 640px) { .sp-st-grid { grid-template-columns: minmax(0, 1fr); } } }
         @media screen and (max-width: 640px) {
@@ -752,7 +752,7 @@
                 <div>
                     <p class="hero-label">M3 · University of Louisville School of Medicine</p>
                     <h2 class="hero-name" style="font-weight:bold;">Vishal John</h2>
-                    <p class="hero-bio">Aspiring coffee shop owner, balloon animal artist, and 3rd year medical student at the University of Louisville School of Medicine.</p>
+                    <p class="hero-bio">Aspiring coffee shop owner, balloon animal artist, and third-year medical student at the University of Louisville School of Medicine.</p>
                     <div class="hero-btns">
                         <a href="pages/about.html" class="btn-primary">About Me</a>
                         <a href="pages/publications.html" class="btn-secondary">Publications</a>
@@ -814,6 +814,7 @@
         </div>
     </div>
 
+    <noscript><style>.spotify-section { display: none; }</style></noscript>
     <section class="spotify-section sp-loading" aria-labelledby="spHeading">
         <div class="sp-blobs" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
         <div class="sp-head">
@@ -1090,7 +1091,7 @@
             const n = Math.floor(+st.today_songs || 0), ms = +st.today_ms || 0, rep = st.on_repeat;
             const parts = [];
             if (n > 0) parts.push((st.capped ? '50+' : n) + (n === 1 && !st.capped ? ' song' : ' songs'));
-            if (ms >= 60000) { const m = Math.round(ms / 60000), h = Math.floor(m / 60); parts.push((h ? h + ' h ' : '') + (m % 60) + ' m'); }
+            if (ms >= 60000) { const m = Math.round(ms / 60000), h = Math.floor(m / 60); parts.push((h ? h + ' h ' : '') + (m % 60) + ' min'); }
             const today = $('spToday'), repeat = $('spRepeat');
             today.hidden = !parts.length;
             if (parts.length) $('spTodayTxt').textContent = parts.join(' · ') + ' today';
@@ -1111,7 +1112,7 @@
         const pctOk = v => v != null && v !== '' && Number.isFinite(+v) && +v >= 0 && +v <= 100;
         const str = v => typeof v === 'string' && v.trim() ? v.trim() : '';
         const posInt = v => Number.isFinite(+v) && +v > 0 ? Math.round(+v) : 0;
-        const hm = min => { const t = Math.round(min), h = Math.floor(t / 60), m = t % 60; return (h ? h + ' h ' : '') + m + ' m'; };   // rounded first, so 59.7 is 1 h 0 m, not 60 m
+        const hm = min => { const t = Math.round(min), h = Math.floor(t / 60), m = t % 60; return (h ? h + '\u00a0h ' : '') + m + '\u00a0min'; };   // number and unit stay on one line; rounded first, so 59.7 is 1 h 0 min, not 60 min
         const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
         function card(title, cls) { const c = el('div', 'sp-st' + (cls ? ' ' + cls : '')); c.setAttribute('role', 'group'); c.setAttribute('aria-label', title); c.appendChild(el('h4', '', title)); return c; }
         function txt(parts) { const p = el('p', 'sp-st-txt'); parts.forEach(x => p.appendChild(typeof x === 'string' ? document.createTextNode(x) : el('b', '', x.b))); return p; }
@@ -1479,6 +1480,44 @@
             return c;
         }
 
+        // bento: the 4-column rows must come out even. Cards are placed the way the browser does it (row dense); if a hole is
+        // left, the cheapest set of size changes that closes it wins (sizes as [columns, rows]). x4 and h1 only act at 4 columns;
+        // with 2 columns every card is one wide and an odd last card spans the row (CSS)
+        function packBento(cards) {
+            const holes = sizes => {
+                const g = [], free = (r, c) => !(g[r] && g[r][c]);
+                sizes.forEach(([w, h]) => {
+                    for (let r = 0; ; r++) for (let c = 0; c + w <= 4; c++) {
+                        let ok = true;
+                        for (let i = 0; i < h; i++) for (let j = 0; j < w; j++) ok = ok && free(r + i, c + j);
+                        if (!ok) continue;
+                        for (let i = 0; i < h; i++) { g[r + i] = g[r + i] || []; for (let j = 0; j < w; j++) g[r + i][c + j] = 1; }
+                        return;
+                    }
+                });
+                return g.some(r => [0, 1, 2, 3].some(c => !r[c]));
+            };
+            const is = (c, k) => c.classList.contains(k), size = c => [is(c, 'w2') ? 2 : 1, is(c, 'h2') ? 2 : 1];
+            // size changes a card allows: [size, cost, classes to add]
+            const opts = cards.map((c, i) => {
+                const [w, h] = size(c), late = (cards.length - i) / 100, wide = ['Music in heartbeats', 'Low-key artists'].includes(c.getAttribute('aria-label'));
+                if (w === 1) return [[[2, 1], (is(c, 'st-fill') ? 1 : 2) + late, ['w2']], [[4, 1], 5 + late, ['x4']]];
+                if (h === 2) return [[[2, 1], 3 + late, ['h1']], [[4, 1], 6 + late, ['x4', 'h1']]];
+                return [[[4, 1], (wide ? 2 : 4) + late, ['x4']]].concat(is(c, 'sp-st-mv') ? [[[2, 2], 1, ['h2']]] : []);
+            });
+            const now = cards.map(size);
+            if (!holes(now)) return;
+            let best = null;
+            (function pick(i, sizes, cost, done) {
+                if (best && cost >= best.cost) return;
+                if (done.length && !holes(sizes)) { best = { cost, done }; return; }
+                if (i === cards.length || done.length === 3) return;
+                pick(i + 1, sizes, cost, done);
+                opts[i].forEach(([s, c, cls]) => pick(i + 1, sizes.map((x, j) => j === i ? s : x), cost + c, done.concat([[i, cls]])));
+            })(0, now, 0, []);
+            if (best) best.done.forEach(([i, cls]) => cards[i].classList.add(...cls));
+        }
+
         function drawStats(st) {
             const grid = $('spStatsGrid'), secs = { today: [], now: [], taste: [], fun: [] };
             st = st && typeof st === 'object' ? st : {};
@@ -1593,7 +1632,7 @@
                 const tr = (Array.isArray(eg.tracks) ? eg.tracks : []).filter(t => t && str(t.name));
                 if (tr.length) c.appendChild(songList(tr, (li, o) => { if (posInt(o.r)) tagIn(li, '#' + posInt(o.r) + ' all time', 'old'); }, 4));
                 const fresh = m - six, one = all === 1;
-                c.appendChild(txt(all ? [{ b: String(all) }, ' of this month’s top ' + m + ' songs ' + (one ? 'is an evergreen: it’s' : 'are evergreens: they’re') + ' in my 6-month and all-time top 50 too.' + (fresh * 2 > m ? ' The other ' + fresh + ' are new in my rotation.' : '')]
+                c.appendChild(txt(all ? [{ b: String(all) }, ' of this month’s top ' + m + ' songs ' + (one ? 'is an evergreen: it’s' : 'are evergreens: they’re') + ' in my 6-month and all-time top 50 too.' + (fresh * 2 > m ? ' ' + fresh + ' are new in my rotation.' : '')]
                     : ['None of this month’s top ' + m + ' songs are in my all-time top 50 yet: all new obsessions.']));
                 add('taste', c);
             }
@@ -1631,10 +1670,10 @@
                 c.appendChild(txt([{ b: mag.artist }, ' shows up on ' + posInt(mag.songs) + ' of my top songs.'])); add('taste', c);
             }
             if (pctOk(st.loyalty)) {
-                const L = Math.round(+st.loyalty), c = card('Old favourites vs new finds', 'w2'), rb = el('div', 'sp-st-ringbox');
+                const L = Math.round(+st.loyalty), c = card('Old favorites vs new finds', 'w2'), rb = el('div', 'sp-st-ringbox');
                 rb.appendChild(ring([L, 100 - L], ['#1DB954', '#ff9f43'], L + '%', 'loyal'));
                 const lg = el('ul', 'sp-st-legend'); lg.setAttribute('aria-hidden', 'true');
-                const a = el('li', '', L + '% old favourites'); a.style.setProperty('--c', '#1DB954');
+                const a = el('li', '', L + '% old favorites'); a.style.setProperty('--c', '#1DB954');
                 const b = el('li', '', (100 - L) + '% new finds'); b.style.setProperty('--c', '#ff9f43');
                 lg.appendChild(a); lg.appendChild(b); rb.appendChild(lg); c.appendChild(rb);
                 const arts = v => (Array.isArray(v) ? v : []).map(a => typeof a === 'string' ? { name: str(a) } : { name: str(a && a.name), url: https(a && a.url), image: https(a && a.image) }).filter(a => a.name).slice(0, 8);
@@ -1647,8 +1686,8 @@
                         if (a.image) { const im = statImg(a.image); x.appendChild(im); } x.appendChild(document.createTextNode(a.name)); ch.appendChild(x); });
                     c.appendChild(ch);
                 };
-                group('Old favourites', faves, 'fav'); group('New finds', finds, 'new');
-                c.appendChild(txt([{ b: L + '%' }, ' of my top artists right now are long-time favourites' + (finds.length ? '; the rest are new finds.' : '.')]));
+                group('Old favorites', faves, 'fav'); group('New finds', finds, 'new');
+                c.appendChild(txt([{ b: L + '%' }, ' of my top artists right now are long-time favorites' + (finds.length ? '; the rest are new finds.' : '.')]));
                 add('taste', c);
             }
             const genres = (Array.isArray(st.genres) ? st.genres : []).filter(g => g && g.name && pctOk(g.share)).slice(0, 8);
@@ -1730,8 +1769,10 @@
             }
             if (clock && clock.some(v => v > 0)) {
                 const tot = clock.reduce((a, b) => a + b, 0), morn = [5, 6, 7, 8, 9, 10, 11].reduce((a, h) => a + clock[h], 0), night = [21, 22, 23, 0, 1, 2, 3, 4].reduce((a, h) => a + clock[h], 0);
-                const mP = Math.round(morn / tot * 100), nP = Math.round(night / tot * 100);
-                const kind = mP >= 40 && mP > nP ? ['Early bird', 'sun', mP + '% of my recent plays were between 5 AM and noon.'] : nP >= 40 ? ['Night owl', 'moon', nP + '% of my recent plays were between 9 PM and 5 AM.'] : ['Daytime listener', 'sun', 'Most of my recent plays were between noon and 9 PM.'];
+                const mP = Math.round(morn / tot * 100), nP = Math.round(night / tot * 100), day = tot - morn - night, dP = Math.round(day / tot * 100);
+                const kind = mP >= 40 && mP > nP ? ['Early bird', 'sun', mP + '% of my recent plays were between 5 AM and noon.'] : nP >= 40 ? ['Night owl', 'moon', nP + '% of my recent plays were between 9 PM and 5 AM.'] : day * 2 > tot ? ['Daytime listener', 'sun', 'Most of my recent plays were between noon and 9 PM.']
+                    : dP > mP && dP > nP ? ['Daytime listener', 'sun', dP + '% of my recent plays were between noon and 9 PM, more than in the morning or at night.']
+                    : ['All-day listener', 'sun', 'My recent plays are spread out: ' + mP + '% in the morning, ' + dP + '% from noon to 9 PM and ' + nP + '% at night.'];
                 const c = card('Listening type', 'st-fill'), b = el('div', 'sp-badge'); b.appendChild(svgHtml(ICO[kind[1]])); b.appendChild(el('strong', '', kind[0]));
                 if (kind[1] === 'moon') b.firstChild.style.cssText = 'background:rgba(118,82,214,.15);color:#6a46cf'; else b.firstChild.style.cssText = 'background:rgba(255,159,67,.18);color:#a85200';
                 c.appendChild(b); c.appendChild(txt([kind[2]])); add('fun', c);
@@ -1744,7 +1785,7 @@
             const heads = { today: ['Today', ICO.cal], now: ['Right now', ICO.now], taste: ['My taste', ICO.taste], fun: ['Fun facts', ICO.spark] }, out = [];
             // pair cards of similar height in the bento rows (titles not listed keep their place at the end)
             const ORDER = ['Today’s road trip', 'Binge mode today', 'Longest session today', 'Music in heartbeats',
-                'Time machine', 'Average song year', 'Feature magnet', 'Staying power', 'Tempo profile', 'Fresh off the press', 'Collabs & features', 'Deep cuts', 'Singles vs album tracks', 'Old favourites vs new finds', 'Low-key artists'];
+                'Time machine', 'Average song year', 'Feature magnet', 'Staying power', 'Tempo profile', 'Fresh off the press', 'Collabs & features', 'Deep cuts', 'Singles vs album tracks', 'Old favorites vs new finds', 'Low-key artists'];
             const rank = c => { const i = ORDER.indexOf(c.getAttribute('aria-label')); return i < 0 ? 99 : i; };
             ['today', 'taste'].forEach(k => { secs[k] = secs[k].map((c, i) => [c, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(x => x[0]); });
             Object.keys(secs).forEach(k => {
@@ -1753,9 +1794,7 @@
                 h.id = id; h.appendChild(svgHtml(heads[k][1], '').firstChild); h.appendChild(document.createTextNode(heads[k][0]));
                 s.setAttribute('aria-labelledby', id);
                 const g = el('div', 'sp-st-grid'); secs[k].forEach(c => g.appendChild(c));
-                // bento: widen small cards until the 4-column rows come out even
-                let units = secs[k].reduce((a, c) => a + (c.classList.contains('w4') ? 4 : c.classList.contains('w2') ? 2 : 1) * (c.classList.contains('h2') ? 2 : 1), 0);
-                secs[k].slice().reverse().forEach(c => { if (units % 4 && c.classList.contains('st-fill') && !c.classList.contains('w2')) { c.classList.add('w2'); units++; } });
+                packBento(secs[k]);
                 s.appendChild(h); s.appendChild(g); out.push(s);
             });
             grid.replaceChildren(...out);

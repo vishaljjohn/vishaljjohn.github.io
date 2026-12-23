@@ -78,7 +78,7 @@
         .explain-stop.on { color: var(--accent, #0a6db0); }
         .explain-text { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink, #232529); }
         .pub-more { text-decoration: none; }
-        @media (max-width: 768px) { .explain-stop { padding: 11px 6px; } .explain-range { height: 40px; } }
+        @media (max-width: 768px), (max-height: 500px) { .explain-stop { padding: 11px 6px; min-height: 44px; } .explain-range { height: 40px; } }
         html.dark .explain { background: #1d2430; }
         html.dark .explain-label { color: #cdd4de; }
         html.dark .explain-label strong, html.dark .explain-stop.on { color: #8cc4ff; }
@@ -156,6 +156,7 @@
 
         <h2>Publications</h2>
         <p style="color:#666;font-size:14px;margin-bottom:4px;" id="pub-count">Loading publications...</p>
+        <noscript><style>#pub-count, .pub-toolbar, #pubSection, #presSection { display: none; }</style><p>The list of papers and talks needs JavaScript. You can <a href="https://scholar.google.com/citations?user=QXyjTGgAAAAJ">see them on Google Scholar</a>.</p></noscript>
         <a class="scholar-link" href="https://scholar.google.com/citations?user=QXyjTGgAAAAJ" target="_blank" rel="noopener">
             <i class="fas fa-graduation-cap"></i> View on Google Scholar
         </a>

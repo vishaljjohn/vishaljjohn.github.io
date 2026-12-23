@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="referrer" content="strict-origin-when-cross-origin">
-    <script>/* Content-Security-Policy, skipped on Google Translate's copy (it adds its own scripts) */(function(){if(/\.translate\.goog$/.test(location.hostname))return;var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18 https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/ 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; font-src 'self' data: https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://vishal-chat.vishaljjohn.workers.dev https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/ https://storage.googleapis.com/mediapipe-models/ https://itunes.apple.com; frame-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://vishal-chat.vishaljjohn.workers.dev";document.head.appendChild(m);})();</script>
+    <script>/* Content-Security-Policy, skipped on Google Translate's copy (it adds its own scripts) */(function(){if(/\.translate\.goog$/.test(location.hostname))return;var m=document.createElement("meta");m.httpEquiv="Content-Security-Policy";m.content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18 https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/ 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https:; media-src 'self' blob: https:; connect-src 'self' https://vishal-chat.vishaljjohn.workers.dev https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.18/ https://storage.googleapis.com/mediapipe-models/ https://itunes.apple.com; frame-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://vishal-chat.vishaljjohn.workers.dev";document.head.appendChild(m);})();</script>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <link rel="stylesheet" href="assets/music-recs.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -28,8 +28,6 @@
     <meta name="theme-color" content="#0b0c0e">
     <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
     <link rel="manifest" href="site.webmanifest">
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css" integrity="sha512-+4zCK9k+qNFUR5X+cKL9EIR+ZOhtIloNl9GIKS57V1MyNsYpYcUrUeQc9vNfzsWfV28IaLL3i96P9sdNyeRssA==" crossorigin="anonymous" referrerpolicy="no-referrer">
 
     <script type="application/ld+json">
     {
@@ -87,6 +85,10 @@
             -webkit-font-smoothing: antialiased;
         }
 
+        /* icons: inline SVG (Font Awesome 5 glyphs), sized like the web font, so buttons are never blank if a CDN fails */
+        .ico { display: inline-block; line-height: 1; vertical-align: -0.125em; font-style: normal; }
+        .ico svg { display: block; height: 1em; width: auto; margin: 0 auto; fill: currentColor; overflow: visible; }
+
         /* ---------- Main "call" feed ---------- */
         .stage { position: fixed; inset: 0; overflow: hidden; }
         .feed-wrap {
@@ -141,10 +143,10 @@
             position: absolute; top: 66px; right: 22px; z-index: 9; width: 210px;
             background: var(--panel-solid); border: 1px solid var(--stroke); border-radius: 12px;
             padding: 6px; box-shadow: 0 18px 50px rgba(0,0,0,0.5);
-            opacity: 0; transform: translateY(-8px) scale(0.98); pointer-events: none;
-            transition: opacity 0.18s, transform 0.18s;
+            opacity: 0; transform: translateY(-8px) scale(0.98); pointer-events: none; visibility: hidden;   /* hidden: closed links are not tab stops */
+            transition: opacity 0.18s, transform 0.18s, visibility 0s linear 0.18s;
         }
-        .menu.open { opacity: 1; transform: none; pointer-events: auto; }
+        .menu.open { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition: opacity 0.18s, transform 0.18s; }
         .menu a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; color: #e8e9eb; text-decoration: none; font-size: 14px; }
         .menu a:hover { background: rgba(255,255,255,0.07); }
         .menu a i { width: 18px; text-align: center; color: var(--muted); }
@@ -455,6 +457,10 @@
             #thread { max-height: calc(100vh - 240px); }
             .chat-head { display: none; }
             .nowplaying { display: none !important; }
+            /* seven 44px rows are taller than the screen: two columns */
+            .menu { width: 360px; }
+            .menu.open { display: grid; grid-template-columns: 1fr 1fr; }
+            .menu a { min-height: 44px; }
         }
         @media (max-height: 500px) and (max-width: 680px) {
             .chat { right: auto; width: min(54vw, 340px); }
@@ -499,11 +505,15 @@
         .ss-prev { left: 12px; } .ss-next { right: 12px; }
         .ss-count { position: absolute; right: 12px; bottom: 12px; z-index: 3; background: rgba(0,0,0,.55); color: #fff; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
         .ss-prog { position: absolute; top: 0; left: 0; height: 3px; width: 0; background: var(--accent); z-index: 3; }
-        @media (max-width: 680px) { .ss-arrow { opacity: 1; } }
+        /* phones: arrows at the top of the slide, clear of the title and its button */
+        @media (max-width: 680px) { .ss-arrow { opacity: 1; top: 8px; transform: none; } }
+        @media (max-width: 360px) { .ss-cap { padding: 12px 14px; } }
 
         @media (max-width: 680px) {
             .nowplaying { top: 62px; left: 14px; max-width: 60vw; font-size: 11px; }
-            .react-bar { right: 14px; bottom: 150px; }
+            .react-bar { right: 14px; bottom: 150px; gap: 0; padding: 2px 6px; }
+            .react-bar button { min-width: 44px; min-height: 44px; }
+            .menu a { min-height: 44px; }
             .ss-cap h3 { font-size: 17px; }
 
         }
@@ -514,7 +524,7 @@
         .sp-panel { position: fixed; left: 22px; top: 108px; z-index: 8; width: 280px; max-width: calc(100vw - 28px); background: var(--panel-solid); border: 1px solid var(--stroke); border-radius: 14px; padding: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.5); display: none; }
         .sp-panel.open { display: block; animation: vjwpop .18s ease; }
         .sp-head { font-size: 12px; font-weight: 700; color: #fff; padding: 4px 6px 8px; display: flex; align-items: center; gap: 7px; }
-        .sp-head .fa-spotify { color: #1DB954; }
+        .sp-head .ico-spotify { color: #1DB954; }
         .sp-list { list-style: none; margin: 0; padding: 0; }
         .sp-list li { display: flex; align-items: center; gap: 2px; }
         .sp-list a { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding: 7px 6px; border-radius: 8px; text-decoration: none; color: #fff; }
@@ -625,20 +635,20 @@
             <div class="ring-name">Vishal John</div>
             <div class="ring-sub">is calling you…</div>
             <div class="ring-btns">
-                <button type="button" class="ring-btn decline" id="ringDecline"><span class="ring-ico"><i class="fas fa-phone-slash"></i></span>Decline</button>
-                <button type="button" class="ring-btn accept" id="ringAccept"><span class="ring-ico"><i class="fas fa-video"></i></span>Accept</button>
+                <button type="button" class="ring-btn decline" id="ringDecline"><span class="ring-ico"><i class="ico" aria-hidden="true"><svg viewBox="0 0 640 512" focusable="false"><path d="M268.2 381.4l-49.6-60.6c-6.8-8.3-18.2-11.1-28-6.9l-112 48c-10.7 4.6-16.5 16.1-13.9 27.5l24 104c2.5 10.8 12.1 18.6 23.4 18.6 100.7 0 193.7-32.4 269.7-86.9l-80-61.8c-10.9 6.5-22.1 12.7-33.6 18.1zm365.6 76.7L475.1 335.5C537.9 256.4 576 156.9 576 48c0-11.2-7.7-20.9-18.6-23.4l-104-24c-11.3-2.6-22.9 3.3-27.5 13.9l-48 112c-4.2 9.8-1.4 21.3 6.9 28l60.6 49.6c-12.2 26.1-27.9 50.3-46 72.8L45.5 3.4C38.5-2 28.5-.8 23 6.2L3.4 31.4c-5.4 7-4.2 17 2.8 22.4l588.4 454.7c7 5.4 17 4.2 22.5-2.8l19.6-25.3c5.4-6.8 4.1-16.9-2.9-22.3z"/></svg></i></span>Decline</button>
+                <button type="button" class="ring-btn accept" id="ringAccept"><span class="ring-ico"><i class="ico" aria-hidden="true"><svg viewBox="0 0 576 512" focusable="false"><path d="M336.2 64H47.8C21.4 64 0 85.4 0 111.8v288.4C0 426.6 21.4 448 47.8 448h288.4c26.4 0 47.8-21.4 47.8-47.8V111.8c0-26.4-21.4-47.8-47.8-47.8zm189.4 37.7L416 177.3v157.4l109.6 75.5c21.2 14.6 50.4-.3 50.4-25.8V127.5c0-25.4-29.1-40.4-50.4-25.8z"/></svg></i></span>Accept</button>
             </div>
         </div>
     </div>
 
     <!-- My Spotify (via the chat Worker; ListenBrainz backup) -->
     <button type="button" class="nowplaying" id="nowPlaying" style="display:none;" aria-label="My Spotify: now playing, recent songs and recommend a song" aria-expanded="false" aria-controls="spPanel">
-        <span class="np-ico"><i class="fas fa-music"></i></span>
+        <span class="np-ico"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M470.38 1.51L150.41 96A32 32 0 0 0 128 126.51v261.41A139 139 0 0 0 96 384c-53 0-96 28.66-96 64s43 64 96 64 96-28.66 96-64V214.32l256-75v184.61a138.4 138.4 0 0 0-32-3.93c-53 0-96 28.66-96 64s43 64 96 64 96-28.65 96-64V32a32 32 0 0 0-41.62-30.49z"/></svg></i></span>
         <span class="np-text" id="npText"></span>
-        <i class="fas fa-chevron-down np-caret"></i>
+        <i class="ico np-caret" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"/></svg></i>
     </button>
     <div class="sp-panel" id="spPanel" role="region" aria-label="My Spotify">
-        <div class="sp-head"><span><i class="fab fa-spotify" aria-hidden="true"></i> My Spotify</span><button type="button" class="sp-rec-btn" id="spRecBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Recommend a song</button></div>
+        <div class="sp-head"><span><i class="ico ico-spotify" aria-hidden="true"><svg viewBox="0 0 496 512" focusable="false"><path d="M248 8C111.1 8 0 119.1 0 256s111.1 248 248 248 248-111.1 248-248S384.9 8 248 8zm100.7 364.9c-4.2 0-6.8-1.3-10.7-3.6-62.4-37.6-135-39.2-206.7-24.5-3.9 1-9 2.6-11.9 2.6-9.7 0-15.8-7.7-15.8-15.8 0-10.3 6.1-15.2 13.6-16.8 81.9-18.1 165.6-16.5 237 26.2 6.1 3.9 9.7 7.4 9.7 16.5s-7.1 15.4-15.2 15.4zm26.9-65.6c-5.2 0-8.7-2.3-12.3-4.2-62.5-37-155.7-51.9-238.6-29.4-4.8 1.3-7.4 2.6-11.9 2.6-10.7 0-19.4-8.7-19.4-19.4s5.2-17.8 15.5-20.7c27.8-7.8 56.2-13.6 97.8-13.6 64.9 0 127.6 16.1 177 45.5 8.1 4.8 11.3 11 11.3 19.7-.1 10.8-8.5 19.5-19.4 19.5zm31-76.2c-5.2 0-8.4-1.3-12.9-3.9-71.2-42.5-198.5-52.7-280.9-29.7-3.6 1-8.1 2.6-12.9 2.6-13.2 0-23.3-10.3-23.3-23.6 0-13.6 8.4-21.3 17.4-23.9 35.2-10.3 74.6-15.2 117.5-15.2 73 0 149.5 15.2 205.4 47.8 7.8 4.5 12.9 10.7 12.9 22.6 0 13.6-11 23.3-23.2 23.3z"/></svg></i> My Spotify</span><button type="button" class="sp-rec-btn" id="spRecBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Recommend a song</button></div>
         <div id="spRecHost"></div>
         <div class="sp-body">
             <div class="sp-now" id="spNow" hidden>
@@ -654,7 +664,7 @@
             <p class="sp-stats" id="spStatsLine" hidden></p>
             <h4 class="sp-sub">Recently played</h4>
             <ul class="sp-list" id="spList"></ul>
-            <button type="button" class="sp-top-toggle" id="spTopToggle" aria-expanded="false" aria-controls="spTopView">My top artists, songs &amp; stats<i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+            <button type="button" class="sp-top-toggle" id="spTopToggle" aria-expanded="false" aria-controls="spTopView">My top artists, songs &amp; stats<i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M207.029 381.476L12.686 187.132c-9.373-9.373-9.373-24.569 0-33.941l22.667-22.667c9.357-9.357 24.522-9.375 33.901-.04L224 284.505l154.745-154.021c9.379-9.335 24.544-9.317 33.901.04l22.667 22.667c9.373 9.373 9.373 24.569 0 33.941L240.971 381.476c-9.373 9.372-24.569 9.372-33.942 0z"/></svg></i></button>
             <div class="sp-top-body" id="spTopView"><div class="sp-top-clip">
                 <div class="sp-top-load" id="spTopLoad" hidden aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
                 <p class="sp-top-na" id="spTopNa" hidden>Not available right now. Try again later.</p>
@@ -670,7 +680,7 @@
                 </div>
             </div></div>
             <p class="sp-note">30-second samples from Deezer and Apple Music</p>
-            <a class="sp-open" href="https://open.spotify.com/user/22enikmc36cjblojhfhekdvzq" target="_blank" rel="noopener"><i class="fab fa-spotify"></i> Open Spotify</a>
+            <a class="sp-open" href="https://open.spotify.com/user/22enikmc36cjblojhfhekdvzq" target="_blank" rel="noopener"><i class="ico ico-spotify" aria-hidden="true"><svg viewBox="0 0 496 512" focusable="false"><path d="M248 8C111.1 8 0 119.1 0 256s111.1 248 248 248 248-111.1 248-248S384.9 8 248 8zm100.7 364.9c-4.2 0-6.8-1.3-10.7-3.6-62.4-37.6-135-39.2-206.7-24.5-3.9 1-9 2.6-11.9 2.6-9.7 0-15.8-7.7-15.8-15.8 0-10.3 6.1-15.2 13.6-16.8 81.9-18.1 165.6-16.5 237 26.2 6.1 3.9 9.7 7.4 9.7 16.5s-7.1 15.4-15.2 15.4zm26.9-65.6c-5.2 0-8.7-2.3-12.3-4.2-62.5-37-155.7-51.9-238.6-29.4-4.8 1.3-7.4 2.6-11.9 2.6-10.7 0-19.4-8.7-19.4-19.4s5.2-17.8 15.5-20.7c27.8-7.8 56.2-13.6 97.8-13.6 64.9 0 127.6 16.1 177 45.5 8.1 4.8 11.3 11 11.3 19.7-.1 10.8-8.5 19.5-19.4 19.5zm31-76.2c-5.2 0-8.4-1.3-12.9-3.9-71.2-42.5-198.5-52.7-280.9-29.7-3.6 1-8.1 2.6-12.9 2.6-13.2 0-23.3-10.3-23.3-23.6 0-13.6 8.4-21.3 17.4-23.9 35.2-10.3 74.6-15.2 117.5-15.2 73 0 149.5 15.2 205.4 47.8 7.8 4.5 12.9 10.7 12.9 22.6 0 13.6-11 23.3-23.2 23.3z"/></svg></i> Open Spotify</a>
         </div>
     </div>
 
@@ -680,7 +690,7 @@
 
     <div class="ending-call" id="endingCall">
         <div class="ec-inner">
-            <i class="fas fa-phone-slash"></i>
+            <i class="ico" aria-hidden="true"><svg viewBox="0 0 640 512" focusable="false"><path d="M268.2 381.4l-49.6-60.6c-6.8-8.3-18.2-11.1-28-6.9l-112 48c-10.7 4.6-16.5 16.1-13.9 27.5l24 104c2.5 10.8 12.1 18.6 23.4 18.6 100.7 0 193.7-32.4 269.7-86.9l-80-61.8c-10.9 6.5-22.1 12.7-33.6 18.1zm365.6 76.7L475.1 335.5C537.9 256.4 576 156.9 576 48c0-11.2-7.7-20.9-18.6-23.4l-104-24c-11.3-2.6-22.9 3.3-27.5 13.9l-48 112c-4.2 9.8-1.4 21.3 6.9 28l60.6 49.6c-12.2 26.1-27.9 50.3-46 72.8L45.5 3.4C38.5-2 28.5-.8 23 6.2L3.4 31.4c-5.4 7-4.2 17 2.8 22.4l588.4 454.7c7 5.4 17 4.2 22.5-2.8l19.6-25.3c5.4-6.8 4.1-16.9-2.9-22.3z"/></svg></i>
             <div class="ec-title">ending call…</div>
             <div class="ec-sub">taking you to my classic site</div>
             <div class="ec-punch" aria-live="polite"></div>
@@ -701,7 +711,7 @@
             <a href="pages/balloonanimals.html">Balloon animals</a>
             <a href="pages/koschmannlab.html">Koschmann Lab research</a>
             <a href="pages/rockcancer.html">Rock Cancer</a>
-            <a href="pages/blog.html">Newsletter</a>
+            <a href="pages/blog.html">Writing</a>
             <a href="pages/guestbook.html">Leave me a note</a>
             <a href="pages/contact.html">Contact</a>
             <a href="index_classic.html">Classic site</a>
@@ -718,7 +728,7 @@
                 <ul style="line-height:2;">
                     <li><a href="pages/about.html">About me</a></li>
                     <li><a href="pages/publications.html">Publications</a></li>
-                    <li><a href="pages/blog.html">Newsletter</a></li>
+                    <li><a href="pages/blog.html">Writing</a></li>
                     <li><a href="pages/contact.html">Contact</a></li>
                     <li><a href="index_classic.html">Classic version of this site</a></li>
                 </ul>
@@ -744,16 +754,16 @@
     <!-- Top bar -->
     <div class="topbar">
         <a href="index.html" class="logo" aria-label="Vishal John, home"><svg class="vj-mark" viewBox="6 4 47 55" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9 23 36M34 9 23 36"/><path d="M23 36v8a10 10 0 0 0 20 0V27"/></g><circle cx="12" cy="9" r="3.2" fill="currentColor"/><circle cx="34" cy="9" r="3.2" fill="currentColor"/><circle class="vj-mark-c" cx="43" cy="20" r="5.25" fill="none" stroke-width="4.5"/></svg></a>
-        <button type="button" class="topbtn" id="optBtn" aria-label="Options" aria-expanded="false" aria-controls="optMenu"><i class="fas fa-ellipsis-h"></i></button>
+        <button type="button" class="topbtn" id="optBtn" aria-label="Options" aria-expanded="false" aria-controls="optMenu"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M328 256c0 39.8-32.2 72-72 72s-72-32.2-72-72 32.2-72 72-72 72 32.2 72 72zm104-72c-39.8 0-72 32.2-72 72s32.2 72 72 72 72-32.2 72-72-32.2-72-72-72zm-352 0c-39.8 0-72 32.2-72 72s32.2 72 72 72 72-32.2 72-72-32.2-72-72-72z"/></svg></i></button>
     </div>
     <div class="menu" id="optMenu">
-        <a href="pages/about.html"><i class="fas fa-user"></i> About me</a>
-        <a href="pages/publications.html"><i class="fas fa-book"></i> Publications</a>
-        <a href="pages/blog.html"><i class="fas fa-envelope-open-text"></i> Newsletter</a>
-        <a href="pages/guestbook.html"><i class="fas fa-thumbtack"></i> Leave Me A Note</a>
-        <a href="pages/contact.html"><i class="fas fa-paper-plane"></i> Contact</a>
-        <a href="pages/card.html" id="mLinks"><i class="fas fa-link"></i> Find me online</a>
-        <a href="index_classic.html"><i class="fas fa-th-large"></i> Classic site</a>
+        <a href="pages/about.html"><i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M224 256c70.7 0 128-57.3 128-128S294.7 0 224 0 96 57.3 96 128s57.3 128 128 128zm89.6 32h-16.7c-22.2 10.2-46.9 16-72.9 16s-50.6-5.8-72.9-16h-16.7C60.2 288 0 348.2 0 422.4V464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48v-41.6c0-74.2-60.2-134.4-134.4-134.4z"/></svg></i> About me</a>
+        <a href="pages/publications.html"><i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M448 360V24c0-13.3-10.7-24-24-24H96C43 0 0 43 0 96v320c0 53 43 96 96 96h328c13.3 0 24-10.7 24-24v-16c0-7.5-3.5-14.3-8.9-18.7-4.2-15.4-4.2-59.3 0-74.7 5.4-4.3 8.9-11.1 8.9-18.6zM128 134c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm0 64c0-3.3 2.7-6 6-6h212c3.3 0 6 2.7 6 6v20c0 3.3-2.7 6-6 6H134c-3.3 0-6-2.7-6-6v-20zm253.4 250H96c-17.7 0-32-14.3-32-32 0-17.6 14.4-32 32-32h285.4c-1.9 17.1-1.9 46.9 0 64z"/></svg></i> Publications</a>
+        <a href="pages/blog.html"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M176 216h160c8.84 0 16-7.16 16-16v-16c0-8.84-7.16-16-16-16H176c-8.84 0-16 7.16-16 16v16c0 8.84 7.16 16 16 16zm-16 80c0 8.84 7.16 16 16 16h160c8.84 0 16-7.16 16-16v-16c0-8.84-7.16-16-16-16H176c-8.84 0-16 7.16-16 16v16zm96 121.13c-16.42 0-32.84-5.06-46.86-15.19L0 250.86V464c0 26.51 21.49 48 48 48h416c26.51 0 48-21.49 48-48V250.86L302.86 401.94c-14.02 10.12-30.44 15.19-46.86 15.19zm237.61-254.18c-8.85-6.94-17.24-13.47-29.61-22.81V96c0-26.51-21.49-48-48-48h-77.55c-3.04-2.2-5.87-4.26-9.04-6.56C312.6 29.17 279.2-.35 256 0c-23.2-.35-56.59 29.17-73.41 41.44-3.17 2.3-6 4.36-9.04 6.56H96c-26.51 0-48 21.49-48 48v44.14c-12.37 9.33-20.76 15.87-29.61 22.81A47.995 47.995 0 0 0 0 200.72v10.65l96 69.35V96h320v184.72l96-69.35v-10.65c0-14.74-6.78-28.67-18.39-37.77z"/></svg></i> Writing</a>
+        <a href="pages/guestbook.html"><i class="ico" aria-hidden="true"><svg viewBox="0 0 384 512" focusable="false"><path d="M298.028 214.267L285.793 96H328c13.255 0 24-10.745 24-24V24c0-13.255-10.745-24-24-24H56C42.745 0 32 10.745 32 24v48c0 13.255 10.745 24 24 24h42.207L85.972 214.267C37.465 236.82 0 277.261 0 328c0 13.255 10.745 24 24 24h136v104.007c0 1.242.289 2.467.845 3.578l24 48c2.941 5.882 11.364 5.893 14.311 0l24-48a8.008 8.008 0 0 0 .845-3.578V352h136c13.255 0 24-10.745 24-24-.001-51.183-37.983-91.42-85.973-113.733z"/></svg></i> Leave Me A Note</a>
+        <a href="pages/contact.html"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M476 3.2L12.5 270.6c-18.1 10.4-15.8 35.6 2.2 43.2L121 358.4l287.3-253.2c5.5-4.9 13.3 2.6 8.6 8.3L176 407v80.5c0 23.6 28.5 32.9 42.5 15.8L282 426l124.6 52.2c14.2 6 30.4-2.9 33-18.2l72-432C515 7.8 493.3-6.8 476 3.2z"/></svg></i> Contact</a>
+        <a href="pages/card.html" id="mLinks"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M326.612 185.391c59.747 59.809 58.927 155.698.36 214.59-.11.12-.24.25-.36.37l-67.2 67.2c-59.27 59.27-155.699 59.262-214.96 0-59.27-59.26-59.27-155.7 0-214.96l37.106-37.106c9.84-9.84 26.786-3.3 27.294 10.606.648 17.722 3.826 35.527 9.69 52.721 1.986 5.822.567 12.262-3.783 16.612l-13.087 13.087c-28.026 28.026-28.905 73.66-1.155 101.96 28.024 28.579 74.086 28.749 102.325.51l67.2-67.19c28.191-28.191 28.073-73.757 0-101.83-3.701-3.694-7.429-6.564-10.341-8.569a16.037 16.037 0 0 1-6.947-12.606c-.396-10.567 3.348-21.456 11.698-29.806l21.054-21.055c5.521-5.521 14.182-6.199 20.584-1.731a152.482 152.482 0 0 1 20.522 17.197zM467.547 44.449c-59.261-59.262-155.69-59.27-214.96 0l-67.2 67.2c-.12.12-.25.25-.36.37-58.566 58.892-59.387 154.781.36 214.59a152.454 152.454 0 0 0 20.521 17.196c6.402 4.468 15.064 3.789 20.584-1.731l21.054-21.055c8.35-8.35 12.094-19.239 11.698-29.806a16.037 16.037 0 0 0-6.947-12.606c-2.912-2.005-6.64-4.875-10.341-8.569-28.073-28.073-28.191-73.639 0-101.83l67.2-67.19c28.239-28.239 74.3-28.069 102.325.51 27.75 28.3 26.872 73.934-1.155 101.96l-13.087 13.087c-4.35 4.35-5.769 10.79-3.783 16.612 5.864 17.194 9.042 34.999 9.69 52.721.509 13.906 17.454 20.446 27.294 10.606l37.106-37.106c59.271-59.259 59.271-155.699.001-214.959z"/></svg></i> Find me online</a>
+        <a href="index_classic.html"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M296 32h192c13.255 0 24 10.745 24 24v160c0 13.255-10.745 24-24 24H296c-13.255 0-24-10.745-24-24V56c0-13.255 10.745-24 24-24zm-80 0H24C10.745 32 0 42.745 0 56v160c0 13.255 10.745 24 24 24h192c13.255 0 24-10.745 24-24V56c0-13.255-10.745-24-24-24zM0 296v160c0 13.255 10.745 24 24 24h192c13.255 0 24-10.745 24-24V296c0-13.255-10.745-24-24-24H24c-13.255 0-24 10.745-24 24zm296 184h192c13.255 0 24-10.745 24-24V296c0-13.255-10.745-24-24-24H296c-13.255 0-24 10.745-24 24v160c0 13.255 10.745 24 24 24z"/></svg></i> Classic site</a>
     </div>
 
     <!-- Self tile -->
@@ -761,15 +771,15 @@
         <video id="selfcam" autoplay muted playsinline></video>
         <canvas id="selfArCanvas" class="self-ar"></canvas>
         <div class="noise"></div>
-        <div class="cam-off"><i class="fas fa-video"></i><span>tap for camera</span></div>
-        <div class="mic"><i class="fas fa-microphone-slash"></i></div>
+        <div class="cam-off"><i class="ico" aria-hidden="true"><svg viewBox="0 0 576 512" focusable="false"><path d="M336.2 64H47.8C21.4 64 0 85.4 0 111.8v288.4C0 426.6 21.4 448 47.8 448h288.4c26.4 0 47.8-21.4 47.8-47.8V111.8c0-26.4-21.4-47.8-47.8-47.8zm189.4 37.7L416 177.3v157.4l109.6 75.5c21.2 14.6 50.4-.3 50.4-25.8V127.5c0-25.4-29.1-40.4-50.4-25.8z"/></svg></i><span>tap for camera</span></div>
+        <div class="mic"><i class="ico" aria-hidden="true"><svg viewBox="0 0 640 512" focusable="false"><path d="M633.82 458.1l-157.8-121.96C488.61 312.13 496 285.01 496 256v-48c0-8.84-7.16-16-16-16h-16c-8.84 0-16 7.16-16 16v48c0 17.92-3.96 34.8-10.72 50.2l-26.55-20.52c3.1-9.4 5.28-19.22 5.28-29.67V96c0-53.02-42.98-96-96-96s-96 42.98-96 96v45.36L45.47 3.37C38.49-2.05 28.43-.8 23.01 6.18L3.37 31.45C-2.05 38.42-.8 48.47 6.18 53.9l588.36 454.73c6.98 5.43 17.03 4.17 22.46-2.81l19.64-25.27c5.41-6.97 4.16-17.02-2.82-22.45zM400 464h-56v-33.77c11.66-1.6 22.85-4.54 33.67-8.31l-50.11-38.73c-6.71.4-13.41.87-20.35.2-55.85-5.45-98.74-48.63-111.18-101.85L144 241.31v6.85c0 89.64 63.97 169.55 152 181.69V464h-56c-8.84 0-16 7.16-16 16v16c0 8.84 7.16 16 16 16h160c8.84 0 16-7.16 16-16v-16c0-8.84-7.16-16-16-16z"/></svg></i></div>
         <div class="you-label">YOU</div>
     </div>
 
     <!-- Chat -->
     <div class="chat" id="chat">
         <button type="button" class="chat-pill" id="chatPill" aria-label="Open chat with Vishal" aria-controls="thread">
-            <img src="images/Vishal%20John%20Headshot.jpg" alt=""><span>Chat with Vishal</span><span class="dot"></span><i class="fas fa-chevron-up"></i>
+            <img src="images/Vishal%20John%20Headshot.jpg" alt=""><span>Chat with Vishal</span><span class="dot"></span><i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M240.971 130.524l194.343 194.343c9.373 9.373 9.373 24.569 0 33.941l-22.667 22.667c-9.357 9.357-24.522 9.375-33.901.04L224 227.495 69.255 381.516c-9.379 9.335-24.544 9.317-33.901-.04l-22.667-22.667c-9.373-9.373-9.373-24.569 0-33.941L207.03 130.525c9.372-9.373 24.568-9.373 33.941-.001z"/></svg></i>
         </button>
         <div class="chat-head">
             <img class="chat-ava" src="images/Vishal%20John%20Headshot.jpg" alt="Vishal">
@@ -783,7 +793,7 @@
         <div class="chat-input">
             <input class="chat-field" id="chatField" type="text" autocomplete="off"
                    placeholder="Ask me anything…" aria-label="Message Vishal">
-            <button type="button" class="chat-send" id="chatSend" aria-label="Send"><i class="fas fa-arrow-up"></i></button>
+            <button type="button" class="chat-send" id="chatSend" aria-label="Send"><i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M34.9 289.5l-22.2-22.2c-9.4-9.4-9.4-24.6 0-33.9L207 39c9.4-9.4 24.6-9.4 33.9 0l194.3 194.3c9.4 9.4 9.4 24.6 0 33.9L413 289.4c-9.5 9.5-25 9.3-34.3-.4L264 168.6V456c0 13.3-10.7 24-24 24h-32c-13.3 0-24-10.7-24-24V168.6L69.2 289.1c-9.3 9.8-24.8 10-34.3.4z"/></svg></i></button>
         </div>
     </div>
 
@@ -799,12 +809,12 @@
             <a href="pages/contact.html">Contact</a>
         </div>
         <div class="controls">
-            <button type="button" class="ctrl pulse-hint" id="cFilters" aria-label="Filters and face effects"><i class="fas fa-magic"></i><span class="tip">Filters</span></button>
-            <button type="button" class="ctrl" id="cReact" aria-label="Reactions"><i class="fas fa-smile"></i><span class="tip">React</span></button>
-            <button type="button" class="ctrl" id="cScreen" aria-label="Share screen: project tour"><i class="fas fa-desktop"></i><span class="tip">Share screen</span></button>
-            <button type="button" class="ctrl" id="cCapture" aria-label="Take a photo of the call"><i class="fas fa-camera"></i><span class="tip">Capture</span></button>
-            <button type="button" class="ctrl" id="cShare" aria-label="Share this site"><i class="fas fa-share-alt"></i><span class="tip">Share</span></button>
-            <button type="button" class="ctrl leave" id="endCall" aria-label="End call and go to my classic site"><i class="fas fa-phone-slash"></i><span class="leave-label">End call</span></button>
+            <button type="button" class="ctrl pulse-hint" id="cFilters" aria-label="Filters and face effects"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M224 96l16-32 32-16-32-16-16-32-16 32-32 16 32 16 16 32zM80 160l26.66-53.33L160 80l-53.34-26.67L80 0 53.34 53.33 0 80l53.34 26.67L80 160zm352 128l-26.66 53.33L352 368l53.34 26.67L432 448l26.66-53.33L512 368l-53.34-26.67L432 288zm70.62-193.77L417.77 9.38C411.53 3.12 403.34 0 395.15 0c-8.19 0-16.38 3.12-22.63 9.38L9.38 372.52c-12.5 12.5-12.5 32.76 0 45.25l84.85 84.85c6.25 6.25 14.44 9.37 22.62 9.37 8.19 0 16.38-3.12 22.63-9.37l363.14-363.15c12.5-12.48 12.5-32.75 0-45.24zM359.45 203.46l-50.91-50.91 86.6-86.6 50.91 50.91-86.6 86.6z"/></svg></i><span class="tip">Filters</span></button>
+            <button type="button" class="ctrl" id="cReact" aria-label="Reactions"><i class="ico" aria-hidden="true"><svg viewBox="0 0 496 512" focusable="false"><path d="M248 8C111 8 0 119 0 256s111 248 248 248 248-111 248-248S385 8 248 8zm80 168c17.7 0 32 14.3 32 32s-14.3 32-32 32-32-14.3-32-32 14.3-32 32-32zm-160 0c17.7 0 32 14.3 32 32s-14.3 32-32 32-32-14.3-32-32 14.3-32 32-32zm194.8 170.2C334.3 380.4 292.5 400 248 400s-86.3-19.6-114.8-53.8c-13.6-16.3 11-36.7 24.6-20.5 22.4 26.9 55.2 42.2 90.2 42.2s67.8-15.4 90.2-42.2c13.4-16.2 38.1 4.2 24.6 20.5z"/></svg></i><span class="tip">React</span></button>
+            <button type="button" class="ctrl" id="cScreen" aria-label="Share screen: project tour"><i class="ico" aria-hidden="true"><svg viewBox="0 0 576 512" focusable="false"><path d="M528 0H48C21.5 0 0 21.5 0 48v320c0 26.5 21.5 48 48 48h192l-16 48h-72c-13.3 0-24 10.7-24 24s10.7 24 24 24h272c13.3 0 24-10.7 24-24s-10.7-24-24-24h-72l-16-48h192c26.5 0 48-21.5 48-48V48c0-26.5-21.5-48-48-48zm-16 352H64V64h448v288z"/></svg></i><span class="tip">Share screen</span></button>
+            <button type="button" class="ctrl" id="cCapture" aria-label="Take a photo of the call"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M512 144v288c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V144c0-26.5 21.5-48 48-48h88l12.3-32.9c7-18.7 24.9-31.1 44.9-31.1h125.5c20 0 37.9 12.4 44.9 31.1L376 96h88c26.5 0 48 21.5 48 48zM376 288c0-66.2-53.8-120-120-120s-120 53.8-120 120 53.8 120 120 120 120-53.8 120-120zm-32 0c0 48.5-39.5 88-88 88s-88-39.5-88-88 39.5-88 88-88 88 39.5 88 88z"/></svg></i><span class="tip">Capture</span></button>
+            <button type="button" class="ctrl" id="cShare" aria-label="Share this site"><i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M352 320c-22.608 0-43.387 7.819-59.79 20.895l-102.486-64.054a96.551 96.551 0 0 0 0-41.683l102.486-64.054C308.613 184.181 329.392 192 352 192c53.019 0 96-42.981 96-96S405.019 0 352 0s-96 42.981-96 96c0 7.158.79 14.13 2.276 20.841L155.79 180.895C139.387 167.819 118.608 160 96 160c-53.019 0-96 42.981-96 96s42.981 96 96 96c22.608 0 43.387-7.819 59.79-20.895l102.486 64.054A96.301 96.301 0 0 0 256 416c0 53.019 42.981 96 96 96s96-42.981 96-96-42.981-96-96-96z"/></svg></i><span class="tip">Share</span></button>
+            <button type="button" class="ctrl leave" id="endCall" aria-label="End call and go to my classic site"><i class="ico" aria-hidden="true"><svg viewBox="0 0 640 512" focusable="false"><path d="M268.2 381.4l-49.6-60.6c-6.8-8.3-18.2-11.1-28-6.9l-112 48c-10.7 4.6-16.5 16.1-13.9 27.5l24 104c2.5 10.8 12.1 18.6 23.4 18.6 100.7 0 193.7-32.4 269.7-86.9l-80-61.8c-10.9 6.5-22.1 12.7-33.6 18.1zm365.6 76.7L475.1 335.5C537.9 256.4 576 156.9 576 48c0-11.2-7.7-20.9-18.6-23.4l-104-24c-11.3-2.6-22.9 3.3-27.5 13.9l-48 112c-4.2 9.8-1.4 21.3 6.9 28l60.6 49.6c-12.2 26.1-27.9 50.3-46 72.8L45.5 3.4C38.5-2 28.5-.8 23 6.2L3.4 31.4c-5.4 7-4.2 17 2.8 22.4l588.4 454.7c7 5.4 17 4.2 22.5-2.8l19.6-25.3c5.4-6.8 4.1-16.9-2.9-22.3z"/></svg></i><span class="leave-label">End call</span></button>
         </div>
         <div class="react-bar" id="reactBar">
             <button type="button" data-e="👏" aria-label="clap">👏</button>
@@ -844,12 +854,12 @@
         <div class="sheet">
             <div class="sheet-head"><h2>Find me online</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="links">
-                <a href="https://www.linkedin.com/in/vishaljjohn/" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i> LinkedIn</a>
-                <a href="https://github.com/vishaljjohn" target="_blank" rel="noopener"><i class="fab fa-github"></i> GitHub</a>
-                <a href="https://medium.com/@vishaljjohn" target="_blank" rel="noopener"><i class="fab fa-medium"></i> Medium</a>
-                <a href="https://scholar.google.com/citations?user=QXyjTGgAAAAJ" target="_blank" rel="noopener"><i class="fas fa-graduation-cap"></i> Scholar</a>
-                <a href="https://www.researchgate.net/profile/Vishal-John" target="_blank" rel="noopener"><i class="fab fa-researchgate"></i> ResearchGate</a>
-                <a href="pages/blog.html"><i class="fas fa-envelope-open-text"></i> Newsletter</a>
+                <a href="https://www.linkedin.com/in/vishaljjohn/" target="_blank" rel="noopener"><i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg></i> LinkedIn</a>
+                <a href="https://github.com/vishaljjohn" target="_blank" rel="noopener"><i class="ico" aria-hidden="true"><svg viewBox="0 0 496 512" focusable="false"><path d="M165.9 397.4c0 2-2.3 3.6-5.2 3.6-3.3.3-5.6-1.3-5.6-3.6 0-2 2.3-3.6 5.2-3.6 3-.3 5.6 1.3 5.6 3.6zm-31.1-4.5c-.7 2 1.3 4.3 4.3 4.9 2.6 1 5.6 0 6.2-2s-1.3-4.3-4.3-5.2c-2.6-.7-5.5.3-6.2 2.3zm44.2-1.7c-2.9.7-4.9 2.6-4.6 4.9.3 2 2.9 3.3 5.9 2.6 2.9-.7 4.9-2.6 4.6-4.6-.3-1.9-3-3.2-5.9-2.9zM244.8 8C106.1 8 0 113.3 0 252c0 110.9 69.8 205.8 169.5 239.2 12.8 2.3 17.3-5.6 17.3-12.1 0-6.2-.3-40.4-.3-61.4 0 0-70 15-84.7-29.8 0 0-11.4-29.1-27.8-36.6 0 0-22.9-15.7 1.6-15.4 0 0 24.9 2 38.6 25.8 21.9 38.6 58.6 27.5 72.9 20.9 2.3-16 8.8-27.1 16-33.7-55.9-6.2-112.3-14.3-112.3-110.5 0-27.5 7.6-41.3 23.6-58.9-2.6-6.5-11.1-33.3 2.6-67.9 20.9-6.5 69 27 69 27 20-5.6 41.5-8.5 62.8-8.5s42.8 2.9 62.8 8.5c0 0 48.1-33.6 69-27 13.7 34.7 5.2 61.4 2.6 67.9 16 17.7 25.8 31.5 25.8 58.9 0 96.5-58.9 104.2-114.8 110.5 9.2 7.9 17 22.9 17 46.4 0 33.7-.3 75.4-.3 83.6 0 6.5 4.6 14.4 17.3 12.1C428.2 457.8 496 362.9 496 252 496 113.3 383.5 8 244.8 8zM97.2 352.9c-1.3 1-1 3.3.7 5.2 1.6 1.6 3.9 2.3 5.2 1 1.3-1 1-3.3-.7-5.2-1.6-1.6-3.9-2.3-5.2-1zm-10.8-8.1c-.7 1.3.3 2.9 2.3 3.9 1.6 1 3.6.7 4.3-.7.7-1.3-.3-2.9-2.3-3.9-2-.6-3.6-.3-4.3.7zm32.4 35.6c-1.6 1.3-1 4.3 1.3 6.2 2.3 2.3 5.2 2.6 6.5 1 1.3-1.3.7-4.3-1.3-6.2-2.2-2.3-5.2-2.6-6.5-1zm-11.4-14.7c-1.6 1-1.6 3.6 0 5.9 1.6 2.3 4.3 3.3 5.6 2.3 1.6-1.3 1.6-3.9 0-6.2-1.4-2.3-4-3.3-5.6-2z"/></svg></i> GitHub</a>
+                <a href="https://medium.com/@vishaljjohn" target="_blank" rel="noopener"><i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M0 32v448h448V32H0zm372.2 106.1l-24 23c-2.1 1.6-3.1 4.2-2.7 6.7v169.3c-.4 2.6.6 5.2 2.7 6.7l23.5 23v5.1h-118V367l24.3-23.6c2.4-2.4 2.4-3.1 2.4-6.7V199.8l-67.6 171.6h-9.1L125 199.8v115c-.7 4.8 1 9.7 4.4 13.2l31.6 38.3v5.1H71.2v-5.1l31.6-38.3c3.4-3.5 4.9-8.4 4.1-13.2v-133c.4-3.7-1-7.3-3.8-9.8L75 138.1V133h87.3l67.4 148L289 133.1h83.2v5z"/></svg></i> Medium</a>
+                <a href="https://scholar.google.com/citations?user=QXyjTGgAAAAJ" target="_blank" rel="noopener"><i class="ico" aria-hidden="true"><svg viewBox="0 0 640 512" focusable="false"><path d="M622.34 153.2L343.4 67.5c-15.2-4.67-31.6-4.67-46.79 0L17.66 153.2c-23.54 7.23-23.54 38.36 0 45.59l48.63 14.94c-10.67 13.19-17.23 29.28-17.88 46.9C38.78 266.15 32 276.11 32 288c0 10.78 5.68 19.85 13.86 25.65L20.33 428.53C18.11 438.52 25.71 448 35.94 448h56.11c10.24 0 17.84-9.48 15.62-19.47L82.14 313.65C90.32 307.85 96 298.78 96 288c0-11.57-6.47-21.25-15.66-26.87.76-15.02 8.44-28.3 20.69-36.72L296.6 284.5c9.06 2.78 26.44 6.25 46.79 0l278.95-85.7c23.55-7.24 23.55-38.36 0-45.6zM352.79 315.09c-28.53 8.76-52.84 3.92-65.59 0l-145.02-44.55L128 384c0 35.35 85.96 64 192 64s192-28.65 192-64l-14.18-113.47-145.03 44.56z"/></svg></i> Scholar</a>
+                <a href="https://www.researchgate.net/profile/Vishal-John" target="_blank" rel="noopener"><i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M0 32v448h448V32H0zm262.2 334.4c-6.6 3-33.2 6-50-14.2-9.2-10.6-25.3-33.3-42.2-63.6-8.9 0-14.7 0-21.4-.6v46.4c0 23.5 6 21.2 25.8 23.9v8.1c-6.9-.3-23.1-.8-35.6-.8-13.1 0-26.1.6-33.6.8v-8.1c15.5-2.9 22-1.3 22-23.9V225c0-22.6-6.4-21-22-23.9V193c25.8 1 53.1-.6 70.9-.6 31.7 0 55.9 14.4 55.9 45.6 0 21.1-16.7 42.2-39.2 47.5 13.6 24.2 30 45.6 42.2 58.9 7.2 7.8 17.2 14.7 27.2 14.7v7.3zm22.9-135c-23.3 0-32.2-15.7-32.2-32.2V167c0-12.2 8.8-30.4 34-30.4s30.4 17.9 30.4 17.9l-10.7 7.2s-5.5-12.5-19.7-12.5c-7.9 0-19.7 7.3-19.7 19.7v26.8c0 13.4 6.6 23.3 17.9 23.3 14.1 0 21.5-10.9 21.5-26.8h-17.9v-10.7h30.4c0 20.5 4.7 49.9-34 49.9zm-116.5 44.7c-9.4 0-13.6-.3-20-.8v-69.7c6.4-.6 15-.6 22.5-.6 23.3 0 37.2 12.2 37.2 34.5 0 21.9-15 36.6-39.7 36.6z"/></svg></i> ResearchGate</a>
+                <a href="pages/blog.html"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M176 216h160c8.84 0 16-7.16 16-16v-16c0-8.84-7.16-16-16-16H176c-8.84 0-16 7.16-16 16v16c0 8.84 7.16 16 16 16zm-16 80c0 8.84 7.16 16 16 16h160c8.84 0 16-7.16 16-16v-16c0-8.84-7.16-16-16-16H176c-8.84 0-16 7.16-16 16v16zm96 121.13c-16.42 0-32.84-5.06-46.86-15.19L0 250.86V464c0 26.51 21.49 48 48 48h416c26.51 0 48-21.49 48-48V250.86L302.86 401.94c-14.02 10.12-30.44 15.19-46.86 15.19zm237.61-254.18c-8.85-6.94-17.24-13.47-29.61-22.81V96c0-26.51-21.49-48-48-48h-77.55c-3.04-2.2-5.87-4.26-9.04-6.56C312.6 29.17 279.2-.35 256 0c-23.2-.35-56.59 29.17-73.41 41.44-3.17 2.3-6 4.36-9.04 6.56H96c-26.51 0-48 21.49-48 48v44.14c-12.37 9.33-20.76 15.87-29.61 22.81A47.995 47.995 0 0 0 0 200.72v10.65l96 69.35V96h320v184.72l96-69.35v-10.65c0-14.74-6.78-28.67-18.39-37.77z"/></svg></i> Writing</a>
             </div>
         </div>
     </div>
@@ -860,13 +870,13 @@
             <div class="sheet-head"><h2>Share this site</h2><button type="button" class="sheet-close" data-close aria-label="Close">&times;</button></div>
             <div class="share-url">
                 <input id="shareUrl" type="text" readonly value="https://www.vishaljohn.com/">
-                <button type="button" id="copyBtn" class="share-copy"><i class="fas fa-copy"></i> <span>Copy</span></button>
+                <button type="button" id="copyBtn" class="share-copy"><i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M320 448v40c0 13.255-10.745 24-24 24H24c-13.255 0-24-10.745-24-24V120c0-13.255 10.745-24 24-24h72v296c0 30.879 25.121 56 56 56h168zm0-344V0H152c-13.255 0-24 10.745-24 24v368c0 13.255 10.745 24 24 24h272c13.255 0 24-10.745 24-24V128H344c-13.2 0-24-10.8-24-24zm120.971-31.029L375.029 7.029A24 24 0 0 0 358.059 0H352v96h96v-6.059a24 24 0 0 0-7.029-16.97z"/></svg></i> <span>Copy</span></button>
             </div>
             <div class="links" style="margin-top:16px;">
-                <a id="shareX" href="#" target="_blank" rel="noopener"><i class="fab fa-x-twitter"></i> X</a>
-                <a id="shareLn" href="#" target="_blank" rel="noopener"><i class="fab fa-linkedin"></i> LinkedIn</a>
-                <a id="shareFb" href="#" target="_blank" rel="noopener"><i class="fab fa-facebook"></i> Facebook</a>
-                <a id="shareEm" href="#"><i class="fas fa-envelope"></i> Email</a>
+                <a id="shareX" href="#" target="_blank" rel="noopener"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M389.2 48h70.6L305.6 224.2 487 464H345L233.7 318.6 106.5 464H35.8L200.7 275.5 26.8 48H172.4L272.9 180.9 389.2 48zM364.4 421.8h39.1L151.1 88h-42L364.4 421.8z"/></svg></i> X</a>
+                <a id="shareLn" href="#" target="_blank" rel="noopener"><i class="ico" aria-hidden="true"><svg viewBox="0 0 448 512" focusable="false"><path d="M416 32H31.9C14.3 32 0 46.5 0 64.3v383.4C0 465.5 14.3 480 31.9 480H416c17.6 0 32-14.5 32-32.3V64.3c0-17.8-14.4-32.3-32-32.3zM135.4 416H69V202.2h66.5V416zm-33.2-243c-21.3 0-38.5-17.3-38.5-38.5S80.9 96 102.2 96c21.2 0 38.5 17.3 38.5 38.5 0 21.3-17.2 38.5-38.5 38.5zm282.1 243h-66.4V312c0-24.8-.5-56.7-34.5-56.7-34.6 0-39.9 27-39.9 54.9V416h-66.4V202.2h63.7v29.2h.9c8.9-16.8 30.6-34.5 62.9-34.5 67.2 0 79.7 44.3 79.7 101.9V416z"/></svg></i> LinkedIn</a>
+                <a id="shareFb" href="#" target="_blank" rel="noopener"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M504 256C504 119 393 8 256 8S8 119 8 256c0 123.78 90.69 226.38 209.25 245V327.69h-63V256h63v-54.64c0-62.15 37-96.48 93.67-96.48 27.14 0 55.52 4.84 55.52 4.84v61h-31.28c-30.8 0-40.41 19.12-40.41 38.73V256h68.78l-11 71.69h-57.78V501C413.31 482.38 504 379.78 504 256z"/></svg></i> Facebook</a>
+                <a id="shareEm" href="#"><i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M502.3 190.8c3.9-3.1 9.7-.2 9.7 4.7V400c0 26.5-21.5 48-48 48H48c-26.5 0-48-21.5-48-48V195.6c0-5 5.7-7.8 9.7-4.7 22.4 17.4 52.1 39.5 154.1 113.6 21.1 15.4 56.7 47.8 92.2 47.6 35.7.3 72-32.8 92.3-47.6 102-74.1 131.6-96.3 154-113.7zM256 320c23.2.4 56.6-29.2 73.4-41.4 132.7-96.3 142.8-104.7 173.4-128.7 5.8-4.5 9.2-11.5 9.2-18.9v-19c0-26.5-21.5-48-48-48H48C21.5 64 0 85.5 0 112v19c0 7.4 3.4 14.3 9.2 18.9 30.6 23.9 40.7 32.4 173.4 128.7 16.8 12.2 50.2 41.8 73.4 41.4z"/></svg></i> Email</a>
             </div>
         </div>
     </div>
@@ -1161,7 +1171,11 @@
         function minimizeChat() {
             if (chat.classList.contains('hidden') || chat.classList.contains('mini')) return;
             chat.classList.add('hidden');                       // fade out first…
-            setTimeout(function () { chat.classList.add('mini'); chat.classList.remove('hidden'); }, 260);   // …then show the pill
+            setTimeout(function () {                            // …then show the pill (and don't lose keyboard focus with the chat)
+                var had = chat.contains(document.activeElement);
+                chat.classList.add('mini'); chat.classList.remove('hidden');
+                if (had) chatPill.focus({ preventScroll: true, focusVisible: false });
+            }, 260);
         }
         // Tuck the chat into a small pill after 3 seconds of inactivity so the video stays
         // visible. It never hides while the visitor is typing, has unsent text, is waiting
@@ -1998,7 +2012,10 @@
                 if (el !== c && !/^(SCRIPT|NOSCRIPT|STYLE)$/.test(el.tagName) && !el.inert) { el.inert = true; inerted.push(el); }
             });
             accept.focus({ preventScroll: true, focusVisible: false });   // no ring until the visitor uses the keyboard
-            accept.addEventListener('click', function () { remember(); buzz(20); hide(); startCall(); });
+            accept.addEventListener('click', function () { remember(); buzz(20); hide(); startCall();
+                // focus moves to the chat (not its text box, which would pop up the phone keyboard); Tab goes on to the message box
+                document.getElementById('thread').focus({ preventScroll: true, focusVisible: false });
+            });
             document.getElementById('ringDecline').addEventListener('click', function () {
                 remember(); buzz([30, 40, 30]);
                 var sayings = [
@@ -2082,7 +2099,7 @@
             function pic(t, order) { for (var i = 0; i < order.length; i++) { var u = https(t.image && t.image[order[i]] && t.image[order[i]]['#text']); if (u && !/2a96cbd8b46e442fc41c2b86b821562f/.test(u)) return u; } return ''; }
             function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
             function art(u, round) { var box; u = https(u); if (u) { box = new Image(); box.alt = ''; box.decoding = 'async'; box.loading = 'lazy'; box.src = u; box.onerror = function () { this.replaceWith(noArt()); }; } else box = noArt(); if (round) box.classList.add('round'); return box; }
-            function noArt() { var n = el('span', 'sp-noart'); n.innerHTML = '<i class="fas fa-music" aria-hidden="true"></i>'; return n; }
+            function noArt() { var n = el('span', 'sp-noart'); n.innerHTML = '<i class="ico" aria-hidden="true"><svg viewBox="0 0 512 512" focusable="false"><path d="M470.38 1.51L150.41 96A32 32 0 0 0 128 126.51v261.41A139 139 0 0 0 96 384c-53 0-96 28.66-96 64s43 64 96 64 96-28.66 96-64V214.32l256-75v184.61a138.4 138.4 0 0 0-32-3.93c-53 0-96 28.66-96 64s43 64 96 64 96-28.65 96-64V32a32 32 0 0 0-41.62-30.49z"/></svg></i>'; return n; }
             function fmt(ms) { var s = Math.max(0, Math.floor(ms / 1000)); return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
             function ago(ts) {
                 var t = Date.parse(ts || ''); if (!t) return '';
@@ -2115,7 +2132,7 @@
                 st = st && typeof st === 'object' ? st : {};
                 var n = Math.floor(+st.today_songs || 0), ms = +st.today_ms || 0, parts = [];
                 if (n > 0) parts.push((st.capped ? '50+' : n) + (n === 1 && !st.capped ? ' song' : ' songs'));
-                if (ms >= 60000) { var m = Math.round(ms / 60000), h = Math.floor(m / 60); parts.push((h ? h + ' h ' : '') + (m % 60) + ' m'); }
+                if (ms >= 60000) { var m = Math.round(ms / 60000), h = Math.floor(m / 60); parts.push((h ? h + ' h ' : '') + (m % 60) + ' min'); }
                 var rep = st.on_repeat, txt = parts.length ? parts.join(' · ') + ' today' : '';
                 if (rep && rep.artist && +rep.plays > 1) txt += (txt ? ' · ' : '') + 'on repeat: ' + rep.artist;
                 statsEl.textContent = txt; statsEl.hidden = !txt;
@@ -2195,16 +2212,22 @@
                     var st = d.stats || {}, bits = [], line = document.getElementById('spTopStats');
                     if (st.peak_hour >= 0 && st.peak_hour < 24) bits.push(['Peak hour ', (st.peak_hour % 12 || 12) + ' ' + (st.peak_hour < 12 ? 'AM' : 'PM')]);
                     if (st.favorite_decade) bits.push(['Mostly the ', String(st.favorite_decade)]);
-                    if (st.loyalty >= 0 && st.loyalty <= 100) bits.push(['', Math.round(st.loyalty) + '% old favourites']);
+                    if (st.loyalty >= 0 && st.loyalty <= 100) bits.push(['', Math.round(st.loyalty) + '% old favorites']);
                     if (st.recent_artists > 0) bits.push(['', st.recent_artists + ' artists', ' in my last ' + (st.recent_plays || 50) + ' plays']);
                     bits.forEach(function (b, i) { if (i) line.appendChild(document.createTextNode(' \u00b7 ')); line.appendChild(document.createTextNode(b[0])); line.appendChild(el('b', '', b[1])); if (b[2]) line.appendChild(document.createTextNode(b[2])); });
                     line.hidden = !bits.length;
                 }).catch(function () { topAsked = false; document.getElementById('spTopNa').hidden = false; })
-                  .then(function () { document.getElementById('spTopLoad').hidden = true; });
+                  .then(function () { document.getElementById('spTopLoad').hidden = true; showTop(); });
             }
             function setTop(open) {
                 topToggle.setAttribute('aria-expanded', open ? 'true' : 'false'); topBody.classList.toggle('open', open);
                 if (open && !topAsked && !topData) askTop();
+                if (open) setTimeout(showTop, 320);   // once it has unfolded (askTop scrolls again when the lists arrive)
+            }
+            function showTop() {   // the panel scrolls inside itself: bring the opened section to its top edge
+                if (topToggle.getAttribute('aria-expanded') !== 'true') return;
+                var y = panel.scrollTop + topToggle.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
+                panel.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
             }
             topToggle.addEventListener('click', function () { setTop(topToggle.getAttribute('aria-expanded') !== 'true'); });
 

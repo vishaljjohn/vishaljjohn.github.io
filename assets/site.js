@@ -8,6 +8,7 @@
     function setMenu(open) {
       list.classList.toggle("open", open);
       btn.classList.toggle("open", open);
+      document.documentElement.classList.toggle("menu-open", open);   // site.css hides the floating buttons meanwhile
       btn.setAttribute("aria-expanded", open ? "true" : "false");
       if (open) { var first = list.querySelector("a"); if (first) first.focus(); }
     }

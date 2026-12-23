@@ -43,6 +43,10 @@
         .catch(function () { return ''; });
   }
 
+  // inline SVG glyphs (Font Awesome 5 shapes); index_classic.html draws its own play/pause shape and hides these
+  var PLAY = '<svg viewBox="0 0 448 512" focusable="false"><path d="M424.4 214.7L72.4 6.6C43.8-10.3 0 6.1 0 47.9V464c0 37.5 40.7 60.1 72.4 41.3l352-208c31.4-18.5 31.5-64.1 0-82.6z"/></svg>', PAUSE = '<svg viewBox="0 0 448 512" focusable="false"><path d="M144 479H48c-26.5 0-48-21.5-48-48V79c0-26.5 21.5-48 48-48h96c26.5 0 48 21.5 48 48v352c0 26.5-21.5 48-48 48zm304-48V79c0-26.5-21.5-48-48-48h-96c-26.5 0-48 21.5-48 48v352c0 26.5 21.5 48 48 48h96c26.5 0 48-21.5 48-48z"/></svg>', LINK = '<svg viewBox="0 0 512 512" focusable="false"><path d="M432,320H400a16,16,0,0,0-16,16V448H64V128H208a16,16,0,0,0,16-16V80a16,16,0,0,0-16-16H48A48,48,0,0,0,0,112V464a48,48,0,0,0,48,48H400a48,48,0,0,0,48-48V336A16,16,0,0,0,432,320ZM488,0h-128c-21.37,0-32.05,25.91-17,41l35.73,35.73L135,320.37a24,24,0,0,0,0,34L157.67,377a24,24,0,0,0,34,0L435.28,133.32,471,169c15,15,41,4.5,41-17V24A24,24,0,0,0,488,0Z"/></svg>';
+  function icon(b, svg) { var i = b.querySelector('i'); if (i.dataset.ico !== svg.length + '') { i.dataset.ico = svg.length; i.innerHTML = svg; } }
+
   function paint() {
     var btns = document.querySelectorAll('.sp-play');
     // the list was rebuilt without the song that's playing: stop it rather than leave it with no pause button
@@ -53,7 +57,7 @@
     Array.prototype.forEach.call(btns, function (b) {
       var on = !!playing && b.dataset.key === playing;
       b.classList.toggle('on', on);
-      b.querySelector('i').className = 'fas ' + (on ? 'fa-pause' : b.dataset.url ? 'fa-play' : 'fa-external-link-alt');
+      icon(b, on ? PAUSE : b.dataset.url ? PLAY : LINK);
       b.setAttribute('aria-label', (on ? 'Pause ' : b.dataset.url ? 'Play a sample of ' : 'Open on Spotify: ') + b.dataset.label);
     });
     subs.forEach(function (fn) { try { fn(playing); } catch (e) { /* a listener's bug shouldn't stop the buttons */ } });
@@ -71,7 +75,7 @@
     var b = document.createElement('button');
     b.type = 'button'; b.className = 'sp-play';
     b.dataset.key = key; b.dataset.label = name + ' by ' + artist; b.dataset.url = '';
-    b.innerHTML = '<i class="fas fa-play" aria-hidden="true"></i>';
+    b.innerHTML = '<i class="ico" aria-hidden="true"></i>'; icon(b, PLAY);
     if (preview) b.dataset.url = preview;
     else lookup(name, artist, isrc).then(function (url) { b.dataset.url = url; paint(); });
     b.addEventListener('click', function (e) {

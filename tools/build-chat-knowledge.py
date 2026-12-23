@@ -3,7 +3,7 @@
 small passages the chat Worker can search.
 
 Sources: the CV (assets/cv.json), publications (+ live citation counts), presentations,
-Medium newsletter posts (assets/medium.json), and the readable text of every page.
+Medium essays (assets/medium.json), and the readable text of every page.
 
 The Worker (cloudflare-worker.js) downloads this file, picks the passages that best match
 each question, and gives them to the AI, so new site content reaches the chatbot without
@@ -90,11 +90,11 @@ for p in load("assets/presentations.json")["data"]:
         + (f", {p['location']}" if p.get("location") else "") + f", {p.get('date', p.get('year'))}. Authors: {p['authors']}. "
         + clean(p.get("note", "")), SITE + "pages/publications.html", "presentation")
 
-# ---- Medium newsletter ----
+# ---- Medium essays (the "k" stays "newsletter": the Worker knows it by that name) ----
 try:
     for m in load("assets/medium.json").get("items", []):
-        add("Newsletter post: " + m["title"],
-            f"Medium newsletter post \"{m['title']}\" ({m.get('pubDate','')[:16]}, {m.get('minutes','?')} min read): "
+        add("Essay: " + m["title"],
+            f"Medium essay \"{m['title']}\" ({m.get('pubDate','')[:16]}, {m.get('minutes','?')} min read): "
             + clean(m.get("text") or m.get("preview", "")), m.get("link") or SITE + "pages/blog.html", "newsletter")
 except FileNotFoundError:
     pass

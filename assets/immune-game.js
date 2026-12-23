@@ -466,14 +466,15 @@
       li.appendChild(who); li.appendChild(pts);
       boardEl.appendChild(li);
     });
-    boardNote.textContent = !scores.length ? "No champions yet. Win a game to be the first!" : (shared ? "" : "Top scores on this device.");
+    boardNote.textContent = !scores.length && boardFailed ? "Scores aren't available right now." : !scores.length ? "No champions yet. Win a game to be the first!" : (shared ? "" : "Top scores on this device.");
   }
+  var boardFailed = false;   // the shared board couldn't load: don't claim nobody has won yet
   function loadBoard() {
     return fetch(SCORES_URL, { cache: "no-store" }).then(function (r) {
       if (!r.ok) throw new Error("no board");
       return r.json();
-    }).then(function (d) { scores = d.scores || []; shared = true; drawBoard(); }).catch(function () {
-      scores = localScores(); shared = false; drawBoard();
+    }).then(function (d) { scores = d.scores || []; shared = true; boardFailed = false; drawBoard(); }).catch(function () {
+      scores = localScores(); shared = false; boardFailed = true; drawBoard();
     });
   }
   function saveLocal(name, score) {
@@ -499,7 +500,7 @@
       if (r.status === 404 || r.status === 405 || r.status >= 500) throw new Error("no board");
       return r.json().then(function (d) {
         if (!r.ok) { nameMsg.textContent = d.error || "Please try another name."; return; }
-        scores = d.scores || []; shared = true; drawBoard();
+        scores = d.scores || []; shared = true; boardFailed = false; drawBoard();
         nameDone(name + ", you're on the top 10!");
       });
     }).catch(function () {

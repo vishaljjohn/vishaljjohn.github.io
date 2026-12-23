@@ -165,7 +165,7 @@
         function open() {
             if (!api) {
                 clip.innerHTML = TEMPLATE;   // static markup only: no remote text
-                const card = clip.firstElementChild; if (o.compact) card.classList.add('compact');
+                const card = clip.firstElementChild; if (o.compact) { card.classList.add('compact'); card.querySelector('#spRecQ').placeholder = 'Song or artist'; }   // the long hint is cut off there
                 api = build(card);
                 card.addEventListener('keydown', e => {
                     if (e.key !== 'Escape' || e.defaultPrevented || o.escape === false) return;
