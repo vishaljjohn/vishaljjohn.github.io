@@ -1,7 +1,7 @@
 {
  "tools": {
   "anki-face-control": {
-   "downloads": 50,
+   "downloads": 51,
    "forks": 0,
    "github_views": 5,
    "release_downloads": 3,
@@ -10,7 +10,7 @@
    "uses": 0
   },
   "ankimedref": {
-   "downloads": 68,
+   "downloads": 70,
    "forks": 0,
    "github_views": 9,
    "release_downloads": 6,
@@ -22,10 +22,11 @@
    "uses": 4
   },
   "qbank2anki": {
-   "downloads": 78,
+   "downloads": 81,
    "forks": 0,
-   "github_views": 4,
-   "release_downloads": 9,
+   "github_views": 5,
+   "label": "11 downloads",
+   "release_downloads": 11,
    "stars": 0,
    "traffic_since": "2026-11-23",
    "uses": 0

@@ -16,7 +16,7 @@
   "name": "Vishal John",
   "headline": "M.D. Candidate, Class of 2028 · University of Louisville School of Medicine",
   "location": "Louisville, KY",
-  "updated": "2026-12-23",
+  "updated": "2026-12-25",
   "contact": [
     {
       "label": "vishal.john@louisville.edu",
@@ -156,7 +156,8 @@
           "dates": "Jun 2026",
           "bullets": [
             "Built a Chrome extension that links questions on most question banks (UWorld and others) to their matching AnKing-tagged Anki cards through AnkiConnect, with a hover preview of those cards and their Sketchy images, and one-click suspend and deck changes."
-          ]
+          ],
+          "note": "Usage: 11 downloads"
         },
         {
           "title": "AnkiMedRef, Co-Developer",
