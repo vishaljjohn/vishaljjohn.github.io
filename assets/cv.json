@@ -16,7 +16,7 @@
   "name": "Vishal John",
   "headline": "M.D. Candidate, Class of 2028 · University of Louisville School of Medicine",
   "location": "Louisville, KY",
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "contact": [
     {
       "label": "vishal.john@louisville.edu",
@@ -247,6 +247,16 @@
       "title": "Clinical & Community Service",
       "type": "entries",
       "items": [
+        {
+          "title": "Visiting Medical Student, House Calls & Concierge Medicine",
+          "org": "Private practice of Dr. Kevin Vergara, General Physician",
+          "location": "Mexico City, Mexico",
+          "dates": "Dec 2026 – Jan 2027",
+          "bullets": [
+            "Took histories, performed physical exams, and developed diagnoses under physician supervision during home visits.",
+            "Saw patients in both Spanish and English, with about half of visits conducted in Spanish."
+          ]
+        },
         {
           "title": "Volunteer Balloon Artist",
           "org": "APAMSA Louisville Community Health Fair",
