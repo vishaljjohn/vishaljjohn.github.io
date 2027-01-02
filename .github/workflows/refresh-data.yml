@@ -32,8 +32,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_TOKEN }}
-      # the CV PDF only needs rebuilding when the usage lines in cv.json changed
-      - run: if ! git diff --quiet -- assets/cv.json; then ./tools/build-cv-pdf.sh; fi
+      # the CV PDF must always match the CV on the About page: rebuild it if it is out of date for any reason
+      # (new usage lines, or cv.json / a paper edited without rebuilding the PDF)
+      - run: |
+          pip install -q pypdf==6.1.1 --break-system-packages || true
+          code=0; python3 tools/check-cv-sync.py || code=$?
+          if [ "$code" != "0" ] || ! git diff --quiet -- assets/cv.json; then ./tools/build-cv-pdf.sh; fi
       # the chat bot's knowledge (newsletter posts, citation counts, every page)
       - run: python3 tools/build-chat-knowledge.py
       # Music widget check: the songs come straight from Vishal's Spotify. If the newest one was played 5 or more days

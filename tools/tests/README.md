@@ -24,6 +24,7 @@ npm install --prefix /tmp/axe axe-core@4
 | `node tools/tests/homepage-chat-test.js` | Homepage video-call chat: fun replies and chips. |
 | `node tools/tests/worker-test.mjs` | 179 unit tests of `cloudflare-worker.js` (guestbook, contact inbox, keys, origins, streaming, Spotify sign-in, music, BPM, KV write budget) with a fake KV and clock. Expect 179 `PASS` (about 20 s). |
 | `node tools/tests/cv-order-test.js` | Every dated CV section is newest first (ongoing first, then by end date). Run after editing `assets/cv.json`. |
+| `python3 tools/check-cv-sync.py` | The CV PDF says everything the CV on the About page says. Run after any CV, publication or presentation edit (the daily job runs it too and rebuilds a stale PDF). |
 | `node tools/tests/chat-offline-test.js` | Every suggested chat question (chip) gets the right answer with the AI down (fun reply or the offline answers in `chat-fun.js`), and their links exist. Add an expectation when you add a chip. |
 | `bash tools/tests/ask-live-bot.sh` | Asks the LIVE chat bot questions read from stdin (one per line) and prints answers. |
 
